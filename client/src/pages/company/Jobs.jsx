@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../api/axios'
 import toast from 'react-hot-toast'
-import { UsersIcon, XCircleIcon } from '@heroicons/react/24/outline'
+import { UsersIcon, XCircleIcon, BriefcaseIcon } from '@heroicons/react/24/outline'
 import { useAuth } from '../../context/AuthContext'
 
 const statusColor = {

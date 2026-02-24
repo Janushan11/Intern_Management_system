@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import api from '../../api/axios'
 import toast from 'react-hot-toast'
 
@@ -25,15 +25,33 @@ function StarRating({ value, onChange }) {
 }
 
 export default function Feedback() {
-  const [form, setForm] = useState({ rating: 0, category: 'general', comment: '' })
+  const [form, setForm] = useState({ rating: 0, company: '', workEnvironment: '', learningExperience: '' })
+  const [companies, setCompanies] = useState([])
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
+
+  useEffect(() => {
+    api.get('/jobs').then(({ data }) => {
+      const seen = new Set()
+      const unique = []
+      const list = data.jobs || data
+      for (const job of list) {
+        const id = job.company?._id
+        if (id && !seen.has(id)) {
+          seen.add(id)
+          unique.push({ _id: id, name: job.company.companyName || job.company.name })
+        }
+      }
+      setCompanies(unique)
+    }).catch(() => {})
+  }, [])
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const submit = async (e) => {
     e.preventDefault()
     if (form.rating === 0) { toast.error('Please select a rating'); return }
+    if (!form.company) { toast.error('Please select a company'); return }
     setSubmitting(true)
     try {
       await api.post('/feedback', form)
@@ -52,7 +70,7 @@ export default function Feedback() {
         <div className="text-6xl mb-4">🎉</div>
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Thank You!</h2>
         <p className="text-gray-500 mb-6">Your feedback has been submitted successfully.</p>
-        <button onClick={() => { setSubmitted(false); setForm({ rating: 0, category: 'general', comment: '' }) }} className="btn-secondary">
+        <button onClick={() => { setSubmitted(false); setForm({ rating: 0, company: '', workEnvironment: '', learningExperience: '' }) }} className="btn-secondary">
           Submit Another
         </button>
       </div>
@@ -79,25 +97,36 @@ export default function Feedback() {
           </div>
 
           <div>
-            <label className="label">Category</label>
-            <select name="category" value={form.category} onChange={handle} className="input">
-              <option value="general">General Experience</option>
-              <option value="mentor">Mentor/Supervisor</option>
-              <option value="tasks">Tasks & Responsibilities</option>
-              <option value="environment">Work Environment</option>
-              <option value="learning">Learning Opportunities</option>
+            <label className="label">Company</label>
+            <select name="company" value={form.company} onChange={handle} required className="input">
+              <option value="">Select the company</option>
+              {companies.map((c) => (
+                <option key={c._id} value={c._id}>{c.name}</option>
+              ))}
             </select>
           </div>
 
           <div>
-            <label className="label">Comments</label>
+            <label className="label">Work Environment</label>
             <textarea
-              name="comment"
-              value={form.comment}
+              name="workEnvironment"
+              value={form.workEnvironment}
               onChange={handle}
-              rows={5}
+              rows={3}
               className="input resize-none"
-              placeholder="Tell us about your experience, what went well, and areas for improvement…"
+              placeholder="Comment on the work environment, culture, and team…"
+            />
+          </div>
+
+          <div>
+            <label className="label">Learning Experience</label>
+            <textarea
+              name="learningExperience"
+              value={form.learningExperience}
+              onChange={handle}
+              rows={3}
+              className="input resize-none"
+              placeholder="Describe the learning opportunities and growth during your internship…"
             />
           </div>
 

@@ -8,8 +8,7 @@ export default function Blog() {
   const [posts, setPosts] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ title: '', content: '', tags: [] })
-  const [tagInput, setTagInput] = useState('')
+  const [form, setForm] = useState({ title: '', content: '', category: '' })
   const [submitting, setSubmitting] = useState(false)
   const [commenting, setCommenting] = useState(null)
   const [comment, setComment] = useState('')
@@ -29,21 +28,13 @@ export default function Blog() {
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  const addTag = () => {
-    const t = tagInput.trim()
-    if (t && !form.tags.includes(t)) {
-      setForm({ ...form, tags: [...form.tags, t] })
-      setTagInput('')
-    }
-  }
-
   const submitPost = async (e) => {
     e.preventDefault()
     setSubmitting(true)
     try {
       const { data } = await api.post('/blog', form)
       setPosts((prev) => [data, ...prev])
-      setForm({ title: '', content: '', tags: [] })
+      setForm({ title: '', content: '', category: '' })
       setShowForm(false)
       toast.success('Post submitted for approval!')
     } catch {
@@ -100,21 +91,15 @@ export default function Blog() {
               <textarea name="content" value={form.content} onChange={handle} required rows={6} className="input resize-none" placeholder="Share your experience, insights, and learnings…" />
             </div>
             <div>
-              <label className="label">Tags</label>
-              <div className="flex gap-2">
-                <input value={tagInput} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTag())} className="input" placeholder="Add tags" />
-                <button type="button" onClick={addTag} className="btn-secondary flex-shrink-0">Add</button>
-              </div>
-              {form.tags.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {form.tags.map((t) => (
-                    <span key={t} className="badge-blue flex items-center gap-1">
-                      #{t}
-                      <button type="button" onClick={() => setForm({ ...form, tags: form.tags.filter((x) => x !== t) })} className="ml-1 text-blue-600 hover:text-blue-800">×</button>
-                    </span>
-                  ))}
-                </div>
-              )}
+              <label className="label">Category</label>
+              <select name="category" value={form.category} onChange={handle} required className="input">
+                <option value="">Select a category</option>
+                <option value="internship">Internship Experience</option>
+                <option value="career">Career Tips</option>
+                <option value="technology">Technology</option>
+                <option value="learning">Learning & Development</option>
+                <option value="general">General</option>
+              </select>
             </div>
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancel</button>
@@ -148,9 +133,9 @@ export default function Blog() {
               </div>
               <p className="text-gray-600 leading-relaxed mb-4">{post.content}</p>
 
-              {post.tags?.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 mb-4">
-                  {post.tags.map((t) => <span key={t} className="badge-blue text-xs">#{t}</span>)}
+              {post.category && (
+                <div className="mb-4">
+                  <span className="badge-blue text-xs">{post.category}</span>
                 </div>
               )}
 

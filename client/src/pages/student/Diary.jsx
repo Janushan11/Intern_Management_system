@@ -8,7 +8,7 @@ export default function Diary() {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [showForm, setShowForm] = useState(false)
-  const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], title: '', content: '' })
+  const [form, setForm] = useState({ date: new Date().toISOString().split('T')[0], tasksCompleted: '', hoursWorked: '', notes: '' })
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => { fetchEntries() }, [])
@@ -32,7 +32,7 @@ export default function Diary() {
     try {
       const { data } = await api.post('/diary', form)
       setEntries((prev) => [data, ...prev])
-      setForm({ date: new Date().toISOString().split('T')[0], title: '', content: '' })
+      setForm({ date: new Date().toISOString().split('T')[0], tasksCompleted: '', hoursWorked: '', notes: '' })
       setShowForm(false)
       toast.success('Diary entry submitted!')
     } catch (err) {
@@ -72,13 +72,17 @@ export default function Diary() {
                 <input type="date" name="date" value={form.date} onChange={handle} required className="input" />
               </div>
               <div>
-                <label className="label">Title</label>
-                <input type="text" name="title" value={form.title} onChange={handle} required className="input" placeholder="What did you work on today?" />
+                <label className="label">Hours Worked</label>
+                <input type="number" name="hoursWorked" value={form.hoursWorked} onChange={handle} required min="0" max="24" className="input" placeholder="e.g. 8" />
               </div>
             </div>
             <div>
-              <label className="label">Content</label>
-              <textarea name="content" value={form.content} onChange={handle} required rows={5} className="input resize-none" placeholder="Describe your learning, activities, and observations…" />
+              <label className="label">Tasks Completed</label>
+              <input type="text" name="tasksCompleted" value={form.tasksCompleted} onChange={handle} required className="input" placeholder="What did you work on today?" />
+            </div>
+            <div>
+              <label className="label">Notes / Observations</label>
+              <textarea name="notes" value={form.notes} onChange={handle} rows={4} className="input resize-none" placeholder="Describe your learning, activities, and observations…" />
             </div>
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => setShowForm(false)} className="btn-secondary">Cancel</button>
@@ -112,8 +116,8 @@ export default function Diary() {
                         <span className="text-xs">{new Date(entry.date).toLocaleDateString('en-US', { weekday: 'short' })}</span>
                       </div>
                       <div>
-                        <h4 className="font-medium text-gray-900">{entry.title}</h4>
-                        <p className="text-gray-500 text-sm mt-0.5 line-clamp-2">{entry.content}</p>
+                        <h4 className="font-medium text-gray-900">{entry.tasksCompleted}</h4>
+                        <p className="text-gray-500 text-sm mt-0.5 line-clamp-2">{entry.notes}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">

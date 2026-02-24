@@ -29,12 +29,12 @@ export default function AdminUsers() {
     }
   }
 
-  const updateStatus = async (id, status) => {
+  const updateStatus = async (id, approve) => {
     try {
-      const endpoint = status === 'active' ? `/admin/users/${id}/approve` : `/admin/users/${id}/disable`
+      const endpoint = approve ? `/admin/users/${id}/approve` : `/admin/users/${id}/disable`
       await api.put(endpoint)
-      setUsers((prev) => prev.map((u) => u._id === id ? { ...u, status } : u))
-      toast.success(`User ${status === 'active' ? 'approved' : 'disabled'}`)
+      setUsers((prev) => prev.map((u) => u._id === id ? { ...u, isApproved: approve } : u))
+      toast.success(`User ${approve ? 'approved' : 'disabled'}`)
     } catch {
       toast.error('Action failed')
     }
@@ -102,23 +102,23 @@ export default function AdminUsers() {
                       </span>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={user.status === 'active' ? 'badge-green' : 'badge-red'}>
-                        {user.status || 'pending'}
+                      <span className={user.isApproved ? 'badge-green' : 'badge-red'}>
+                        {user.isApproved ? 'approved' : 'pending'}
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
-                        {user.status !== 'active' && (
+                        {!user.isApproved && (
                           <button
-                            onClick={() => updateStatus(user._id, 'active')}
+                            onClick={() => updateStatus(user._id, true)}
                             className="btn-success py-1.5 text-xs"
                           >
                             Approve
                           </button>
                         )}
-                        {user.status !== 'disabled' && (
+                        {user.isApproved && (
                           <button
-                            onClick={() => updateStatus(user._id, 'disabled')}
+                            onClick={() => updateStatus(user._id, false)}
                             className="btn-danger py-1.5 text-xs"
                           >
                             Disable

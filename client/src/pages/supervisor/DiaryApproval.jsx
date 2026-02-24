@@ -84,13 +84,13 @@ export default function DiaryApproval() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-gray-900 truncate">{entry.title}</h3>
+                    <h3 className="font-medium text-gray-900 truncate">{entry.tasksCompleted}</h3>
                     <div className="flex items-center gap-2 text-sm text-gray-500 mt-1">
-                      <span className="font-medium text-gray-700">{entry.student?.name || '—'}</span>
+                      <span className="font-medium text-gray-700">{entry.intern?.name || '—'}</span>
                       <span>·</span>
                       <span>{entry.date ? new Date(entry.date).toLocaleDateString() : '—'}</span>
                     </div>
-                    <p className="text-sm text-gray-500 mt-1.5 line-clamp-2">{entry.content}</p>
+                    <p className="text-sm text-gray-500 mt-1.5 line-clamp-2">{entry.notes}</p>
                   </div>
                   <span className={`${statusBadge[entry.status] || 'badge-yellow'} flex-shrink-0`}>
                     {entry.status || 'pending'}
@@ -105,13 +105,13 @@ export default function DiaryApproval() {
         <div>
           {selected ? (
             <div className="card sticky top-4">
-              <h3 className="font-semibold text-gray-900 text-lg mb-1">{selected.title}</h3>
+              <h3 className="font-semibold text-gray-900 text-lg mb-1">{selected.tasksCompleted}</h3>
               <div className="flex gap-3 text-sm text-gray-500 mb-4">
-                <span>{selected.student?.name}</span>
+                <span>{selected.intern?.name}</span>
                 <span>·</span>
                 <span>{selected.date ? new Date(selected.date).toLocaleDateString() : '—'}</span>
               </div>
-              <p className="text-gray-700 text-sm leading-relaxed mb-5 p-4 bg-gray-50 rounded-lg">{selected.content}</p>
+              <p className="text-gray-700 text-sm leading-relaxed mb-5 p-4 bg-gray-50 rounded-lg">{selected.notes}</p>
               <div className="mb-4">
                 <label className="label">Comment / Feedback</label>
                 <textarea

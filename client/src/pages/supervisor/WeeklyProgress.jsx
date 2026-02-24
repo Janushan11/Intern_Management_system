@@ -4,11 +4,11 @@ import toast from 'react-hot-toast'
 
 export default function WeeklyProgress() {
   const [internId, setInternId] = useState('')
-  const [notes, setNotes] = useState([])
+  const [history, setHistory] = useState([])
   const [loadingNotes, setLoadingNotes] = useState(false)
   const [form, setForm] = useState({
     week: getCurrentWeek(),
-    notes: '',
+    progressNotes: '',
     rating: 3,
   })
   const [submitting, setSubmitting] = useState(false)
@@ -28,7 +28,7 @@ export default function WeeklyProgress() {
     setSearched(true)
     try {
       const { data } = await api.get(`/diary/progress/${internId.trim()}`)
-      setNotes(data)
+      setHistory(data)
     } catch {
       toast.error('Failed to load progress')
       setNotes([])
@@ -45,8 +45,8 @@ export default function WeeklyProgress() {
     setSubmitting(true)
     try {
       const { data } = await api.post('/diary/progress', { intern: internId.trim(), ...form })
-      setNotes((prev) => [data, ...prev])
-      setForm({ week: getCurrentWeek(), notes: '', rating: 3 })
+      setHistory((prev) => [data, ...prev])
+      setForm({ week: getCurrentWeek(), progressNotes: '', rating: 3 })
       toast.success('Progress note saved!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save')
@@ -105,8 +105,8 @@ export default function WeeklyProgress() {
             <div>
               <label className="label">Progress Notes</label>
               <textarea
-                name="notes"
-                value={form.notes}
+                name="progressNotes"
+                value={form.progressNotes}
                 onChange={handle}
                 required
                 rows={4}
@@ -129,11 +129,11 @@ export default function WeeklyProgress() {
             </div>
           ) : !searched ? (
             <div className="card text-center py-12 text-gray-400">Enter an intern ID and click Load</div>
-          ) : notes.length === 0 ? (
+          ) : history.length === 0 ? (
             <div className="card text-center py-12 text-gray-400">No progress notes for this intern</div>
           ) : (
             <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
-              {notes.map((note, i) => (
+              {history.map((note, i) => (
                 <div key={note._id || i} className="card hover:shadow-md transition-shadow">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div>
@@ -145,7 +145,7 @@ export default function WeeklyProgress() {
                       ))}
                     </div>
                   </div>
-                  <p className="text-sm text-gray-600 leading-relaxed">{note.notes}</p>
+                  <p className="text-sm text-gray-600 leading-relaxed">{note.progressNotes}</p>
                 </div>
               ))}
             </div>
