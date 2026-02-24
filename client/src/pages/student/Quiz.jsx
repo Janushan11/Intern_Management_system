@@ -12,7 +12,7 @@ export default function Quiz() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    api.get('/quizzes')
+    api.get('/quiz')
       .then(({ data }) => setQuizzes(data))
       .catch(() => toast.error('Failed to load quizzes'))
       .finally(() => setLoading(false))
@@ -35,7 +35,7 @@ export default function Quiz() {
   const submit = async () => {
     setSubmitting(true)
     try {
-      const { data } = await api.post(`/quizzes/${active._id}/submit`, { answers })
+      const { data } = await api.post(`/quiz/${active._id}/attempt`, { answers })
       setResult(data)
     } catch {
       toast.error('Submission failed')

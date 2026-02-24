@@ -40,9 +40,9 @@ export default function NewJob() {
         title: form.title,
         description: form.description,
         duration: form.duration,
-        deadline: form.deadline,
+        deadline: form.deadline || new Date(Date.now() + 30 * 86400000).toISOString(),
         location: form.location,
-        skills: form.skills,
+        requiredSkills: form.skills,
       })
       toast.success('Job posted successfully!')
       navigate('/company/jobs')

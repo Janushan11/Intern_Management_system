@@ -59,7 +59,7 @@ export default function CVBuilder() {
 
   // Load saved CV on mount
   useEffect(() => {
-    api.get('/cv').then(({ data }) => {
+    api.get('/cv/me').then(({ data }) => {
       if (data) setCV({ ...EMPTY_CV, ...data })
     }).catch(() => {})
   }, [])

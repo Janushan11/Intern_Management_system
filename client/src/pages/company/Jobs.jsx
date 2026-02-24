@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../api/axios'
 import toast from 'react-hot-toast'
-import { PencilSquareIcon, UsersIcon, XCircleIcon } from '@heroicons/react/24/outline'
+import { UsersIcon, XCircleIcon } from '@heroicons/react/24/outline'
+import { useAuth } from '../../context/AuthContext'
 
 const statusColor = {
   open: 'badge-green',
@@ -11,6 +12,7 @@ const statusColor = {
 }
 
 export default function CompanyJobs() {
+  const { user } = useAuth()
   const [jobs, setJobs] = useState([])
   const [loading, setLoading] = useState(true)
 
@@ -18,8 +20,14 @@ export default function CompanyJobs() {
 
   const fetchJobs = async () => {
     try {
-      const { data } = await api.get('/jobs/my')
-      setJobs(data)
+      const { data } = await api.get('/jobs')
+      // Filter jobs belonging to this company
+      const all = data.jobs || data
+      const mine = all.filter((j) => {
+        const cId = j.company?._id || j.company
+        return cId && cId.toString() === user?._id?.toString()
+      })
+      setJobs(mine)
     } catch {
       toast.error('Failed to load jobs')
     } finally {
@@ -30,7 +38,7 @@ export default function CompanyJobs() {
   const closeJob = async (id) => {
     if (!window.confirm('Close this job posting?')) return
     try {
-      await api.patch(`/jobs/${id}/close`)
+      await api.put(`/jobs/${id}`, { status: 'closed' })
       setJobs((prev) => prev.map((j) => j._id === id ? { ...j, status: 'closed' } : j))
       toast.success('Job closed')
     } catch {
@@ -75,9 +83,9 @@ export default function CompanyJobs() {
                     {job.duration && <span>Duration: {job.duration}</span>}
                     <span>{job.applicants?.length || 0} applicant(s)</span>
                   </div>
-                  {job.skills?.length > 0 && (
+                  {(job.requiredSkills || job.skills)?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-3">
-                      {job.skills.map((s) => (
+                      {(job.requiredSkills || job.skills || []).map((s) => (
                         <span key={s} className="badge-blue text-xs">{s}</span>
                       ))}
                     </div>

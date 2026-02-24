@@ -20,7 +20,7 @@ export default function DiaryApproval() {
 
   const fetchEntries = async () => {
     try {
-      const { data } = await api.get('/diary/pending')
+      const { data } = await api.get('/diary/supervisor')
       setEntries(data)
     } catch {
       toast.error('Failed to load diary entries')
@@ -32,7 +32,7 @@ export default function DiaryApproval() {
   const review = async (id, status) => {
     setSubmitting(true)
     try {
-      await api.patch(`/diary/${id}/review`, { status, comment })
+      await api.put(`/diary/${id}/approve`, { status, supervisorComment: comment })
       setEntries((prev) => prev.map((e) => e._id === id ? { ...e, status, supervisorComment: comment } : e))
       setSelected(null)
       setComment('')

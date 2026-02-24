@@ -15,7 +15,7 @@ export default function Diary() {
 
   const fetchEntries = async () => {
     try {
-      const { data } = await api.get('/diary')
+      const { data } = await api.get('/diary/me')
       setEntries(data)
     } catch {
       toast.error('Failed to load diary entries')

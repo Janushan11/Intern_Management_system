@@ -26,10 +26,13 @@ export default function Applicants() {
       .finally(() => setLoading(false))
   }, [id])
 
-  const updateStatus = async (appId, status) => {
+  const updateStatus = async (jobId, studentId, status) => {
     try {
-      await api.patch(`/applications/${appId}/status`, { status })
-      setApplicants((prev) => prev.map((a) => a._id === appId ? { ...a, status } : a))
+      await api.put(`/jobs/${jobId}/applicants/${studentId}`, { status })
+      setApplicants((prev) => prev.map((a) => {
+        const sid = a.student?._id || a.student
+        return sid?.toString() === studentId ? { ...a, status } : a
+      }))
       toast.success(`Applicant ${status}`)
     } catch {
       toast.error('Action failed')
@@ -80,10 +83,10 @@ export default function Applicants() {
                     <td className="px-6 py-4 text-right">
                       <div className="flex items-center justify-end gap-2">
                         {app.status !== 'accepted' && (
-                          <button onClick={() => updateStatus(app._id, 'accepted')} className="btn-success py-1.5 text-xs">Accept</button>
+                          <button onClick={() => updateStatus(id, (app.student?._id || app.student)?.toString(), 'accepted')} className="btn-success py-1.5 text-xs">Accept</button>
                         )}
                         {app.status !== 'rejected' && (
-                          <button onClick={() => updateStatus(app._id, 'rejected')} className="btn-danger py-1.5 text-xs">Reject</button>
+                          <button onClick={() => updateStatus(id, (app.student?._id || app.student)?.toString(), 'rejected')} className="btn-danger py-1.5 text-xs">Reject</button>
                         )}
                       </div>
                     </td>

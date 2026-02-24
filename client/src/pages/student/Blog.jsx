@@ -65,7 +65,7 @@ export default function Blog() {
   const addComment = async (postId) => {
     if (!comment.trim()) return
     try {
-      await api.post(`/blog/${postId}/comments`, { text: comment })
+      await api.post(`/blog/${postId}/comment`, { content: comment })
       setComment('')
       setCommenting(null)
       fetchPosts()
@@ -136,7 +136,7 @@ export default function Blog() {
             <div key={post._id} className="card">
               <div className="flex items-start justify-between gap-2 mb-2">
                 <h3 className="text-xl font-semibold text-gray-900">{post.title}</h3>
-                {post.status === 'approved'
+                  {post.isApproved
                   ? <span className="badge-green flex-shrink-0">Approved</span>
                   : <span className="badge-yellow flex-shrink-0">Pending</span>
                 }

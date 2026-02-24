@@ -31,7 +31,8 @@ export default function AdminUsers() {
 
   const updateStatus = async (id, status) => {
     try {
-      await api.patch(`/admin/users/${id}/status`, { status })
+      const endpoint = status === 'active' ? `/admin/users/${id}/approve` : `/admin/users/${id}/disable`
+      await api.put(endpoint)
       setUsers((prev) => prev.map((u) => u._id === id ? { ...u, status } : u))
       toast.success(`User ${status === 'active' ? 'approved' : 'disabled'}`)
     } catch {

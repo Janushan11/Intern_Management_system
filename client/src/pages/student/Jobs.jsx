@@ -14,7 +14,8 @@ export default function StudentJobs() {
   const fetchJobs = async () => {
     try {
       const { data } = await api.get('/jobs')
-      setJobs(data)
+      // API returns { jobs, total }
+      setJobs(data.jobs || data)
     } catch {
       toast.error('Failed to load jobs')
     } finally {
@@ -39,7 +40,7 @@ export default function StudentJobs() {
     (j) =>
       j.title?.toLowerCase().includes(search.toLowerCase()) ||
       j.company?.name?.toLowerCase().includes(search.toLowerCase()) ||
-      j.skills?.some((s) => s.toLowerCase().includes(search.toLowerCase()))
+      (j.requiredSkills || j.skills || []).some((s) => s.toLowerCase().includes(search.toLowerCase()))
   )
 
   return (
@@ -85,9 +86,9 @@ export default function StudentJobs() {
                   {job.location && <span>📍 {job.location}</span>}
                   {job.deadline && <span>📅 {new Date(job.deadline).toLocaleDateString()}</span>}
                 </div>
-                {job.skills?.length > 0 && (
+                {(job.requiredSkills || job.skills)?.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {job.skills.slice(0, 5).map((s) => (
+                    {(job.requiredSkills || job.skills).slice(0, 5).map((s) => (
                       <span key={s} className="badge-blue text-xs">{s}</span>
                     ))}
                   </div>

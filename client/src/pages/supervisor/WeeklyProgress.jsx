@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react'
+import React, { useState } from 'react'
 import api from '../../api/axios'
 import toast from 'react-hot-toast'
 
 export default function WeeklyProgress() {
-  const [interns, setInterns] = useState([])
+  const [internId, setInternId] = useState('')
   const [notes, setNotes] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [loadingNotes, setLoadingNotes] = useState(false)
   const [form, setForm] = useState({
-    internId: '',
     week: getCurrentWeek(),
     notes: '',
     rating: 3,
   })
   const [submitting, setSubmitting] = useState(false)
+  const [searched, setSearched] = useState(false)
 
   function getCurrentWeek() {
     const now = new Date()
@@ -22,26 +22,31 @@ export default function WeeklyProgress() {
     return `${year}-W${String(week).padStart(2, '0')}`
   }
 
-  useEffect(() => {
-    Promise.all([
-      api.get('/supervisor/interns').catch(() => ({ data: [] })),
-      api.get('/supervisor/progress').catch(() => ({ data: [] })),
-    ]).then(([i, n]) => {
-      setInterns(i.data)
-      setNotes(n.data)
-    }).finally(() => setLoading(false))
-  }, [])
+  const fetchProgress = async () => {
+    if (!internId.trim()) { toast.error('Enter an intern ID'); return }
+    setLoadingNotes(true)
+    setSearched(true)
+    try {
+      const { data } = await api.get(`/diary/progress/${internId.trim()}`)
+      setNotes(data)
+    } catch {
+      toast.error('Failed to load progress')
+      setNotes([])
+    } finally {
+      setLoadingNotes(false)
+    }
+  }
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const submit = async (e) => {
     e.preventDefault()
-    if (!form.internId) { toast.error('Please select an intern'); return }
+    if (!internId.trim()) { toast.error('Enter an intern ID'); return }
     setSubmitting(true)
     try {
-      const { data } = await api.post('/supervisor/progress', form)
+      const { data } = await api.post('/diary/progress', { intern: internId.trim(), ...form })
       setNotes((prev) => [data, ...prev])
-      setForm({ internId: '', week: getCurrentWeek(), notes: '', rating: 3 })
+      setForm({ week: getCurrentWeek(), notes: '', rating: 3 })
       toast.success('Progress note saved!')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to save')
@@ -65,17 +70,18 @@ export default function WeeklyProgress() {
           <h3 className="font-semibold text-gray-900 mb-4">Add Progress Note</h3>
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <label className="label">Select Intern</label>
-              {loading ? (
-                <div className="input animate-pulse bg-gray-100 h-10" />
-              ) : (
-                <select name="internId" value={form.internId} onChange={handle} required className="input">
-                  <option value="">— Select an intern —</option>
-                  {interns.map((i) => (
-                    <option key={i._id} value={i._id}>{i.name} ({i.email})</option>
-                  ))}
-                </select>
-              )}
+              <label className="label">Intern ID</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={internId}
+                  onChange={(e) => setInternId(e.target.value)}
+                  className="input"
+                  placeholder="Paste intern's user ID"
+                />
+                <button type="button" onClick={fetchProgress} className="btn-secondary flex-shrink-0 text-xs">Load</button>
+              </div>
+              <p className="text-xs text-gray-400 mt-1">Enter the intern's user ID to load their progress history</p>
             </div>
             <div>
               <label className="label">Week</label>
@@ -117,27 +123,26 @@ export default function WeeklyProgress() {
         {/* Notes history */}
         <div>
           <h3 className="font-semibold text-gray-900 mb-4">Progress History</h3>
-          {loading ? (
+          {loadingNotes ? (
             <div className="space-y-3">
               {[...Array(3)].map((_, i) => <div key={i} className="card h-24 animate-pulse bg-gray-100" />)}
             </div>
+          ) : !searched ? (
+            <div className="card text-center py-12 text-gray-400">Enter an intern ID and click Load</div>
           ) : notes.length === 0 ? (
-            <div className="card text-center py-12 text-gray-400">No progress notes yet</div>
+            <div className="card text-center py-12 text-gray-400">No progress notes for this intern</div>
           ) : (
             <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
-              {notes.map((note) => (
-                <div key={note._id} className="card hover:shadow-md transition-shadow">
+              {notes.map((note, i) => (
+                <div key={note._id || i} className="card hover:shadow-md transition-shadow">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div>
-                      <h4 className="font-medium text-gray-900">{note.intern?.name || '—'}</h4>
-                      <p className="text-xs text-gray-400 mt-0.5">{note.week}</p>
+                      <p className="text-xs text-gray-400">{note.week}</p>
                     </div>
-                    <div className="flex items-center gap-1 flex-shrink-0">
-                      <div className="flex gap-0.5">
-                        {[1, 2, 3, 4, 5].map((s) => (
-                          <span key={s} className={`text-sm ${s <= note.rating ? 'text-yellow-400' : 'text-gray-200'}`}>★</span>
-                        ))}
-                      </div>
+                    <div className="flex gap-0.5 flex-shrink-0">
+                      {[1, 2, 3, 4, 5].map((s) => (
+                        <span key={s} className={`text-sm ${s <= note.rating ? 'text-yellow-400' : 'text-gray-200'}`}>★</span>
+                      ))}
                     </div>
                   </div>
                   <p className="text-sm text-gray-600 leading-relaxed">{note.notes}</p>
