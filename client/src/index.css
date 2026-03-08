@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme {
+  --color-skill-navy: #0f2027;
+  --color-skill-teal: #203a43;
+  --color-skill-slate: #2c5364;
+}
+
+:root {
+  font-family: 'Inter', sans-serif;
+}
+
+.modern-gradient-bg {
+  background: linear-gradient(90deg, #0f2027, #203a43, #2c5364);
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 160px;
+  box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+  z-index: 10;
+}
+
+.profile-group:hover .dropdown-content {
+  display: block;
+}
