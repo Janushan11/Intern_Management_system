@@ -1,16 +1,15 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/common/Layout'
+import SupervisorPage from './pages/newConnectionReq'
 
 function App() {
     return (
         <Router>
             <Layout>
                 <Routes>
-                    <Route path="/" element={
-                        <div className="border-4 border-dashed border-gray-200 rounded-lg h-96 flex items-center justify-center">
-                            <p className="text-gray-400">Dashboard Content Area</p>
-                        </div>
-                    } />
+                    <Route path="/" element={<SupervisorPage />} />
+                    <Route path="/supervisor" element={<SupervisorPage />} />
+                    <Route path="/connection-requests" element={<SupervisorPage />} />
                 </Routes>
             </Layout>
         </Router>

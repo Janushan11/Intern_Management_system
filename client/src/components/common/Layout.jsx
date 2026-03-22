@@ -4,12 +4,10 @@ import Footer from './Footer';
 
 const Layout = ({ children }) => {
     return (
-        <div className="flex flex-col min-h-screen bg-gray-50/50">
+        <div className="min-h-screen bg-gray-50/50 flex flex-col">
             <Header />
-            <main className="flex-grow pt-32 pb-20">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {children}
-                </div>
+            <main className="flex-grow pt-20 pb-20">
+                {children}
             </main>
             <Footer />
         </div>
