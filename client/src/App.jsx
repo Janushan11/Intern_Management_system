@@ -32,48 +32,48 @@ function App() {
     return (
         <AuthProvider>
             <EngagementProvider>
-            <Router>
-                <Routes>
-                    {/* Public Auth Routes (No Header/Footer) */}
-                    <Route path="/register" element={<Register />} />
-                    <Route path="/login" element={<Login />} />
+                <Router>
+                    <Routes>
+                        {/* Public Auth Routes (No Header/Footer) */}
+                        <Route path="/register" element={<Register />} />
+                        <Route path="/login" element={<Login />} />
 
-                    {/* Admin Interface (Protected) */}
-                    <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+                        {/* Admin Interface (Protected) */}
+                        <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                         <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
-                        <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
-                        <Route path="/admin/internships" element={<AdminLayout><InternshipPosts /></AdminLayout>} />
-                        <Route path="/admin/reports" element={<AdminLayout><Reports /></AdminLayout>} />
-                        <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
-                        <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
-                    </Route>
-
-                    {/* App Pages with Layout */}
-                    <Route element={<LayoutWrapper />}>
-                        {/* Public App Pages */}
-                        <Route path="/" element={<HomeDashboard />} />
-                        <Route path="/about" element={<AboutPage />} />
-                        <Route path="/contact" element={<ContactPage />} />
-                        <Route path="/blogs" element={<BlogListPage />} />
-                        <Route path="/blogs/:id" element={<BlogDetailPage />} />
-
-                        {/* Protected Intern/Admin Pages */}
-                        <Route element={<ProtectedRoute allowedRoles={['intern', 'admin']} />}>
-                            <Route path="/internships" element={<InternshipsPage />} />
-                            <Route path="/internships/:id" element={<InternshipDetailPage />} />
-                            <Route path="/skill-assessment" element={<SkillAssessmentPage />} />
-                            <Route path="/feedback" element={<FeedbackPage />} />
-                            <Route path="/blogs/new" element={<BlogCreatePage />} />
-                            <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
-                            <Route path="/cv-builder" element={<CVBuilder />} />
-                            <Route path="/profile" element={<ProfilePage />} />
-                            <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
-                            <Route path="/supervisor/connections" element={<SupervisorConnections />} />
-                            <Route path="/daily-diary" element={<DailyDiaryPage />} />
+                            <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
+                            <Route path="/admin/internships" element={<AdminLayout><InternshipPosts /></AdminLayout>} />
+                            <Route path="/admin/reports" element={<AdminLayout><Reports /></AdminLayout>} />
+                            <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
+                            <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
                         </Route>
-                    </Route>
-                </Routes>
-            </Router>
+
+                        {/* App Pages with Layout */}
+                        <Route element={<LayoutWrapper />}>
+                            {/* Public App Pages */}
+                            <Route path="/" element={<HomeDashboard />} />
+                            <Route path="/about" element={<AboutPage />} />
+                            <Route path="/contact" element={<ContactPage />} />
+                            <Route path="/blogs" element={<BlogListPage />} />
+                            <Route path="/blogs/:id" element={<BlogDetailPage />} />
+
+                            {/* Protected Intern/Admin Pages */}
+                            <Route element={<ProtectedRoute allowedRoles={['intern', 'admin']} />}>
+                                <Route path="/internships" element={<InternshipsPage />} />
+                                <Route path="/internships/:id" element={<InternshipDetailPage />} />
+                                <Route path="/skill-assessment" element={<SkillAssessmentPage />} />
+                                <Route path="/feedback" element={<FeedbackPage />} />
+                                <Route path="/blogs/new" element={<BlogCreatePage />} />
+                                <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
+                                <Route path="/cv-builder" element={<CVBuilder />} />
+                                <Route path="/profile" element={<ProfilePage />} />
+                                <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
+                                <Route path="/supervisor/connections" element={<SupervisorConnections />} />
+                                <Route path="/daily-diary" element={<DailyDiaryPage />} />
+                            </Route>
+                        </Route>
+                    </Routes>
+                </Router>
             </EngagementProvider>
         </AuthProvider>
     )
@@ -88,3 +88,8 @@ const LayoutWrapper = () => (
 )
 
 export default App
+
+
+
+
+
