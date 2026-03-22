@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/common/Layout'
+import IntWaiteSupAccept from './pages/IntWaiteSupAccept'
 
 function App() {
     return (
@@ -11,6 +12,7 @@ function App() {
                             <p className="text-gray-400">Dashboard Content Area</p>
                         </div>
                     } />
+                    <Route path="/wait-supervisor-approval" element={<IntWaiteSupAccept />} />
                 </Routes>
             </Layout>
         </Router>
