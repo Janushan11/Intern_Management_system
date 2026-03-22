@@ -1,20 +1,90 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/common/Layout'
+import AdminLayout from './components/admin/AdminLayout'
+import AdminDashboard from './pages/AdminDashboard'
+import UserManagement from './pages/UserManagement'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import InternshipPosts from './pages/InternshipPosts'
+import Reports from './pages/Reports'
+import Settings from './pages/Settings'
+import Blogs from './pages/Blogs'
+import CVBuilder from './pages/CVBuilder'
+import { AuthProvider } from './context/AuthContext'
+import FeedbackPage from './pages/FeedbackPage'
+import ProfilePage from './pages/ProfilePage'
+import BlogListPage from './pages/BlogListPage'
+import BlogDetailPage from './pages/BlogDetailPage'
+import BlogCreatePage from './pages/BlogCreatePage'
+import AboutPage from './pages/AboutPage';
+import ContactPage from './pages/ContactPage';
+import InternshipsPage from './pages/InternshipsPage';
+import InternshipDetailPage from './pages/InternshipDetailPage';
+import SkillAssessmentPage from './pages/SkillAssessmentPage';
+import ConnectSupervisor from './pages/ConnectSupervisor';
+import SupervisorConnections from './pages/SupervisorConnections';
+import DailyDiaryPage from './pages/DailyDiaryPage';
+import HomeDashboard from './pages/HomeDashboard';
+import { EngagementProvider } from './components/common/GlobalEngagement'
+import ProtectedRoute from './components/common/ProtectedRoute'
 
 function App() {
     return (
-        <Router>
-            <Layout>
+        <AuthProvider>
+            <EngagementProvider>
+            <Router>
                 <Routes>
-                    <Route path="/" element={
-                        <div className="border-4 border-dashed border-gray-200 rounded-lg h-96 flex items-center justify-center">
-                            <p className="text-gray-400">Dashboard Content Area</p>
-                        </div>
-                    } />
+                    {/* Public Auth Routes (No Header/Footer) */}
+                    <Route path="/register" element={<Register />} />
+                    <Route path="/login" element={<Login />} />
+
+                    {/* Admin Interface (Protected) */}
+                    <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
+                        <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
+                        <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
+                        <Route path="/admin/internships" element={<AdminLayout><InternshipPosts /></AdminLayout>} />
+                        <Route path="/admin/reports" element={<AdminLayout><Reports /></AdminLayout>} />
+                        <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
+                        <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
+                    </Route>
+
+                    {/* App Pages with Layout */}
+                    <Route element={<LayoutWrapper />}>
+                        {/* Public App Pages */}
+                        <Route path="/" element={<HomeDashboard />} />
+                        <Route path="/about" element={<AboutPage />} />
+                        <Route path="/contact" element={<ContactPage />} />
+                        <Route path="/blogs" element={<BlogListPage />} />
+                        <Route path="/blogs/:id" element={<BlogDetailPage />} />
+
+                        {/* Protected Intern/Admin Pages */}
+                        <Route element={<ProtectedRoute allowedRoles={['intern', 'admin']} />}>
+                            <Route path="/internships" element={<InternshipsPage />} />
+                            <Route path="/internships/:id" element={<InternshipDetailPage />} />
+                            <Route path="/skill-assessment" element={<SkillAssessmentPage />} />
+                            <Route path="/feedback" element={<FeedbackPage />} />
+                            <Route path="/blogs/new" element={<BlogCreatePage />} />
+                            <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
+                            <Route path="/cv-builder" element={<CVBuilder />} />
+                            <Route path="/profile" element={<ProfilePage />} />
+                            <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
+                            <Route path="/supervisor/connections" element={<SupervisorConnections />} />
+                            <Route path="/daily-diary" element={<DailyDiaryPage />} />
+                        </Route>
+                    </Route>
                 </Routes>
-            </Layout>
-        </Router>
+            </Router>
+            </EngagementProvider>
+        </AuthProvider>
     )
 }
+
+// Simple wrapper to use Layout as a layout route
+import { Outlet } from 'react-router-dom'
+const LayoutWrapper = () => (
+    <Layout>
+        <Outlet />
+    </Layout>
+)
 
 export default App
