@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import Layout from './components/common/Layout'
 import ConnectToSupervisor from './pages/connectToSupervisor'
+import IntWaiteSupAccept from './pages/IntWaiteSupAccept'
 
 function App() {
     return (
@@ -13,6 +14,7 @@ function App() {
                         </div>
                     } />
                     <Route path="/connect-supervisor" element={<ConnectToSupervisor />} />
+                    <Route path="/wait-supervisor-approval" element={<IntWaiteSupAccept />} />
                 </Routes>
             </Layout>
         </Router>

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaUser, FaIdCard, FaBuilding, FaEnvelope, FaPaperPlane } from 'react-icons/fa';
 import { FiSend, FiCheckCircle, FiUnlock, FiMessageSquare } from 'react-icons/fi';
 
@@ -35,6 +36,7 @@ const InputField = ({ icon: Icon, label, name, placeholder, value, onChange, onF
 );
 
 const ConnectToSupervisor = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: '',
     idNumber: '',
@@ -44,6 +46,25 @@ const ConnectToSupervisor = () => {
   });
   const [focusedField, setFocusedField] = useState('');
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    // Check if we're in edit mode and pre-fill form data
+    const editMode = localStorage.getItem('editMode');
+    const storedData = localStorage.getItem('supervisorRequest');
+    
+    if (editMode === 'true' && storedData) {
+      const requestData = JSON.parse(storedData);
+      setFormData({
+        name: requestData.name || '',
+        idNumber: requestData.idNumber || '',
+        department: requestData.department || '',
+        supervisorEmail: requestData.supervisorEmail || '',
+        message: requestData.message || ''
+      });
+      // Clear edit mode after loading data
+      localStorage.removeItem('editMode');
+    }
+  }, []);
 
   const validateField = (name, value) => {
     let error = '';
@@ -156,7 +177,17 @@ const ConnectToSupervisor = () => {
     // If no errors, submit form
     if (Object.keys(newErrors).length === 0) {
       console.log('Form submitted:', formData);
-      // Here you would typically send the data to your backend
+      
+      // Store form data in localStorage (simulating backend)
+      const requestData = {
+        ...formData,
+        dateSent: new Date().toLocaleString(),
+        status: 'Pending Approval'
+      };
+      localStorage.setItem('supervisorRequest', JSON.stringify(requestData));
+      
+      // Navigate to waiting page
+      navigate('/wait-supervisor-approval');
     } else {
       console.log('Form has errors:', newErrors);
     }
