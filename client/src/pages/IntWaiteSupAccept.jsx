@@ -1,6 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const IntWaiteSupAccept = () => {
+  const [requestData, setRequestData] = useState({
+    supervisorEmail: 'kl@gmil.com',
+    name: 'kkkkkkkkkkk',
+    idNumber: 'KKK',
+    department: 'klhh',
+    dateSent: '3/22/2026, 3:58:17 PM',
+    status: 'Pending Approval',
+  });
+
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-xl shadow-lg p-8 max-w-2xl w-full">
@@ -61,15 +70,27 @@ const IntWaiteSupAccept = () => {
           <div className="space-y-3">
             <div className="flex justify-between">
               <span className="text-sm text-gray-600">Sent To:</span>
-              <span className="text-sm font-medium text-gray-900">John Smith (Supervisor)</span>
+              <span className="text-sm font-medium text-gray-900">{requestData.supervisorEmail}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">Name (Intern):</span>
+              <span className="text-sm font-medium text-gray-900">{requestData.name}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">ID Number:</span>
+              <span className="text-sm font-medium text-gray-900">{requestData.idNumber}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-sm text-gray-600">Department:</span>
+              <span className="text-sm font-medium text-gray-900">{requestData.department}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-gray-600">Date Sent:</span>
-              <span className="text-sm font-medium text-gray-900">March 22, 2026 at 2:03 PM</span>
+              <span className="text-sm font-medium text-gray-900">{requestData.dateSent}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-gray-600">Status:</span>
-              <span className="text-sm font-medium text-orange-600">Pending Approval</span>
+              <span className="text-sm font-medium text-orange-600">{requestData.status}</span>
             </div>
           </div>
 
