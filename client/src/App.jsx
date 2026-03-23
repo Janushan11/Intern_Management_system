@@ -24,6 +24,7 @@ import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import SkillAssessmentPage from './pages/SkillAssessmentPage'
 import UserManagement from './pages/UserManagement'
+import CVBuilder from './pages/CVBuilder'
 import 'react-toastify/dist/ReactToastify.css'
 import './styles/toast.css'
 
@@ -69,7 +70,7 @@ function App() {
                                 <Route path="/feedback" element={<FeedbackPage />} />
                                 <Route path="/blogs/new" element={<BlogCreatePage />} />
                                 <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
-                                <Route path="/cv-builder" element={<PlaceholderPage title="CV Builder" description="The CV builder is temporarily disabled while its merge conflicts are repaired." />} />
+                                <Route path="/cv-builder" element={<CVBuilder />} />
                                 <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
                                 <Route path="/daily-diary" element={<PlaceholderPage title="Daily Diary" description="Diary features are not wired into this branch yet." />} />
                             </Route>

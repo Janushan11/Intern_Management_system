@@ -11,6 +11,7 @@ const Login = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [videoAvailable, setVideoAvailable] = useState(true);
     const [formData, setFormData] = useState({
         email: '',
         password: '',
@@ -54,14 +55,21 @@ const Login = () => {
         <div className="relative min-h-screen w-full overflow-hidden bg-[#0F172A] flex items-center justify-center p-4 md:p-8">
             {/* Full-screen Background Video with Dark Overlay */}
             <div className="absolute inset-0 z-0">
-                <video
-                    src={loginVideo}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover"
-                />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(20,184,166,0.16),transparent_28%),radial-gradient(circle_at_80%_18%,rgba(56,189,248,0.12),transparent_24%),radial-gradient(circle_at_50%_78%,rgba(14,165,233,0.10),transparent_30%),linear-gradient(135deg,#0b1730_0%,#0f172a_45%,#111c3a_100%)]"></div>
+                <div className="absolute -left-20 top-24 h-72 w-72 rounded-full bg-teal-500/10 blur-[120px]"></div>
+                <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-cyan-400/10 blur-[140px]"></div>
+                <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-sky-500/10 blur-[120px]"></div>
+                {videoAvailable && (
+                    <video
+                        src={loginVideo}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        onError={() => setVideoAvailable(false)}
+                        className="absolute inset-0 h-full w-full object-cover opacity-45 mix-blend-screen"
+                    />
+                )}
                 {/* Gradient Overlay to ensure readability and premium feel */}
                 <div className="absolute inset-0 bg-gradient-to-br from-[#0B1730]/90 via-[#0F172A]/80 to-[#14B8A6]/30 backdrop-blur-[4px]"></div>
             </div>

@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDashboardData } from '../../hooks/useDashboardData';
 import LogoutModal from '../modals/LogoutModal';
+import { useAuth } from '../../context/AuthContext';
 
 const AdminLayout = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { notifications, profile, actions } = useDashboardData();
+    const { logout } = useAuth();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
@@ -22,10 +24,9 @@ const AdminLayout = ({ children }) => {
     ].filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase())) : [];
 
     const handleLogout = () => {
-        // Clear simulated session
-        localStorage.removeItem('skillnest_admin_data');
+        logout();
         setShowLogoutModal(false);
-        navigate('/'); // Redirect to homepage
+        navigate('/', { replace: true });
     };
 
     const getNavLinkClass = (path) => {

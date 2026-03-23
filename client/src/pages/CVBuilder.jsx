@@ -870,44 +870,15 @@ const CVBuilder = () => {
                                                 ref={setFieldRef('personal.summary')}
                                                 value={formData.personal.summary}
                                                 onChange={(e) => updatePersonal('summary', e.target.value)}
-                                                rows="5"
-                                                maxLength={500}
-                                                className={getFieldClass('personal.summary', 'w-full bg-slate-50 border-2 border-transparent rounded-[32px] p-6 text-[1rem] font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all resize-none shadow-inner')}
-                                                placeholder="Summarize your background, strengths, and internship value in 30 to 500 characters."
-                                            />
-                                            <div className="flex items-center justify-between px-2">
-                                                {renderFieldError('personal.summary')}
-                                                <p className="text-[0.75rem] font-bold text-slate-400 ml-auto">
-                                                    {formData.personal.summary.length}/500
-                                                </p>
-                                            </div>
-                                            <div className="flex flex-wrap gap-2 px-2">
-                                                {TEXT_HELPERS.summarySamples.map((sample, index) => (
-                                                    <button
-                                                        key={index}
-                                                        onClick={() => updatePersonal('summary', sample)}
-                                                        className="px-3 py-2 rounded-2xl bg-white border border-slate-200 text-[0.72rem] font-black uppercase tracking-wide text-slate-500 hover:text-teal-600 hover:border-teal-200"
-                                                    >
-                                                        Sample {index + 1}
-                                                    </button>
-                                                ))}
-                                                {TEXT_HELPERS.actionVerbs.slice(0, 4).map((verb) => (
-                                                    <button
-                                                        key={verb}
-                                                        onClick={() => appendPersonalText('summary', `${verb.toLowerCase()} solutions that improved usability and delivery quality.`)}
-                                                        className="px-3 py-2 rounded-2xl bg-teal-50 border border-teal-100 text-[0.72rem] font-black uppercase tracking-wide text-teal-700"
-                                                    >
-                                                        {verb}
-                                                    </button>
-                                                ))}
-                                            </div>
+                                                rows="4"
+                                                className={getFieldClass('personal.summary', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20 resize-none')}
+                                                placeholder="Briefly describe your professional background, key strengths, and career objectives."
+                                            ></textarea>
+                                            {renderFieldError('personal.summary')}
                                         </div>
-                                        <div className="p-8 bg-white/50 rounded-[40px] border border-slate-100 shadow-sm space-y-8 col-span-2">
-                                            <div className="flex items-center justify-between">
-                                                <div>
-                                                    <h3 className="text-[1.125rem] font-black text-slate-900 uppercase tracking-tight">Profile Representation</h3>
-                                                    <p className="text-[0.875rem] font-medium text-slate-400 mt-1">Enhance your identity with a professional photo</p>
-                                                </div>
+
+                                        <div className="col-span-2 space-y-5">
+                                            <div className="flex items-center justify-between p-4 bg-slate-50/50 rounded-3xl border border-slate-100/50">
                                                 <label className="flex items-center gap-3 cursor-pointer group">
                                                     <div className="relative">
                                                         <input
@@ -1103,24 +1074,14 @@ const CVBuilder = () => {
                                                     <div className="col-span-2 space-y-2">
                                                         <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Key Responsibilities / Impacts</label>
                                                         <textarea
-                                                            ref={setFieldRef(`experience.${i}.description`)}
-                                                            value={exp.description}
-                                                            onChange={(e) => updateArrayField('experience', exp.id, 'description', e.target.value)}
-                                                            rows="4"
-                                                            className={getFieldClass(`experience.${i}.description`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none leading-relaxed')}
-                                                            placeholder="• OPTIMIZED LEGACY SYSTEMS RESULTING IN 40% THROUGHPUT GAIN..."
-                                                        />
-                                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                                            {renderFieldError(`experience.${i}.description`)}
-                                                            <p className="text-[0.75rem] font-bold text-slate-400">{exp.description.length}/500 recommended</p>
-                                                        </div>
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {TEXT_HELPERS.actionVerbs.map((verb) => (
-                                                                <button key={verb} onClick={() => insertArrayText('experience', exp.id, 'description', `${verb} key deliverables and improved measurable outcomes.`)} className="px-3 py-2 rounded-2xl bg-white border border-slate-200 text-[0.72rem] font-black uppercase tracking-wide text-slate-500 hover:text-teal-600 hover:border-teal-200">
-                                                                    {verb}
-                                                                </button>
-                                                            ))}
-                                                        </div>
+                                                            ref={setFieldRef(`experience.${i}.summary`)}
+                                                            value={exp.summary}
+                                                            onChange={(e) => updateArrayField('experience', exp.id, 'summary', e.target.value)}
+                                                            rows="5"
+                                                            className={getFieldClass(`experience.${i}.summary`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none')}
+                                                            placeholder="Detail your core duties, measurable achievements, and key impacts during this tenure..."
+                                                        ></textarea>
+                                                        {renderFieldError(`experience.${i}.summary`)}
                                                     </div>
                                                 </div>
                                             </div>
@@ -1129,273 +1090,8 @@ const CVBuilder = () => {
                                             onClick={() => addArrayItem('experience', ARRAY_ITEM_TEMPLATES.experience())}
                                             className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group"
                                         >
-                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">add_circle</span>
-                                            Initialize Experience Node
-                                        </button>
-                                    </div>
-                                )}
-
-                                {activeSection === 'skills' && (
-                                    <div className="space-y-10">
-                                        <div className="p-10 bg-slate-900 rounded-[48px] shadow-2xl relative overflow-hidden group">
-                                            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 blur-[80px] rounded-full -mr-32 -mt-32"></div>
-                                            <div className="relative z-10 space-y-8">
-                                                <div className="space-y-3">
-                                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-2">Hard-Tech Stack</label>
-                                                    <textarea
-                                                        ref={setFieldRef('skills.technical')}
-                                                        value={formData.skills.technical}
-                                                        onChange={(e) => updateSkills('technical', e.target.value)}
-                                                        rows="4"
-                                                        className={getFieldClass('skills.technical', 'w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-[1rem] font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700', 'border-rose-400 ring-4 ring-rose-500/20')}
-                                                        placeholder="React - Advanced, Node.js - Intermediate, MongoDB - Intermediate"
-                                                    />
-                                                    {renderFieldError('skills.technical')}
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {SKILL_LEVEL_SUGGESTIONS.map((entry) => (
-                                                            <button key={entry} onClick={() => appendSkillsValue('technical', entry)} className="px-3 py-2 rounded-2xl bg-white/10 border border-white/10 text-[0.72rem] font-black uppercase tracking-wide text-white/80 hover:bg-white/15">
-                                                                {entry}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                                <div className="space-y-3">
-                                                    <label className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em] ml-2">Soft-Node Governance</label>
-                                                    <textarea
-                                                        ref={setFieldRef('skills.soft')}
-                                                        value={formData.skills.soft}
-                                                        onChange={(e) => updateSkills('soft', e.target.value)}
-                                                        rows="4"
-                                                        className={getFieldClass('skills.soft', 'w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-[1rem] font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700', 'border-rose-400 ring-4 ring-rose-500/20')}
-                                                        placeholder="Communication - Good, Teamwork - Good, Problem Solving - Strong"
-                                                    />
-                                                    {renderFieldError('skills.soft')}
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {TEXT_HELPERS.actionVerbs.slice(0, 3).map((verb) => (
-                                                            <button key={verb} onClick={() => appendSkillsValue('soft', `${verb} - Strong`)} className="px-3 py-2 rounded-2xl bg-white/10 border border-white/10 text-[0.72rem] font-black uppercase tracking-wide text-white/80 hover:bg-white/15">
-                                                                {verb}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                                <div className="space-y-3">
-                                                    <label className="text-[1rem] font-black text-slate-500 uppercase tracking-[0.3em] ml-2">Languages</label>
-                                                    <textarea
-                                                        ref={setFieldRef('skills.languages')}
-                                                        value={formData.skills.languages}
-                                                        onChange={(e) => updateSkills('languages', e.target.value)}
-                                                        rows="3"
-                                                        className={getFieldClass('skills.languages', 'w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-[1rem] font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700', 'border-rose-400 ring-4 ring-rose-500/20')}
-                                                        placeholder="English - Professional, Sinhala - Native, Tamil - Intermediate"
-                                                    />
-                                                    {renderFieldError('skills.languages')}
-                                                    <p className="text-[0.75rem] font-bold text-slate-400 ml-2">
-                                                        Suggested Sri Lankan languages: {SRI_LANKAN_LANGUAGE_PRESETS.join(', ')}
-                                                    </p>
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {LANGUAGE_LEVEL_SUGGESTIONS.map((entry) => (
-                                                            <button key={entry} onClick={() => appendSkillsValue('languages', entry)} className="px-3 py-2 rounded-2xl bg-white/10 border border-white/10 text-[0.72rem] font-black uppercase tracking-wide text-white/80 hover:bg-white/15">
-                                                                {entry}
-                                                            </button>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-4 p-8 bg-teal-50/50 rounded-[32px] border border-teal-100 text-teal-700">
-                                            <span className="material-symbols-outlined text-teal-600 text-[28px]">tips_and_updates</span>
-                                            <div>
-                                                <p className="text-[11px] font-black uppercase tracking-widest mb-1 leading-none">CV Optimization Tip</p>
-                                                <p className="text-[10px] font-bold opacity-80 uppercase leading-tight">Use comma-separated core keywords. The system synthesizer will automatically format them for maximum ATS signal strength.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-
-                                {activeSection === 'projects' && (
-                                    <div className="space-y-8">
-                                        {formData.projects.map((proj, i) => (
-                                            <div key={proj.id} className="p-8 bg-slate-50/50 rounded-[40px] border border-slate-100 relative group/card hover:bg-white hover:border-teal-100 transition-all">
-                                                <button
-                                                    onClick={() => duplicateArrayItem('projects', proj.id)}
-                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center"
-                                                >
-                                                    <span className="material-symbols-outlined text-[20px]">content_copy</span>
-                                                </button>
-                                                <button
-                                                    onClick={() => removeArrayItem('projects', proj.id)}
-                                                    className="absolute top-6 right-6 w-10 h-10 bg-white text-rose-400 rounded-2xl shadow-lg border border-rose-50 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-rose-500 hover:text-white flex items-center justify-center"
-                                                >
-                                                    <span className="material-symbols-outlined text-[20px]">delete_sweep</span>
-                                                </button>
-                                                <div className="grid grid-cols-2 gap-6">
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Project Title</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.title`)}
-                                                            value={proj.title}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'title', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.title`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase')}
-                                                            placeholder="Hotel Booking Management System"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.title`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Role / Position</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.role`)}
-                                                            value={proj.role}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'role', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.role`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase')}
-                                                            placeholder="Frontend Developer"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.role`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Organization / Context</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.organization`)}
-                                                            value={proj.organization}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'organization', e.target.value)}
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase"
-                                                            placeholder="NSBM / Personal Project"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.organization`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Start Interval</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.startDate`)}
-                                                            value={proj.startDate}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'startDate', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.startDate`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="2024-03 or March 2024"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.startDate`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">End Interval</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.endDate`)}
-                                                            value={proj.endDate}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'endDate', e.target.value)}
-                                                            disabled={proj.currentlyWorking}
-                                                            className={getFieldClass(`projects.${i}.endDate`, `w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all ${proj.currentlyWorking ? 'opacity-40 grayscale' : ''}`)}
-                                                            placeholder={proj.currentlyWorking ? 'Disabled while current project is active' : '2024-08 or August 2024'}
-                                                        />
-                                                        {renderFieldError(`projects.${i}.endDate`)}
-                                                    </div>
-                                                    <div className="col-span-2">
-                                                        <label className="flex items-center gap-3 cursor-pointer group w-fit">
-                                                            <div className="relative">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={proj.currentlyWorking}
-                                                                    onChange={(e) => updateArrayField('projects', proj.id, 'currentlyWorking', e.target.checked)}
-                                                                    className="sr-only"
-                                                                />
-                                                                <div className={`w-12 h-6 rounded-full transition-all duration-300 ${proj.currentlyWorking ? 'bg-teal-500' : 'bg-slate-200'}`}></div>
-                                                                <div className={`absolute top-1 left-1 w-4 h-4 bg-white rounded-full transition-all duration-300 transform ${proj.currentlyWorking ? 'translate-x-6' : ''}`}></div>
-                                                            </div>
-                                                            <span className="text-[0.8125rem] font-black text-slate-400 uppercase tracking-widest group-hover:text-slate-600 transition-colors">Currently Working</span>
-                                                        </label>
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Project Synopsis</label>
-                                                        <textarea
-                                                            ref={setFieldRef(`projects.${i}.summary`)}
-                                                            value={proj.summary}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'summary', e.target.value)}
-                                                            rows="3"
-                                                            className={getFieldClass(`projects.${i}.summary`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none')}
-                                                            placeholder="Summarize the project scope, objective, and key value delivered."
-                                                        />
-                                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                                            {renderFieldError(`projects.${i}.summary`)}
-                                                            <p className="text-[0.75rem] font-bold text-slate-400">{proj.summary.length}/300 recommended</p>
-                                                        </div>
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {TEXT_HELPERS.projectExamples.map((example, index) => (
-                                                                <button key={index} onClick={() => updateArrayField('projects', proj.id, 'summary', example)} className="px-3 py-2 rounded-2xl bg-white border border-slate-200 text-[0.72rem] font-black uppercase tracking-wide text-slate-500 hover:text-teal-600 hover:border-teal-200">
-                                                                    Example {index + 1}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Tech Stack (Tags)</label>
-                                                        <input
-                                                            ref={setFieldRef(`projects.${i}.technologies`)}
-                                                            value={proj.technologies}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'technologies', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.technologies`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="React, Node.js, MongoDB"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.technologies`)}
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Key Responsibilities</label>
-                                                        <textarea
-                                                            ref={setFieldRef(`projects.${i}.responsibilities`)}
-                                                            value={proj.responsibilities}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'responsibilities', e.target.value)}
-                                                            rows="2"
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none uppercase"
-                                                            placeholder="DESIGNED UI, DEVELOPED BOOKING FLOW, INTEGRATED APIS..."
-                                                        />
-                                                        <div className="flex flex-wrap gap-2">
-                                                            {TEXT_HELPERS.actionVerbs.map((verb) => (
-                                                                <button key={verb} onClick={() => insertArrayText('projects', proj.id, 'responsibilities', `${verb} the project workflow and improved delivery quality.`)} className="px-3 py-2 rounded-2xl bg-white border border-slate-200 text-[0.72rem] font-black uppercase tracking-wide text-slate-500 hover:text-teal-600 hover:border-teal-200">
-                                                                    {verb}
-                                                                </button>
-                                                            ))}
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Achievements / Results</label>
-                                                        <textarea
-                                                            ref={setFieldRef(`projects.${i}.achievements`)}
-                                                            value={proj.achievements}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'achievements', e.target.value)}
-                                                            rows="2"
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none uppercase"
-                                                            placeholder="IMPROVED BOOKING EFFICIENCY AND CREATED USER-FRIENDLY DASHBOARD..."
-                                                        />
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Deployment URL</label>
-                                                        <input
-                                                            type="url"
-                                                            ref={setFieldRef(`projects.${i}.projectLink`)}
-                                                            value={proj.projectLink}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'projectLink', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.projectLink`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="https://myproject.com"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.projectLink`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Source Repository</label>
-                                                        <input
-                                                            type="url"
-                                                            ref={setFieldRef(`projects.${i}.githubLink`)}
-                                                            value={proj.githubLink}
-                                                            onChange={(e) => updateArrayField('projects', proj.id, 'githubLink', e.target.value)}
-                                                            className={getFieldClass(`projects.${i}.githubLink`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="https://github.com/user/repo"
-                                                        />
-                                                        {renderFieldError(`projects.${i}.githubLink`)}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                        <button
-                                            onClick={() => addArrayItem('projects', ARRAY_ITEM_TEMPLATES.projects())}
-                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group"
-                                        >
-                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">rocket_launch</span>
-                                            Initialize Project Node
+                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">work</span>
+                                            Log Professional Experience
                                         </button>
                                     </div>
                                 )}
@@ -1491,9 +1187,9 @@ const CVBuilder = () => {
                                                             value={cert.description}
                                                             onChange={(e) => updateArrayField('certifications', cert.id, 'description', e.target.value)}
                                                             rows="3"
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none uppercase"
-                                                            placeholder="COMPLETED TRAINING ON END-TO-END TESTING WITH PLAYWRIGHT..."
-                                                        />
+                                                            className={getFieldClass(`certifications.${i}.description`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none')}
+                                                            placeholder="Key topics covered or skills validated."
+                                                        ></textarea>
                                                         {renderFieldError(`certifications.${i}.description`)}
                                                     </div>
                                                 </div>
@@ -1504,131 +1200,7 @@ const CVBuilder = () => {
                                             className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group"
                                         >
                                             <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">workspace_premium</span>
-                                            Register New Certificate
-                                        </button>
-                                    </div>
-                                )}
-
-                                {activeSection === 'achievements' && (
-                                    <div className="space-y-8">
-                                        {formData.achievements.map((award, i) => (
-                                            <div key={award.id} className="p-8 bg-slate-50/50 rounded-[40px] border border-slate-100 relative group/card hover:bg-white hover:border-teal-100 transition-all">
-                                                <button
-                                                    onClick={() => duplicateArrayItem('achievements', award.id)}
-                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center focus:outline-none"
-                                                >
-                                                    <span className="material-symbols-outlined text-[20px]">content_copy</span>
-                                                </button>
-                                                <button
-                                                    onClick={() => removeArrayItem('achievements', award.id)}
-                                                    className="absolute top-6 right-6 w-10 h-10 bg-white text-rose-400 rounded-2xl shadow-lg border border-rose-50 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-rose-500 hover:text-white flex items-center justify-center focus:outline-none"
-                                                >
-                                                    <span className="material-symbols-outlined text-[20px]">delete_sweep</span>
-                                                </button>
-                                                <div className="grid grid-cols-2 gap-6">
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Award Title</label>
-                                                        <input
-                                                            ref={setFieldRef(`achievements.${i}.title`)}
-                                                            value={award.title}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'title', e.target.value)}
-                                                            className={getFieldClass(`achievements.${i}.title`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase')}
-                                                            placeholder="Best Final Year Project"
-                                                        />
-                                                        {renderFieldError(`achievements.${i}.title`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Awarding Organization</label>
-                                                        <input
-                                                            ref={setFieldRef(`achievements.${i}.organization`)}
-                                                            value={award.organization}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'organization', e.target.value)}
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase"
-                                                            placeholder="SLIIT"
-                                                        />
-                                                        {renderFieldError(`achievements.${i}.organization`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Date Received</label>
-                                                        <input
-                                                            ref={setFieldRef(`achievements.${i}.date`)}
-                                                            value={award.date}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'date', e.target.value)}
-                                                            className={getFieldClass(`achievements.${i}.date`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="2025-08 or August 2025"
-                                                        />
-                                                        {renderFieldError(`achievements.${i}.date`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Category</label>
-                                                        <select
-                                                            ref={setFieldRef(`achievements.${i}.category`)}
-                                                            value={award.category}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'category', e.target.value)}
-                                                            className={getFieldClass(`achievements.${i}.category`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all appearance-none uppercase')}
-                                                        >
-                                                            <option value="">SELECT CATEGORY</option>
-                                                            <option value="Academic">ACADEMIC</option>
-                                                            <option value="Professional">PROFESSIONAL</option>
-                                                            <option value="Social">SOCIAL</option>
-                                                            <option value="Other">OTHER</option>
-                                                        </select>
-                                                        {renderFieldError(`achievements.${i}.category`)}
-                                                    </div>
-                                                    <div className="space-y-2 text-right">
-                                                        {/* Optional but fits next to category */}
-                                                        <div className="h-full flex items-end justify-end pb-4 pr-4">
-                                                            <span className="material-symbols-outlined text-slate-200 text-4xl">emoji_events</span>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Description</label>
-                                                        <textarea
-                                                            ref={setFieldRef(`achievements.${i}.description`)}
-                                                            value={award.description}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'description', e.target.value)}
-                                                            rows="2"
-                                                            className={getFieldClass(`achievements.${i}.description`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none')}
-                                                            placeholder="Explain what you achieved and why it was awarded."
-                                                        />
-                                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                                            {renderFieldError(`achievements.${i}.description`)}
-                                                            <p className="text-[0.75rem] font-bold text-slate-400">{award.description.length}/300 recommended</p>
-                                                        </div>
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Achievement / Result</label>
-                                                        <textarea
-                                                            ref={setFieldRef(`achievements.${i}.result`)}
-                                                            value={award.result}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'result', e.target.value)}
-                                                            rows="2"
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none uppercase font-black"
-                                                            placeholder="SELECTED AS TOP PROJECT AMONG 50+ STUDENT SUBMISSIONS..."
-                                                        />
-                                                        {renderFieldError(`achievements.${i}.result`)}
-                                                    </div>
-                                                    <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Reference Link</label>
-                                                        <input
-                                                            type="url"
-                                                            ref={setFieldRef(`achievements.${i}.link`)}
-                                                            value={award.link}
-                                                            onChange={(e) => updateArrayField('achievements', award.id, 'link', e.target.value)}
-                                                            className={getFieldClass(`achievements.${i}.link`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
-                                                            placeholder="https://..."
-                                                        />
-                                                        {renderFieldError(`achievements.${i}.link`)}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        ))}
-                                        <button
-                                            onClick={() => addArrayItem('achievements', ARRAY_ITEM_TEMPLATES.achievements())}
-                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group"
-                                        >
-                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">emoji_events</span>
-                                            Log New Achievement Node
+                                            Add New Certification
                                         </button>
                                     </div>
                                 )}
@@ -1639,13 +1211,13 @@ const CVBuilder = () => {
                                             <div key={edu.id} className="p-8 bg-white rounded-[40px] border border-slate-100 shadow-sm relative group/card hover:border-teal-100 transition-all">
                                                 <button
                                                     onClick={() => duplicateArrayItem('education', edu.id)}
-                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center"
+                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center focus:outline-none"
                                                 >
                                                     <span className="material-symbols-outlined text-[20px]">content_copy</span>
                                                 </button>
                                                 <button
                                                     onClick={() => removeArrayItem('education', edu.id)}
-                                                    className="absolute top-6 right-6 w-10 h-10 bg-slate-50 text-slate-300 rounded-2xl hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center opacity-0 group-hover/card:opacity-100"
+                                                    className="absolute top-6 right-6 w-10 h-10 bg-slate-50 text-slate-300 rounded-2xl hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center opacity-0 group-hover/card:opacity-100 focus:outline-none"
                                                 >
                                                     <span className="material-symbols-outlined text-[20px]">close</span>
                                                 </button>
@@ -1672,52 +1244,287 @@ const CVBuilder = () => {
                                                         />
                                                         {renderFieldError(`education.${i}.school`)}
                                                     </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Start Year</label>
-                                                        <input
-                                                            ref={setFieldRef(`education.${i}.startYear`)}
-                                                            value={edu.startYear}
-                                                            onChange={(e) => updateArrayField('education', edu.id, 'startYear', e.target.value)}
-                                                            className={getFieldClass(`education.${i}.startYear`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
-                                                            placeholder="2020"
-                                                        />
-                                                        {renderFieldError(`education.${i}.startYear`)}
-                                                    </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">End Year</label>
-                                                        <input
-                                                            ref={setFieldRef(`education.${i}.endYear`)}
-                                                            value={edu.endYear}
-                                                            onChange={(e) => updateArrayField('education', edu.id, 'endYear', e.target.value)}
-                                                            className={getFieldClass(`education.${i}.endYear`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
-                                                            placeholder="2024"
-                                                        />
-                                                        {renderFieldError(`education.${i}.endYear`)}
+                                                    <div className="flex gap-4">
+                                                        <div className="flex-1 space-y-2">
+                                                            <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Start Year</label>
+                                                            <input
+                                                                ref={setFieldRef(`education.${i}.startYear`)}
+                                                                value={edu.startYear}
+                                                                onChange={(e) => updateArrayField('education', edu.id, 'startYear', e.target.value)}
+                                                                className={getFieldClass(`education.${i}.startYear`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
+                                                                placeholder="2020"
+                                                            />
+                                                            {renderFieldError(`education.${i}.startYear`)}
+                                                        </div>
+                                                        <div className="flex-1 space-y-2">
+                                                            <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">End Year</label>
+                                                            <input
+                                                                ref={setFieldRef(`education.${i}.endYear`)}
+                                                                value={edu.endYear}
+                                                                onChange={(e) => updateArrayField('education', edu.id, 'endYear', e.target.value)}
+                                                                className={getFieldClass(`education.${i}.endYear`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
+                                                                placeholder="2024"
+                                                            />
+                                                            {renderFieldError(`education.${i}.endYear`)}
+                                                        </div>
                                                     </div>
                                                     <div className="col-span-2 space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Description</label>
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Key Courses / Honors</label>
                                                         <textarea
                                                             ref={setFieldRef(`education.${i}.description`)}
                                                             value={edu.description}
                                                             onChange={(e) => updateArrayField('education', edu.id, 'description', e.target.value)}
                                                             rows="3"
-                                                            className={getFieldClass(`education.${i}.description`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none resize-none')}
-                                                            placeholder="Optional details such as honours, key modules, or GPA."
-                                                        />
-                                                        <div className="flex flex-wrap items-center justify-between gap-3">
-                                                            {renderFieldError(`education.${i}.description`)}
-                                                            <p className="text-[0.75rem] font-bold text-slate-400">{edu.description.length}/300 recommended</p>
-                                                        </div>
+                                                            className={getFieldClass(`education.${i}.description`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none transition-all resize-none')}
+                                                            placeholder="Relevant coursework, GPA, or academic awards..."
+                                                        ></textarea>
+                                                        {renderFieldError(`education.${i}.description`)}
                                                     </div>
                                                 </div>
                                             </div>
                                         ))}
                                         <button
                                             onClick={() => addArrayItem('education', ARRAY_ITEM_TEMPLATES.education())}
-                                            className="w-full py-6 bg-[#F8FAFC] border-2 border-slate-100 rounded-[32px] text-slate-400 hover:text-[#14B8A6] hover:bg-white transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-3"
+                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-teal-600 hover:bg-white transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group focus:outline-none"
                                         >
-                                            <span className="material-symbols-outlined">school</span>
-                                            Link Education Node
+                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500 text-teal-500">school</span>
+                                            Add Academic Node
+                                        </button>
+                                    </div>
+                                )}
+
+                                {activeSection === 'skills' && (
+                                    <div className="space-y-8">
+                                        <div className="p-8 bg-white rounded-[40px] border border-slate-100 shadow-sm space-y-8">
+                                            <div className="space-y-4">
+                                                <div className="flex items-center justify-between">
+                                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Technical Arsenal</label>
+                                                    <span className="text-[9px] font-bold text-teal-600 bg-teal-50 px-3 py-1 rounded-full uppercase">Primary Stack</span>
+                                                </div>
+                                                <textarea
+                                                    ref={setFieldRef('skills.technical')}
+                                                    value={formData.skills.technical}
+                                                    onChange={(e) => updateSkills('technical', e.target.value)}
+                                                    rows="4"
+                                                    className={getFieldClass('skills.technical', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-6 text-[1.125rem] font-black text-slate-700 outline-none transition-all focus:border-teal-500/20 resize-none shadow-inner')}
+                                                    placeholder="React, Express, MongoDB, Node.js, Python, AWS..."
+                                                ></textarea>
+                                                <div className="flex flex-wrap gap-2 px-2">
+                                                    {['JavaScript', 'React', 'Node.js', 'Python', 'Docker', 'Git'].map(s => (
+                                                        <button key={s} onClick={() => appendSkillsValue('technical', s)} className="px-4 py-2 bg-white border border-slate-100 rounded-2xl text-[11px] font-black text-slate-500 hover:bg-slate-900 hover:text-white transition-all uppercase tracking-wider shadow-sm active:scale-95">{s}</button>
+                                                    ))}
+                                                </div>
+                                            </div>
+
+                                            <div className="grid md:grid-cols-2 gap-8">
+                                                <div className="space-y-4">
+                                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Soft Frameworks</label>
+                                                    <textarea
+                                                        ref={setFieldRef('skills.soft')}
+                                                        value={formData.skills.soft}
+                                                        onChange={(e) => updateSkills('soft', e.target.value)}
+                                                        rows="3"
+                                                        className={getFieldClass('skills.soft', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20 resize-none')}
+                                                        placeholder="Problem Solving, Agile, Leadership..."
+                                                    ></textarea>
+                                                </div>
+                                                <div className="space-y-4">
+                                                    <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Linguistic Nodes</label>
+                                                    <textarea
+                                                        ref={setFieldRef('skills.languages')}
+                                                        value={formData.skills.languages}
+                                                        onChange={(e) => updateSkills('languages', e.target.value)}
+                                                        rows="3"
+                                                        className={getFieldClass('skills.languages', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20 resize-none')}
+                                                        placeholder="English (Fluent), Sinhala (Native)..."
+                                                    ></textarea>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {activeSection === 'projects' && (
+                                    <div className="space-y-8">
+                                        {formData.projects.map((proj, i) => (
+                                            <div key={proj.id} className="p-8 bg-white rounded-[40px] border border-slate-100 shadow-sm relative group/card hover:border-teal-100 transition-all">
+                                                <button
+                                                    onClick={() => duplicateArrayItem('projects', proj.id)}
+                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center focus:outline-none"
+                                                >
+                                                    <span className="material-symbols-outlined text-[20px]">content_copy</span>
+                                                </button>
+                                                <button
+                                                    onClick={() => removeArrayItem('projects', proj.id)}
+                                                    className="absolute top-6 right-6 w-10 h-10 bg-white text-rose-400 rounded-2xl shadow-lg border border-rose-50 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-rose-500 hover:text-white flex items-center justify-center focus:outline-none"
+                                                >
+                                                    <span className="material-symbols-outlined text-[20px]">close</span>
+                                                </button>
+                                                <div className="grid grid-cols-2 gap-6">
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Mission Identifier (Title)</label>
+                                                        <input
+                                                            ref={setFieldRef(`projects.${i}.title`)}
+                                                            value={proj.title}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'title', e.target.value)}
+                                                            className={getFieldClass(`projects.${i}.title`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 focus:border-teal-500/20 outline-none uppercase')}
+                                                            placeholder="AI Portfolio Aggregator"
+                                                        />
+                                                        {renderFieldError(`projects.${i}.title`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Role / Position</label>
+                                                        <input
+                                                            ref={setFieldRef(`projects.${i}.role`)}
+                                                            value={proj.role}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'role', e.target.value)}
+                                                            className={getFieldClass(`projects.${i}.role`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none uppercase')}
+                                                            placeholder="Frontend Developer"
+                                                        />
+                                                        {renderFieldError(`projects.${i}.role`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Context / Organization</label>
+                                                        <input
+                                                            ref={setFieldRef(`projects.${i}.organization`)}
+                                                            value={proj.organization}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'organization', e.target.value)}
+                                                            className="w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none uppercase"
+                                                            placeholder="Personal / University"
+                                                        />
+                                                        {renderFieldError(`projects.${i}.organization`)}
+                                                    </div>
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Project Synopsis</label>
+                                                        <textarea
+                                                            ref={setFieldRef(`projects.${i}.summary`)}
+                                                            value={proj.summary}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'summary', e.target.value)}
+                                                            rows="3"
+                                                            className={getFieldClass(`projects.${i}.summary`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none transition-all resize-none')}
+                                                            placeholder="Overview of the problem solved and solution delivered..."
+                                                        ></textarea>
+                                                        {renderFieldError(`projects.${i}.summary`)}
+                                                    </div>
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Technology Stack</label>
+                                                        <input
+                                                            ref={setFieldRef(`projects.${i}.technologies`)}
+                                                            value={proj.technologies}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'technologies', e.target.value)}
+                                                            className={getFieldClass(`projects.${i}.technologies`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none transition-all')}
+                                                            placeholder="React, Firebase, Tailwind CSS, OpenAI API"
+                                                        />
+                                                        {renderFieldError(`projects.${i}.technologies`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Live Manifest (URL)</label>
+                                                        <input
+                                                            type="url"
+                                                            ref={setFieldRef(`projects.${i}.projectLink`)}
+                                                            value={proj.projectLink}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'projectLink', e.target.value)}
+                                                            className={getFieldClass(`projects.${i}.projectLink`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
+                                                            placeholder="https://myproject.com"
+                                                        />
+                                                        {renderFieldError(`projects.${i}.projectLink`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Source Repository</label>
+                                                        <input
+                                                            type="url"
+                                                            ref={setFieldRef(`projects.${i}.githubLink`)}
+                                                            value={proj.githubLink}
+                                                            onChange={(e) => updateArrayField('projects', proj.id, 'githubLink', e.target.value)}
+                                                            className={getFieldClass(`projects.${i}.githubLink`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
+                                                            placeholder="https://github.com/..."
+                                                        />
+                                                        {renderFieldError(`projects.${i}.githubLink`)}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <button
+                                            onClick={() => addArrayItem('projects', ARRAY_ITEM_TEMPLATES.projects())}
+                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group focus:outline-none"
+                                        >
+                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500 text-teal-500">rocket_launch</span>
+                                            Initialize Project Node
+                                        </button>
+                                    </div>
+                                )}
+
+                                {activeSection === 'achievements' && (
+                                    <div className="space-y-8">
+                                        {formData.achievements.map((award, i) => (
+                                            <div key={award.id} className="p-8 bg-white rounded-[40px] border border-slate-100 shadow-sm relative group/card hover:border-teal-100 transition-all">
+                                                <button
+                                                    onClick={() => duplicateArrayItem('achievements', award.id)}
+                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center focus:outline-none"
+                                                >
+                                                    <span className="material-symbols-outlined text-[20px]">content_copy</span>
+                                                </button>
+                                                <button
+                                                    onClick={() => removeArrayItem('achievements', award.id)}
+                                                    className="absolute top-6 right-6 w-10 h-10 bg-white text-rose-400 rounded-2xl shadow-lg border border-rose-50 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-rose-500 hover:text-white flex items-center justify-center focus:outline-none"
+                                                >
+                                                    <span className="material-symbols-outlined text-[20px]">close</span>
+                                                </button>
+                                                <div className="grid grid-cols-2 gap-6">
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Recognition Identifier (Title)</label>
+                                                        <input
+                                                            ref={setFieldRef(`achievements.${i}.title`)}
+                                                            value={award.title}
+                                                            onChange={(e) => updateArrayField('achievements', award.id, 'title', e.target.value)}
+                                                            className={getFieldClass(`achievements.${i}.title`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 focus:border-teal-500/20 outline-none uppercase')}
+                                                            placeholder="Dean's List / Hackathon Winner"
+                                                        />
+                                                        {renderFieldError(`achievements.${i}.title`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Issuing Entity</label>
+                                                        <input
+                                                            ref={setFieldRef(`achievements.${i}.organization`)}
+                                                            value={award.organization}
+                                                            onChange={(e) => updateArrayField('achievements', award.id, 'organization', e.target.value)}
+                                                            className="w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none uppercase"
+                                                            placeholder="University Name / Company"
+                                                        />
+                                                        {renderFieldError(`achievements.${i}.organization`)}
+                                                    </div>
+                                                    <div className="space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Temporal Node (Date)</label>
+                                                        <input
+                                                            ref={setFieldRef(`achievements.${i}.date`)}
+                                                            value={award.date}
+                                                            onChange={(e) => updateArrayField('achievements', award.id, 'date', e.target.value)}
+                                                            className={getFieldClass(`achievements.${i}.date`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
+                                                            placeholder="2025-08"
+                                                        />
+                                                        {renderFieldError(`achievements.${i}.date`)}
+                                                    </div>
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Context / Impact</label>
+                                                        <textarea
+                                                            ref={setFieldRef(`achievements.${i}.description`)}
+                                                            value={award.description}
+                                                            onChange={(e) => updateArrayField('achievements', award.id, 'description', e.target.value)}
+                                                            rows="3"
+                                                            className={getFieldClass(`achievements.${i}.description`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none transition-all resize-none')}
+                                                            placeholder="Briefly describe the significance of this recognition..."
+                                                        ></textarea>
+                                                        {renderFieldError(`achievements.${i}.description`)}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        ))}
+                                        <button
+                                            onClick={() => addArrayItem('achievements', ARRAY_ITEM_TEMPLATES.achievements())}
+                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group focus:outline-none"
+                                        >
+                                            <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500 text-teal-500">emoji_events</span>
+                                            Log Achievement Node
                                         </button>
                                     </div>
                                 )}
@@ -1728,24 +1535,24 @@ const CVBuilder = () => {
                                             <div key={ref.id} className="p-8 bg-white rounded-[40px] border border-slate-100 shadow-sm relative group/card hover:border-teal-100 transition-all">
                                                 <button
                                                     onClick={() => duplicateArrayItem('references', ref.id)}
-                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center"
+                                                    className="absolute top-6 right-20 w-10 h-10 bg-white text-slate-400 rounded-2xl shadow-lg border border-slate-100 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-slate-900 hover:text-white flex items-center justify-center focus:outline-none"
                                                 >
                                                     <span className="material-symbols-outlined text-[20px]">content_copy</span>
                                                 </button>
                                                 <button
                                                     onClick={() => removeArrayItem('references', ref.id)}
-                                                    className="absolute top-6 right-6 w-10 h-10 bg-slate-50 text-slate-300 rounded-2xl hover:bg-rose-500 hover:text-white transition-all flex items-center justify-center opacity-0 group-hover/card:opacity-100"
+                                                    className="absolute top-6 right-6 w-10 h-10 bg-white text-rose-400 rounded-2xl shadow-lg border border-rose-50 opacity-0 group-hover/card:opacity-100 transition-all hover:bg-rose-500 hover:text-white flex items-center justify-center focus:outline-none"
                                                 >
                                                     <span className="material-symbols-outlined text-[20px]">close</span>
                                                 </button>
                                                 <div className="grid grid-cols-2 gap-6">
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Referee Name</label>
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1 text-teal-600/60">Referee Identity (Name)</label>
                                                         <input
                                                             ref={setFieldRef(`references.${i}.name`)}
                                                             value={ref.name}
                                                             onChange={(e) => updateArrayField('references', ref.id, 'name', e.target.value)}
-                                                            className={getFieldClass(`references.${i}.name`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-800 uppercase focus:border-teal-500/20 outline-none')}
+                                                            className={getFieldClass(`references.${i}.name`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 focus:border-teal-500/20 outline-none uppercase')}
                                                             placeholder="Dr. Sarah Perera"
                                                         />
                                                         {renderFieldError(`references.${i}.name`)}
@@ -1756,7 +1563,7 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`references.${i}.position`)}
                                                             value={ref.position}
                                                             onChange={(e) => updateArrayField('references', ref.id, 'position', e.target.value)}
-                                                            className={getFieldClass(`references.${i}.position`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 uppercase focus:border-teal-500/20 outline-none')}
+                                                            className={getFieldClass(`references.${i}.position`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none uppercase')}
                                                             placeholder="Senior Lecturer"
                                                         />
                                                         {renderFieldError(`references.${i}.position`)}
@@ -1767,19 +1574,19 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`references.${i}.company`)}
                                                             value={ref.company}
                                                             onChange={(e) => updateArrayField('references', ref.id, 'company', e.target.value)}
-                                                            className={getFieldClass(`references.${i}.company`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 uppercase focus:border-teal-500/20 outline-none')}
+                                                            className={getFieldClass(`references.${i}.company`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none uppercase')}
                                                             placeholder="University of Moratuwa"
                                                         />
                                                         {renderFieldError(`references.${i}.company`)}
                                                     </div>
-                                                    <div className="space-y-2">
-                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Contact Info (Mail/Phone)</label>
+                                                    <div className="col-span-2 space-y-2">
+                                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Transmission Context (Contact)</label>
                                                         <input
                                                             ref={setFieldRef(`references.${i}.contact`)}
                                                             value={ref.contact}
                                                             onChange={(e) => updateArrayField('references', ref.id, 'contact', e.target.value)}
                                                             className={getFieldClass(`references.${i}.contact`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
-                                                            placeholder="0712345678 or sarah.perera@email.com"
+                                                            placeholder="sarah.perera@email.com / 0712345678"
                                                         />
                                                         {renderFieldError(`references.${i}.contact`)}
                                                     </div>
@@ -1788,22 +1595,21 @@ const CVBuilder = () => {
                                         ))}
                                         <button
                                             onClick={() => addArrayItem('references', ARRAY_ITEM_TEMPLATES.references())}
-                                            className="w-full py-6 bg-[#F8FAFC] border-2 border-slate-100 rounded-[32px] text-slate-400 hover:text-[#14B8A6] hover:bg-white transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-3"
+                                            className="w-full py-6 bg-slate-50 border-2 border-slate-100 rounded-[32px] text-slate-400 hover:text-teal-600 hover:bg-white transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-3 focus:outline-none"
                                         >
-                                            <span className="material-symbols-outlined">groups</span>
+                                            <span className="material-symbols-outlined text-teal-500">groups</span>
                                             Add New Reference
                                         </button>
                                     </div>
                                 )}
 
                                 <div className="p-6 text-center text-[0.8125rem] font-black text-slate-300 uppercase tracking-[0.4em] pt-20">
-                                    End of {activeSection} configuration node
+                                    {/* End of configuration node */}
                                 </div>
                             </motion.div>
                         </AnimatePresence>
                     </div>
                 </div>
-
                 {/* RIGHT: LIVE PREVIEW */}
                 <div className="min-w-0 flex flex-col bg-slate-100/60 rounded-[48px] p-6 xl:p-8 2xl:p-10 relative overflow-hidden group shadow-inner xl:min-h-[calc(100vh-290px)]">
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-teal-500/5 pointer-events-none"></div>
@@ -1817,7 +1623,7 @@ const CVBuilder = () => {
                             </div>
                             <div className="text-right">
                                 <p className="text-sm font-bold text-slate-600">{builderSettings.selectedTemplate} template</p>
-                                <p className="text-xs font-semibold text-slate-400">{builderSettings.pageSize.toUpperCase()} · {builderSettings.exportMode === 'onePage' ? 'One page' : 'Detailed'}</p>
+                                <p className="text-xs font-semibold text-slate-400">{builderSettings.pageSize.toUpperCase()} &middot; {builderSettings.exportMode === 'onePage' ? 'One page' : 'Detailed'}</p>
                             </div>
                         </div>
                         {builderSettings.exportMode === 'onePage' && onePageGuidance.length > 0 && (
@@ -1831,180 +1637,9 @@ const CVBuilder = () => {
                             </div>
                         )}
                         <CVPreviewPanel formData={formData} settings={builderSettings} themeColor={themeColor} />
-                            {/* SKILLS GRID */}
-                            {(formData.skills.technical || formData.skills.soft) && (
-                                <div className="grid grid-cols-2 gap-10 mb-10 animate-in fade-in slide-in-from-top-6">
-                                    {formData.skills.technical && (
-                                        <div>
-                                            <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.3em] mb-4 flex items-center gap-3">
-                                                TECH STACK
-                                                <div className="h-[1px] flex-1 bg-slate-100"></div>
-                                            </h2>
-                                            <p className="text-[10px] text-slate-600 leading-relaxed font-black uppercase tracking-widest">{formData.skills.technical.split(',').join(' • ')}</p>
-                                        </div>
-                                    )}
-                                    {formData.skills.soft && (
-                                        <div>
-                                            <h2 className="text-[10px] font-black text-slate-900 uppercase tracking-[0.3em] mb-4 flex items-center gap-3">
-                                                CORE SOFT
-                                                <div className="h-[1px] flex-1 bg-slate-100"></div>
-                                            </h2>
-                                            <p className="text-[10px] text-slate-600 leading-relaxed font-black uppercase tracking-widest">{formData.skills.soft.split(',').join(' • ')}</p>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* TWO COLUMN GRID */}
-                            <div className="flex flex-1">
-                                {/* LEFT COLUMN (30%) */}
-                                <div className="w-[65mm] px-[10mm] py-[10mm] bg-[#F8FAFC]/50 border-r border-slate-100 flex flex-col gap-10">
-
-                                    {/* Summary Section in Sidebar */}
-                                    {formData.personal.summary && (
-                                        <section>
-                                            <h3 className="text-[11px] font-black text-[#111827] uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <div className="w-1.5 h-1.5 bg-teal-500 rounded-full"></div>
-                                                About Me
-                                            </h3>
-                                            <p className="text-[12px] text-[#475569] leading-relaxed font-medium">
-                                                {formData.personal.summary}
-                                            </p>
-                                        </section>
-                                    )}
-
-                                    {/* Skills Section */}
-                                    {(formData.skills.technical || formData.skills.soft || formData.skills.languages) && (
-                                        <section>
-                                            <h3 className="text-[11px] font-black text-[#111827] uppercase tracking-widest mb-4 flex items-center gap-2">
-                                                <div className="w-1.5 h-1.5 bg-teal-500 rounded-full"></div>
-                                                Expertise
-                                            </h3>
-                                            <div className="flex flex-wrap gap-2">
-                                                {[formData.skills.technical, formData.skills.soft, formData.skills.languages].filter(Boolean).join(',').split(',').map((skill, i) => skill.trim() && (
-                                                    <span key={i} className="px-2 py-1 bg-white border border-slate-200 rounded-md text-[10px] font-bold text-[#1e293b]">
-                                                        {skill.trim().toUpperCase()}
-                                                    </span>
-                                                ))}
-                                            </div>
-                                        </section>
-                                    )}
-                                    </div>
-                                </div>
-                            )}
-
-                                {/* RIGHT COLUMN (70%) */}
-                                <div className="flex-1 px-[15mm] py-[10mm] flex flex-col gap-10">
-
-                                    {/* Experience Section */}
-                                    {formData.experience.some(e => e.title) && (
-                                        <section>
-                                            <h2 className="text-[14px] font-black text-[#111827] uppercase tracking-widest mb-6 border-b-2 border-slate-100 pb-2">
-                                                Work Experience
-                                            </h2>
-                                            <div className="space-y-8">
-                                                {formData.experience.map(exp => exp.title && (
-                                                    <div key={exp.id} className="relative pl-6 border-l-2 border-slate-50">
-                                                        <div className="absolute -left-[5px] top-0 w-2 h-2 bg-slate-200 rounded-full"></div>
-                                                        <div className="flex justify-between items-start mb-1">
-                                                            <h4 className="text-[13px] font-black text-[#111827]">{exp.title.toUpperCase()}</h4>
-                                                            <span className="text-[11px] font-bold text-[#94a3b8]">{exp.startDate}{exp.endDate ? ` - ${exp.endDate}` : ''}</span>
-                                                        </div>
-                                                        <p className="text-[11px] font-black text-teal-600 mb-2">{exp.company.toUpperCase()}</p>
-                                                        <p className="text-[12px] text-[#475569] leading-relaxed whitespace-pre-line font-medium">
-                                                            {exp.description}
-                                                        </p>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    {/* Education Section */}
-                                    {formData.education.some(e => e.school) && (
-                                        <section>
-                                            <h2 className="text-[14px] font-black text-[#111827] uppercase tracking-widest mb-6 border-b-2 border-slate-100 pb-2">
-                                                Academic History
-                                            </h2>
-                                            <div className="space-y-6">
-                                                {formData.education.map(edu => edu.school && (
-                                                    <div key={edu.id}>
-                                                        <div className="flex justify-between items-start">
-                                                            <div>
-                                                                <h4 className="text-[13px] font-black text-[#111827]">{edu.school.toUpperCase()}</h4>
-                                                                <p className="text-[11px] font-bold text-teal-600">{edu.degree.toUpperCase()}</p>
-                                                            </div>
-                                                            <span className="text-[11px] font-bold text-[#94a3b8]">{edu.startYear}{edu.endYear ? ` - ${edu.endYear}` : ''}</span>
-                                                        </div>
-                                                        {edu.description && <p className="text-[11px] text-[#475569] mt-2 font-medium">{edu.description}</p>}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    {/* Projects Section */}
-                                    {formData.projects.some(p => p.title) && (
-                                        <section>
-                                            <h2 className="text-[14px] font-black text-[#111827] uppercase tracking-widest mb-6 border-b-2 border-slate-100 pb-2">
-                                                Key Projects
-                                            </h2>
-                                            <div className="space-y-8">
-                                                {formData.projects.map(proj => proj.title && (
-                                                    <div key={proj.id}>
-                                                        <div className="flex justify-between items-start mb-1">
-                                                            <h4 className="text-[13px] font-black text-[#111827]">{proj.title.toUpperCase()}</h4>
-                                                            <span className="text-[11px] font-bold text-[#94a3b8]">{proj.startDate}{proj.endDate ? ` - ${proj.endDate}` : proj.currentlyWorking ? ' - Present' : ''}</span>
-                                                        </div>
-                                                        <p className="text-[11px] font-black text-teal-600 mb-2 uppercase tracking-wide">
-                                                            {proj.role}{proj.organization ? ` @ ${proj.organization}` : ''}
-                                                        </p>
-                                                        <p className="text-[12px] text-[#475569] leading-relaxed mb-3 font-medium">
-                                                            {proj.summary}
-                                                        </p>
-                                                        {proj.technologies && (
-                                                            <div className="flex flex-wrap gap-2">
-                                                                {proj.technologies.split(',').map((tech, idx) => tech.trim() && (
-                                                                    <span key={idx} className="text-[10px] font-bold text-slate-400">#{tech.trim().toUpperCase()}</span>
-                                                                ))}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </section>
-                                    )}
-
-                                    {/* Awards Section in Main */}
-                                    {formData.achievements.some(a => a.title) && (
-                                        <section>
-                                            <h2 className="text-[14px] font-black text-[#111827] uppercase tracking-widest mb-6 border-b-2 border-slate-100 pb-2">
-                                                Honors & Awards
-                                            </h2>
-                                            <div className="grid grid-cols-1 gap-4">
-                                                {formData.achievements.map(award => award.title && (
-                                                    <div key={award.id} className="flex gap-4">
-                                                        <div className="w-1 h-auto bg-slate-50 rounded-full"></div>
-                                                        <div>
-                                                            <p className="text-[12px] font-black text-[#111827]">{award.title.toUpperCase()}</p>
-                                                            <p className="text-[11px] font-bold text-teal-600">{award.organization} · {award.date}</p>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </section>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Subtle Page Footer */}
-                            <div className="absolute bottom-8 right-12 opacity-10">
-                                <p className="text-[10px] font-black tracking-widest text-[#111827]">SN-PROTO-A4</p>
-                            </div>
                     </div>
                 </div>
             </div>
-
             <div className="mt-8 print:hidden">
                 <div className="bg-white rounded-[40px] border border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden">
                     <button
