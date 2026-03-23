@@ -26,6 +26,7 @@ export const useDashboardData = () => {
         localStorage.setItem('skill_nest_admin_profile', JSON.stringify(profile));
     }, [stats, pendingApprovals, issues, notifications, users, profile]);
 
+<<<<<<< Updated upstream
     // --- Actions ---
 
     // Approvals
@@ -74,10 +75,46 @@ export const useDashboardData = () => {
         setUsers(prev => prev.filter(u => u.id !== id));
         setStats(prev => prev.map(s => s.id === 'interns' ? { ...s, value: s.value - 1 } : s));
     };
+=======
+    const [notifications, setNotifications] = useState([
+        { id: 'N1', title: 'Blog queue updated', unread: true },
+        { id: 'N2', title: 'New user registered', unread: true },
+        { id: 'N3', title: 'Report generated', unread: false },
+    ]);
+
+    const [profile, setProfile] = useState({
+        name: 'Alex Supervisor',
+        designation: 'Platform Administrator',
+        email: 'admin@skillnest.com',
+        phone: '+1 (555) 000-0000',
+        role: 'Admin',
+    });
+
+    const [issues, setIssues] = useState([
+        { id: 'I1', type: 'Security Alert', detail: 'Unauthorized access attempt detected in Sector 7.', time: '10 min ago', status: 'unresolved' },
+        { id: 'I2', type: 'Database Latency', detail: 'High query response time in registry module.', time: '1 hour ago', status: 'in-progress' },
+    ]);
+
+    const deleteUser = (id) => setUsers((current) => current.filter((user) => user.id !== id));
+    const approvePost = (id) => setPendingApprovals((current) => current.filter((post) => post.id !== id));
+    const rejectPost = (id) => setPendingApprovals((current) => current.filter((post) => post.id !== id));
+    const updateIssueStatus = (id, status) =>
+        setIssues((current) => current.map((issue) => (issue.id === id ? { ...issue, status } : issue)));
+    const deleteIssue = (id) => setIssues((current) => current.filter((issue) => issue.id !== id));
+    const updateProfile = (nextProfile) =>
+        setProfile((current) => ({
+            ...current,
+            ...nextProfile,
+        }));
+    const markNotificationsRead = () =>
+        setNotifications((current) => current.map((notification) => ({ ...notification, unread: false })));
+>>>>>>> Stashed changes
 
     return {
         stats,
         pendingApprovals,
+        notifications,
+        profile,
         issues,
         notifications,
         users,
@@ -87,11 +124,16 @@ export const useDashboardData = () => {
             rejectPost,
             updateIssueStatus,
             deleteIssue,
+<<<<<<< Updated upstream
             markAsRead,
             markAllAsRead,
             deleteNotification,
             updateProfile,
             deleteUser
+=======
+            updateProfile,
+            markNotificationsRead,
+>>>>>>> Stashed changes
         }
     };
 };

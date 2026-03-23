@@ -268,7 +268,7 @@ const UserManagement = () => {
                                                     onClick={(e) => {
                                                         e.stopPropagation();
                                                         actions.deleteUser(user.id);
-                                                        showToast(`Node ${user.name} decommissioned from registry`, 'info');
+                                                        showToast(`Node ${user.name} decommissioned from registry`, 'warning', 'User removed');
                                                     }}
                                                     className="w-10 h-10 rounded-xl hover:bg-rose-50 text-slate-200 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100 flex items-center justify-center group/btn shadow-sm hover:shadow-md"
                                                     title="Terminate Node"
@@ -384,7 +384,7 @@ const UserManagement = () => {
                                                 onClick={() => {
                                                     actions.deleteUser(selectedUser.id);
                                                     setSelectedUser(null);
-                                                    showToast(`Account for ${selectedUser.name} has been terminated`, 'error');
+                                                    showToast(`Account for ${selectedUser.name} has been terminated`, 'warning', 'User removed');
                                                 }}
                                                 className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl border border-rose-100 transition-all flex items-center gap-5 group/btn"
                                             >

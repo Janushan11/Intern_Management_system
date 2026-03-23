@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+<<<<<<< Updated upstream
+=======
+import { useAuth } from '../context/AuthContext';
+import { getBlogs, updateBlog, deleteBlog } from '../services/api';
+>>>>>>> Stashed changes
 import { useEngagement } from '../components/common/GlobalEngagement';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -6,6 +11,36 @@ const Blogs = () => {
     const { showToast } = useEngagement();
     const [activeTab, setActiveTab] = useState('Published');
     const [selectedBlog, setSelectedBlog] = useState(null);
+<<<<<<< Updated upstream
+=======
+    const [loading, setLoading] = useState(true);
+    const [blogs, setBlogs] = useState([]);
+
+    const fetchBlogsSnapshot = async () => {
+        try {
+            const { data } = await getBlogs();
+            // Map status to Janushan's UI labels
+            const mapped = data.map(b => ({
+                id: b._id,
+                title: b.title,
+                author: b.author?.name || 'Unknown',
+                date: new Date(b.createdAt).toLocaleDateString(),
+                views: b.likes?.length || 0, // Using likes as views proxy for UI
+                status: b.status === 'approved' ? 'Published' : (b.status === 'rejected' ? 'Reported' : 'Pending Review'),
+                raw: b
+            }));
+            setBlogs(mapped);
+        } catch (err) {
+            showToast('Failed to fetch articles', 'error', 'Load failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    React.useEffect(() => {
+        fetchBlogsSnapshot();
+    }, []);
+>>>>>>> Stashed changes
 
     const metrics = [
         { label: 'TOTAL ARTICLES', value: '156', trend: '+4 this week', icon: 'article', color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -14,6 +49,7 @@ const Blogs = () => {
         { label: 'ENGAGEMENT PK', value: '4.8', trend: '0.2 growth', icon: 'star', color: 'text-indigo-500', bg: 'bg-indigo-50' },
     ];
 
+<<<<<<< Updated upstream
     const [blogs, setBlogs] = useState([
         { id: 'BL-901', title: '10 Tips for Your First Engineering Internship', author: 'Alex Johnson', date: 'Oct 22, 2023', views: '1.2k', status: 'Published' },
         { id: 'BL-902', title: 'How to Build a Portfolio that Companies Love', author: 'Sarah K.', date: 'Oct 20, 2023', views: '850', status: 'Published' },
@@ -25,6 +61,35 @@ const Blogs = () => {
         showToast(`Article ${blogId} transition to ${newStatus} authorized`, 'success');
         if (selectedBlog && selectedBlog.id === blogId) {
             setSelectedBlog({ ...selectedBlog, status: newStatus });
+=======
+    const handleModeration = async (blogId, nextStatus) => {
+        try {
+            const apiStatus = nextStatus === 'Published' ? 'approved' : (nextStatus === 'Reported' ? 'rejected' : 'pending');
+            await updateBlog(blogId, { status: apiStatus });
+            showToast(
+                nextStatus === 'Published' ? 'The blog has been approved for publishing.' : 'The blog moderation status was updated.',
+                nextStatus === 'Reported' ? 'warning' : 'success',
+                nextStatus === 'Published' ? 'Blog approved' : nextStatus === 'Reported' ? 'Blog rejected' : 'Blog updated'
+            );
+            fetchBlogsSnapshot();
+            if (selectedBlog && selectedBlog.id === blogId) {
+                setSelectedBlog({ ...selectedBlog, status: nextStatus });
+            }
+        } catch (err) {
+            showToast('Failed to update article status', 'error', 'Update failed');
+        }
+    };
+
+    const handleDelete = async (blogId) => {
+        if (!confirm('Permanent extraction requested. Proceed?')) return;
+        try {
+            await deleteBlog(blogId);
+            showToast('Article purged from system', 'warning', 'Blog deleted');
+            fetchBlogsSnapshot();
+            setSelectedBlog(null);
+        } catch (err) {
+            showToast('Failed to delete article', 'error', 'Delete failed');
+>>>>>>> Stashed changes
         }
     };
 
@@ -253,7 +318,10 @@ const Blogs = () => {
                             </div>
 
                             <div className="p-10 bg-slate-50 border-t border-slate-100">
-                                <button className="w-full py-5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black rounded-3xl shadow-2xl shadow-slate-200 transition-all active:scale-95 uppercase tracking-widest">
+                                <button
+                                    onClick={() => showToast('A moderation update message has been queued for the author.', 'info', 'Reply sent')}
+                                    className="w-full py-5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black rounded-3xl shadow-2xl shadow-slate-200 transition-all active:scale-95 uppercase tracking-widest"
+                                >
                                     Send Transmission Update
                                 </button>
                             </div>

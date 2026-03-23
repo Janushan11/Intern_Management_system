@@ -1,11 +1,17 @@
+<<<<<<< Updated upstream
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+=======
+import React, { createContext, useContext } from 'react';
+import { notifyByType } from '../../utils/toast';
+>>>>>>> Stashed changes
 
 const EngagementContext = createContext();
 
 export const useEngagement = () => useContext(EngagementContext);
 
 export const EngagementProvider = ({ children }) => {
+<<<<<<< Updated upstream
     const [toasts, setToasts] = useState([]);
 
     const showToast = useCallback((message, type = 'success') => {
@@ -15,10 +21,14 @@ export const EngagementProvider = ({ children }) => {
             setToasts(prev => prev.filter(t => t.id !== id));
         }, 4000);
     }, []);
+=======
+    const showToast = (message, type = 'default', title) => notifyByType(message, type, title);
+>>>>>>> Stashed changes
 
     return (
         <EngagementContext.Provider value={{ showToast }}>
             {children}
+<<<<<<< Updated upstream
             <div className="fixed bottom-8 right-8 z-[999] flex flex-col gap-3 pointer-events-none">
                 <AnimatePresence>
                     {toasts.map(toast => (
@@ -63,3 +73,17 @@ export const EngagementProvider = ({ children }) => {
         </EngagementContext.Provider>
     );
 };
+=======
+        </EngagementContext.Provider>
+    );
+};
+
+export const useEngagement = () => {
+    const context = useContext(EngagementContext);
+    if (!context) {
+        // Safe fallback to avoid crashes if used outside provider
+        return { showToast: (msg, type = 'default', title) => notifyByType(msg, type, title) };
+    }
+    return context;
+};
+>>>>>>> Stashed changes

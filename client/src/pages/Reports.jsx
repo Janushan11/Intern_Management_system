@@ -39,12 +39,12 @@ const Reports = () => {
     const handleGenerateReport = (e) => {
         e.preventDefault();
         if (!validateForm()) {
-            showToast('Reporting parameters incomplete', 'error');
+            showToast('Reporting parameters incomplete', 'error', 'Validation failed');
             return;
         }
-        showToast(`Custom report "${formData.title}" is being synthesized`, 'info');
+        showToast(`Custom report "${formData.title}" is being synthesized`, 'info', 'Generating report');
         setTimeout(() => {
-            showToast(`Report "${formData.title}" ready for download`, 'success');
+            showToast(`Report "${formData.title}" ready for download`, 'success', 'Report generated');
             setIsModalOpen(false);
         }, 2000);
     };

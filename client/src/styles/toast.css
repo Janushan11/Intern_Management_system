@@ -1,0 +1,98 @@
+.Toastify__toast-container {
+    width: min(24rem, calc(100vw - 2rem));
+    padding: 0;
+}
+
+.Toastify__toast {
+    padding: 0;
+    margin-bottom: 1rem;
+    border-radius: 18px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+    background: transparent;
+    min-height: auto;
+}
+
+.Toastify__toast-theme--light {
+    background: transparent;
+}
+
+.Toastify__toast-body {
+    padding: 0;
+    margin: 0;
+}
+
+.Toastify__close-button {
+    color: #64748b;
+    opacity: 0.75;
+    align-self: flex-start;
+    margin: 0.85rem 0.85rem 0 0;
+}
+
+.Toastify__progress-bar {
+    height: 4px;
+}
+
+.Toastify__progress-bar-theme--light.Toastify__progress-bar--success {
+    background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.Toastify__progress-bar-theme--light.Toastify__progress-bar--error {
+    background: linear-gradient(90deg, #ef4444, #f87171);
+}
+
+.Toastify__progress-bar-theme--light.Toastify__progress-bar--info {
+    background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+
+.Toastify__progress-bar-theme--light.Toastify__progress-bar--warning {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.app-toast {
+    display: grid;
+    grid-template-columns: 5px 1fr;
+    background: #ffffff;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.app-toast__accent {
+    background: #cbd5e1;
+}
+
+.Toastify__toast--success .app-toast__accent {
+    background: linear-gradient(180deg, #10b981, #059669);
+}
+
+.Toastify__toast--error .app-toast__accent {
+    background: linear-gradient(180deg, #ef4444, #dc2626);
+}
+
+.Toastify__toast--info .app-toast__accent {
+    background: linear-gradient(180deg, #0ea5e9, #0284c7);
+}
+
+.Toastify__toast--warning .app-toast__accent {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+}
+
+.app-toast__content {
+    padding: 1rem 1rem 1rem 1.1rem;
+}
+
+.app-toast__title {
+    margin: 0;
+    color: #0f172a;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.25rem;
+}
+
+.app-toast__message {
+    margin: 0.3rem 0 0;
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.35rem;
+}

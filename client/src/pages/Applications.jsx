@@ -52,7 +52,7 @@ const Applications = () => {
 
     const handleStatusUpdate = (appId, newStatus) => {
         setApps(apps.map(app => app.id === appId ? { ...app, status: newStatus } : app));
-        showToast(`Application ${appId} transition to ${newStatus} authorized`, 'success');
+        showToast(`Application ${appId} transition to ${newStatus} authorized`, 'success', 'Application updated');
         if (selectedApp && selectedApp.id === appId) {
             setSelectedApp({ ...selectedApp, status: newStatus });
         }

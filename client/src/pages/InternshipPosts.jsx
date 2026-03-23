@@ -84,14 +84,14 @@ const InternshipPosts = () => {
     const handleSavePost = (e) => {
         e.preventDefault();
         if (!validateForm()) {
-            showToast('Deployment parameters incomplete', 'error');
+            showToast('Deployment parameters incomplete', 'error', 'Validation failed');
             return;
         }
 
         if (editingPost) {
-            showToast(`Listing ${formData.title} synchronized`, 'success');
+            showToast(`Listing ${formData.title} synchronized`, 'success', 'Internship updated');
         } else {
-            showToast(`New internship ${formData.title} deployed to registry`, 'success');
+            showToast(`New internship ${formData.title} deployed to registry`, 'success', 'Internship created');
         }
 
         setIsModalOpen(false);
@@ -361,7 +361,7 @@ const InternshipPosts = () => {
                                                 onClick={() => {
                                                     setPosts(posts.filter(p => p.id !== selectedPost.id));
                                                     setSelectedPost(null);
-                                                    showToast(`Listing ${selectedPost.id} terminated from registry`, 'error');
+                                                    showToast(`Listing ${selectedPost.id} terminated from registry`, 'warning', 'Internship removed');
                                                 }}
                                                 className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl border border-rose-100 transition-all flex items-center gap-4 group/btn"
                                             >

@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+<<<<<<< Updated upstream
+=======
+import { useAuth } from '../context/AuthContext';
+import { getFeedback, deleteFeedback } from '../services/api';
+>>>>>>> Stashed changes
 import { useEngagement } from '../components/common/GlobalEngagement';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -6,6 +11,39 @@ const Complaints = () => {
     const { showToast } = useEngagement();
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedTicket, setSelectedTicket] = useState(null);
+<<<<<<< Updated upstream
+=======
+    const [loading, setLoading] = useState(true);
+    const [tickets, setTickets] = useState([]);
+
+    const fetchFeedbackSnapshot = async () => {
+        try {
+            const { data } = await getFeedback();
+            // Map Prawin feedback to Janushan ticket UI
+            const mapped = data.map(f => ({
+                id: f._id,
+                user: f.intern?.name || 'Anonymous',
+                type: 'Intern',
+                category: `Rating: ${f.rating}/5`,
+                subject: f.content,
+                date: new Date(f.createdAt).toLocaleDateString(),
+                priority: f.rating <= 2 ? 'High' : (f.rating === 3 ? 'Medium' : 'Low'),
+                status: 'Open',
+                avatar: `https://i.pravatar.cc/150?u=${f._id}`,
+                raw: f
+            }));
+            setTickets(mapped);
+        } catch (err) {
+            showToast('Failed to fetch feedback stream', 'error', 'Load failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    React.useEffect(() => {
+        fetchFeedbackSnapshot();
+    }, []);
+>>>>>>> Stashed changes
 
     const metrics = [
         { label: 'TOTAL TICKETS', value: '432', trend: '+12 new today', icon: 'confirmation_number', color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -14,6 +52,7 @@ const Complaints = () => {
         { label: 'RESOLUTION VELOCITY', value: '4.2h', trend: 'Sector Best', icon: 'verified_user', color: 'text-teal-500', bg: 'bg-teal-50' },
     ];
 
+<<<<<<< Updated upstream
     const [tickets, setTickets] = useState([
         {
             id: 'TK-4021',
@@ -55,6 +94,21 @@ const Complaints = () => {
         showToast(`Ticket ${ticketId} status transition to ${newStatus} authorized`, 'success');
         if (selectedTicket && selectedTicket.id === ticketId) {
             setSelectedTicket({ ...selectedTicket, status: newStatus });
+=======
+    const handleTicketStatus = async (ticketId, newStatus) => {
+        if (newStatus === 'Resolved') {
+            if (!confirm('This will permanently archive the feedback. Proceed?')) return;
+            try {
+                await deleteFeedback(ticketId);
+                showToast('Feedback record archived', 'success', 'Feedback deleted');
+                fetchFeedbackSnapshot();
+                setSelectedTicket(null);
+            } catch (err) {
+                showToast('Failed to archive feedback', 'error', 'Delete failed');
+            }
+        } else {
+            showToast('Status transitions for feedback nodes are for UI simulation only', 'info', 'Demo notice');
+>>>>>>> Stashed changes
         }
     };
 
@@ -305,7 +359,14 @@ const Complaints = () => {
                             </div>
 
                             <div className="p-10 bg-slate-50 border-t border-slate-100">
+<<<<<<< Updated upstream
                                 <button className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-xs font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white">
+=======
+                                <button
+                                    onClick={() => showToast('A reply request has been sent to the feedback reporter.', 'info', 'Reply sent')}
+                                    className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-[1rem] font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white"
+                                >
+>>>>>>> Stashed changes
                                     Request Reporter Clarification
                                 </button>
                             </div>
