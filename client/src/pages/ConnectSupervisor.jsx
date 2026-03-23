@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { createConnectionRequest, getMyConnectionStatus } from '../services/api';
+import { createConnectionRequest, getMyConnectionStatus, deleteConnectionRequest, updateConnectionRequest } from '../services/api';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
-import { User, IdCard, Building, Mail, Send, CheckCircle, Lock, MessageSquare, Loader2 } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
+import { User, IdCard, Building, Mail, Send, CheckCircle, Lock, MessageSquare, Loader2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 export default function ConnectSupervisor() {
@@ -16,6 +17,13 @@ export default function ConnectSupervisor() {
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
     const [connectionStatus, setConnectionStatus] = useState(null);
+    const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+    const [showUpdateDialog, setShowUpdateDialog] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [updating, setUpdating] = useState(false);
+    const [isUpdateMode, setIsUpdateMode] = useState(false);
+    const [connectionId, setConnectionId] = useState(null);
+    const [errors, setErrors] = useState({});
     const [formData, setFormData] = useState({
         name: user?.name || '',
         idNumber: '',
@@ -27,6 +35,72 @@ export default function ConnectSupervisor() {
     useEffect(() => {
         fetchStatus();
     }, []);
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        let filteredValue = value;
+
+        if (name === 'name') {
+            // Allow only letters and spaces, max 50 characters
+            filteredValue = value.replace(/[^a-zA-Z\s]/g, '').slice(0, 50);
+        } else if (name === 'idNumber') {
+            // Max 15 characters
+            filteredValue = value.slice(0, 15);
+        } else if (name === 'department') {
+            // Max 20 characters
+            filteredValue = value.slice(0, 20);
+        } else if (name === 'message') {
+            // Max 150 characters
+            filteredValue = value.slice(0, 150);
+        }
+
+        setFormData({ ...formData, [name]: filteredValue });
+        
+        // Clear error for this field when user starts typing
+        if (errors[name]) {
+            setErrors({ ...errors, [name]: '' });
+        }
+    };
+
+    const validateForm = () => {
+        const newErrors = {};
+
+        // Name validation
+        if (!formData.name.trim()) {
+            newErrors.name = 'Name is required';
+        } else if (formData.name.length < 2) {
+            newErrors.name = 'Name must be at least 2 characters';
+        }
+
+        // ID Number validation
+        if (!formData.idNumber.trim()) {
+            newErrors.idNumber = 'ID Number is required';
+        }
+
+        // Department validation
+        if (!formData.department.trim()) {
+            newErrors.department = 'Department is required';
+        }
+
+        // Email validation - more strict
+        if (!formData.supervisorEmail.trim()) {
+            newErrors.supervisorEmail = 'Supervisor email is required';
+        } else if (formData.supervisorEmail.endsWith('.')) {
+            newErrors.supervisorEmail = 'Email cannot end with a dot';
+        } else if (formData.supervisorEmail.includes('..')) {
+            newErrors.supervisorEmail = 'Email cannot contain consecutive dots';
+        } else {
+            // Basic email validation (without trailing dot check since we already checked)
+            // Require at least 3 characters for TLD to reject .co, .in, .us etc.
+            const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{3,}$/;
+            if (!emailRegex.test(formData.supervisorEmail)) {
+                newErrors.supervisorEmail = 'Please enter a valid email address (e.g., supervisor@domain.com)';
+            }
+        }
+
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
 
     const fetchStatus = async () => {
         try {
@@ -41,15 +115,76 @@ export default function ConnectSupervisor() {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        
+        // Validate form first
+        if (!validateForm()) {
+            toast.error('Please fix the errors in the form');
+            return;
+        }
+
         setSubmitting(true);
         try {
-            await createConnectionRequest(formData);
-            toast.success('Connection request sent successfully!');
+            if (isUpdateMode) {
+                // Pass connectionId as separate parameter
+                await updateConnectionRequest(connectionId, formData); 
+                toast.success('Connection request updated successfully!');
+                setIsUpdateMode(false);
+                setConnectionId(null);
+            } else {
+                await createConnectionRequest(formData);
+                toast.success('Connection request sent successfully!');
+            }
             fetchStatus();
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Failed to send request');
+            console.error('Submit error:', error);
+            console.error('Error response:', error.response);
+            console.error('Error data:', error.response?.data);
+            toast.error(error.response?.data?.message || 'Failed to submit request');
         } finally {
             setSubmitting(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        setDeleting(true);
+        try {
+            await deleteConnectionRequest();
+            toast.success('Connection request deleted successfully!');
+            setConnectionStatus(null);
+            setShowDeleteDialog(false);
+            setIsUpdateMode(false);
+            setConnectionId(null);
+            // Clear form data to show empty form
+            setFormData({
+                name: user?.name || '',
+                idNumber: '',
+                department: '',
+                supervisorEmail: '',
+                message: ''
+            });
+        } catch (error) {
+            toast.error(error.response?.data?.message || 'Failed to delete request');
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const handleUpdate = () => {
+        // Populate form with existing connection data
+        if (connectionStatus) {
+            setConnectionId(connectionStatus._id);
+            setFormData({
+                name: connectionStatus.name || user?.name || '',
+                idNumber: connectionStatus.idNumber || '',
+                department: connectionStatus.department || '',
+                supervisorEmail: connectionStatus.supervisorEmail || '',
+                message: connectionStatus.message || ''
+            });
+            // Clear connection status to show the form
+            setConnectionStatus(null);
+            setShowUpdateDialog(false);
+            setIsUpdateMode(true);
+            toast.success('Form populated with existing data. Make your changes and submit.');
         }
     };
 
@@ -93,6 +228,52 @@ export default function ConnectSupervisor() {
                         </div>
                     </CardContent>
                 </Card>
+                <div className="flex items-center justify-center gap-6">
+                    <Button variant="outline" className="rounded-2xl px-8" onClick={() => setShowUpdateDialog(true)}>
+                        Update
+                    </Button>
+                    <Button variant="destructive" className="rounded-2xl px-8 bg-red-500 hover:bg-red-600 text-white" onClick={() => setShowDeleteDialog(true)}>
+                        Delete
+                    </Button>
+                </div>
+                <Dialog open={showUpdateDialog} onOpenChange={setShowUpdateDialog}>
+                    <DialogContent className="rounded-2xl">
+                        <DialogHeader>
+                            <DialogTitle className="text-xl font-bold">Update Connection Request</DialogTitle>
+                            <DialogDescription className="text-slate-600">
+                                Do you want to update your connection request? The form will be populated with your existing data.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="gap-3">
+                            <Button variant="outline" onClick={() => setShowUpdateDialog(false)} disabled={updating}>
+                                Cancel
+                            </Button>
+                            <Button onClick={handleUpdate} disabled={updating} className="bg-blue-500 hover:bg-blue-600">
+                                {updating ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                                Yes, Update Request
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+                <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                    <DialogContent className="rounded-2xl">
+                        <DialogHeader>
+                            <DialogTitle className="text-xl font-bold">Delete Connection Request</DialogTitle>
+                            <DialogDescription className="text-slate-600">
+                                Are you sure you want to delete this connection request? This action cannot be undone.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <DialogFooter className="gap-3">
+                            <Button variant="outline" onClick={() => setShowDeleteDialog(false)} disabled={deleting}>
+                                Cancel
+                            </Button>
+                            <Button variant="destructive" onClick={handleDelete} disabled={deleting} className="bg-red-500 hover:bg-red-600">
+                                {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                                Delete Request
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
                 <Button variant="outline" className="rounded-2xl px-8" onClick={() => navigate('/')}>
                     Return to Home
                 </Button>
@@ -135,7 +316,7 @@ export default function ConnectSupervisor() {
             </div>
 
             {/* Form Card */}
-            <Card className="rounded-[40px] border-slate-100 shadow-xl overflow-hidden bg-white/50 backdrop-blur-xl">
+            <Card className="rounded-[40px] border-slate-100 shadow-2xl shadow-slate-300/60 overflow-hidden bg-white/50 backdrop-blur-xl">
                 <CardContent className="p-10">
                     <form onSubmit={handleSubmit} className="space-y-8">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -144,49 +325,60 @@ export default function ConnectSupervisor() {
                                     <User className="h-3 w-3" /> Full Identity Name
                                 </Label>
                                 <Input 
+                                    name="name"
                                     value={formData.name}
-                                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                                    onChange={handleChange}
                                     required
                                     className="rounded-2xl bg-slate-50 border-none h-14 focus:ring-4 focus:ring-brand-primary/10 font-bold"
                                     placeholder="Enter your full name"
+                                    maxLength={50}
                                 />
+                                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
                             </div>
                             <div className="space-y-3">
                                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1">
                                     <IdCard className="h-3 w-3" /> Student ID / Reference
                                 </Label>
                                 <Input 
+                                    name="idNumber"
                                     value={formData.idNumber}
-                                    onChange={(e) => setFormData({...formData, idNumber: e.target.value})}
+                                    onChange={handleChange}
                                     required
                                     className="rounded-2xl bg-slate-50 border-none h-14 focus:ring-4 focus:ring-brand-primary/10 font-bold"
                                     placeholder="e.g. 2023-CS-001"
+                                    maxLength={15}
                                 />
+                                {errors.idNumber && <p className="text-red-500 text-xs mt-1">{errors.idNumber}</p>}
                             </div>
                             <div className="space-y-3">
                                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1">
                                     <Building className="h-3 w-3" /> Technical Department
                                 </Label>
                                 <Input 
+                                    name="department"
                                     value={formData.department}
-                                    onChange={(e) => setFormData({...formData, department: e.target.value})}
+                                    onChange={handleChange}
                                     required
                                     className="rounded-2xl bg-slate-50 border-none h-14 focus:ring-4 focus:ring-brand-primary/10 font-bold"
                                     placeholder="e.g. Software Engineering"
+                                    maxLength={20}
                                 />
+                                {errors.department && <p className="text-red-500 text-xs mt-1">{errors.department}</p>}
                             </div>
                             <div className="space-y-3">
                                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2 px-1">
                                     <Mail className="h-3 w-3" /> Supervisor Destination Email
                                 </Label>
                                 <Input 
+                                    name="supervisorEmail"
                                     type="email"
                                     value={formData.supervisorEmail}
-                                    onChange={(e) => setFormData({...formData, supervisorEmail: e.target.value})}
+                                    onChange={handleChange}
                                     required
                                     className="rounded-2xl bg-slate-50 border-none h-14 focus:ring-4 focus:ring-brand-primary/10 font-bold"
                                     placeholder="supervisor@domain.com"
                                 />
+                                {errors.supervisorEmail && <p className="text-red-500 text-xs mt-1">{errors.supervisorEmail}</p>}
                             </div>
                         </div>
 
@@ -195,22 +387,27 @@ export default function ConnectSupervisor() {
                                 <MessageSquare className="h-3 w-3" /> Opening Connection Message (Optional)
                             </Label>
                             <Textarea 
+                                name="message"
                                 value={formData.message}
-                                onChange={(e) => setFormData({...formData, message: e.target.value})}
+                                onChange={handleChange}
                                 rows={4}
                                 className="rounded-[24px] bg-slate-50 border-none p-5 focus:ring-4 focus:ring-brand-primary/10 font-medium resize-none"
                                 placeholder="Introduce yourself to your supervisor..."
+                                maxLength={150}
                             />
+                            <div className="text-xs text-slate-500 text-right">
+                                {formData.message.length}/150 characters
+                            </div>
                         </div>
 
-                        <div className="pt-4">
+                        <div className="pt-6">
                             <Button 
                                 type="submit" 
                                 disabled={submitting}
-                                className="w-full bg-brand-primary hover:bg-[#13A97D] text-white rounded-2xl h-16 text-lg font-black uppercase tracking-widest shadow-lg shadow-brand-primary/20 transition-all active:scale-95 flex items-center justify-center gap-3"
+                                className="w-full bg-teal-500 hover:bg-teal-600 text-white rounded-2xl h-16 text-lg font-black uppercase tracking-widest shadow-lg shadow-teal-500/20 transition-all active:scale-95 flex items-center justify-center gap-3"
                             >
                                 {submitting ? <Loader2 className="h-6 w-6 animate-spin" /> : <Send className="h-6 w-6" />}
-                                Initiate Connection
+                                {isUpdateMode ? 'Update Connection' : 'Initiate Connection'}
                             </Button>
                         </div>
                     </form>

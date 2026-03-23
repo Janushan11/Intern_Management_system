@@ -42,6 +42,8 @@ export const createConnectionRequest = (data) => API.post('/connections', data);
 export const getPendingConnections = () => API.get('/connections/pending');
 export const respondToConnection = (id, status) => API.put(`/connections/${id}`, { status });
 export const getMyConnectionStatus = () => API.get('/connections/my-status');
+export const deleteConnectionRequest = () => API.delete('/connections/my-request');
+export const updateConnectionRequest = (id, data) => API.put(`/connections/${id}`, data);
 
 // Blogs
 export const createBlog = (data) => API.post('/blogs', data);
