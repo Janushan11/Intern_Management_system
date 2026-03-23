@@ -51,6 +51,10 @@ API.interceptors.response.use(
 export const register = (data) => API.post('/auth/register', data);
 export const login = (data) => API.post('/auth/login', data);
 export const changePassword = (data) => API.put('/auth/change-password', data);
+export const createAdminQrSession = (data) => API.post('/auth/admin-qr-session', data);
+export const getAdminQrSessionStatus = (sessionToken) => API.get(`/auth/admin-qr-session/${sessionToken}/status`);
+export const getAdminQrApprovalDetails = (approveToken) => API.get(`/auth/admin-qr-approve/${approveToken}`);
+export const approveAdminQrSession = (approveToken) => API.post(`/auth/admin-qr-approve/${approveToken}`);
 
 // Profile
 export const getProfile = () => API.get('/profile/me');

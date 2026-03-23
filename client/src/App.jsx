@@ -7,6 +7,7 @@ import { EngagementProvider } from './components/common/GlobalEngagement'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AdminDashboard from './pages/AdminDashboard'
 import Applications from './pages/Applications'
+import AdminQrApprove from './pages/AdminQrApprove'
 import BlogCreatePage from './pages/BlogCreatePage'
 import BlogDetailPage from './pages/BlogDetailPage'
 import BlogListPage from './pages/BlogListPage'
@@ -15,6 +16,7 @@ import Complaints from './pages/Complaints'
 import ConnectSupervisor from './pages/ConnectSupervisor'
 import ContactPage from './pages/ContactPage'
 import FeedbackPage from './pages/FeedbackPage'
+import HomePage from './pages/HomePage'
 import InternshipDetailPage from './pages/InternshipDetailPage'
 import InternshipPosts from './pages/InternshipPosts'
 import Login from './pages/Login'
@@ -43,6 +45,7 @@ function App() {
                     <Routes>
                         <Route path="/register" element={<Register />} />
                         <Route path="/login" element={<Login />} />
+                        <Route path="/admin-qr-approve/:approveToken" element={<AdminQrApprove />} />
 
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
@@ -101,7 +104,7 @@ const RoleAwareHome = () => {
         return <Navigate to="/admin" replace />
     }
 
-    return <InternshipPosts />
+    return <HomePage />
 }
 
 const PlaceholderPage = ({ title, description }) => (
