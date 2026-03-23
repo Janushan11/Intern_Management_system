@@ -61,31 +61,6 @@ const CVBuilder = () => {
     const restoredState = restoredDraft ? normalizeImportedDraft(restoredDraft) : null;
 
     // --- State Management ---
-<<<<<<< Updated upstream
-    const [formData, setFormData] = useState({
-        personal: {
-            fullName: '',
-            jobTitle: '',
-            phone: '',
-            email: '',
-            location: '',
-            linkedin: '',
-            website: '',
-            summary: ''
-        },
-        education: [{ id: Date.now(), degree: '', school: '', startYear: '', endYear: '', description: '' }],
-        experience: [{ id: Date.now(), title: '', company: '', startDate: '', endDate: '', description: '' }],
-        skills: {
-            technical: '',
-            soft: '',
-            languages: ''
-        },
-        projects: [{ id: Date.now(), title: '', tech: '', description: '', link: '' }],
-        certifications: [{ id: Date.now(), name: '', org: '', date: '' }],
-        achievements: [{ id: Date.now(), title: '', description: '', year: '' }],
-        references: [{ id: Date.now(), name: '', position: '', company: '', contact: '' }],
-    });
-=======
     const [formData, setFormData] = useState(() => restoredState?.formData || createInitialCVData());
     const [builderSettings, setBuilderSettings] = useState(() => restoredState?.settings || createInitialBuilderSettings());
     const [draftName, setDraftName] = useState(() => restoredDraft?.meta?.name || 'My Professional CV');
@@ -93,7 +68,6 @@ const CVBuilder = () => {
     const [namedDrafts, setNamedDrafts] = useState(() => listNamedDrafts());
     const [saveStatus, setSaveStatus] = useState(restoredDraft ? 'Draft restored' : 'Local autosave ready');
     const [lastSavedAt, setLastSavedAt] = useState(restoredDraft?.savedAt || null);
->>>>>>> Stashed changes
 
     const [activeSection, setActiveSection] = useState('personal');
     const [showCustomizationPanel, setShowCustomizationPanel] = useState(false);
@@ -109,38 +83,18 @@ const CVBuilder = () => {
     const onePageGuidance = getOnePageGuidance(formData, builderSettings);
     const visibleOrderedSections = getVisibleOrderedSections(formData, builderSettings);
 
-<<<<<<< Updated upstream
-    // --- Validation Logic ---
-    const validateSection = (sectionId) => {
-        const errors = {};
-        if (sectionId === 'personal') {
-            if (!formData.personal.fullName) errors.fullName = 'Identifier required';
-            if (!formData.personal.email) errors.email = 'Transmission node (Email) required';
-            else if (!/\S+@\S+\.\S+/.test(formData.personal.email)) errors.email = 'Invalid node address';
-        }
-        setFormErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
-
-    // --- Helpers ---
-    const updatePersonal = (field, value) => {
-        setFormData(prev => ({
-=======
     const updateBuilderSetting = (key, value) => {
         setBuilderSettings((prev) => ({ ...prev, [key]: value }));
     };
 
     const updateSectionVisibility = (sectionId, value) => {
         setBuilderSettings((prev) => ({
->>>>>>> Stashed changes
             ...prev,
             sectionVisibility: {
                 ...prev.sectionVisibility,
                 [sectionId]: value,
             },
         }));
-<<<<<<< Updated upstream
-=======
     };
 
     const moveSectionOrder = (sectionId, direction) => {
@@ -242,7 +196,6 @@ const CVBuilder = () => {
     const appendSkillsValue = (field, value) => {
         const current = formData.skills[field];
         updateSkills(field, current ? `${current}, ${value}` : value);
->>>>>>> Stashed changes
     };
 
     const updateArrayField = (section, id, field, value) => {
@@ -337,12 +290,6 @@ const CVBuilder = () => {
             showToast('Selected draft could not be loaded.', 'error');
             return;
         }
-<<<<<<< Updated upstream
-        showToast('Synthesizing CV Architecture...', 'info');
-        setTimeout(() => {
-            generateCVPDF(formData, themeColor);
-            showToast('CV Transmission Ready', 'success');
-=======
 
         const normalized = normalizeImportedDraft(payload);
         setFormData(mergeWithInitialCVData(normalized.formData));
@@ -588,7 +535,6 @@ const CVBuilder = () => {
                 fileName: sanitizeFilename(builderSettings.exportFileName || formData.personal.fullName || draftName),
             });
             showToast('CV Downloaded Successfully', 'success');
->>>>>>> Stashed changes
         }, 1500);
     };
 
@@ -608,42 +554,6 @@ const CVBuilder = () => {
         <div className="w-full flex flex-col min-h-[calc(100vh-120px)] animate-in fade-in duration-700 print:min-h-0">
             <input ref={importInputRef} type="file" accept=".json,application/json" className="hidden" onChange={handleJsonImport} />
             {/* LARGE COMMAND HEADER */}
-<<<<<<< Updated upstream
-            <div className="mb-8 flex justify-between items-end">
-                <div>
-                    <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-[0.8] animate-in slide-in-from-left duration-700">CV SYNTHESIZER</h1>
-                    <p className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] ml-1">Professional Identity Construction Engine</p>
-                </div>
-                <div className="flex gap-4">
-                    <button
-                        onClick={() => {
-                            setFormData({
-                                ...formData,
-                                personal: {
-                                    fullName: 'ELARA VANCE',
-                                    jobTitle: 'SYSTEM ARCHITECT',
-                                    phone: '+1 (555) 900-1010',
-                                    email: 'elara.v@nexus.io',
-                                    location: 'NEO TOKYO, JP',
-                                    linkedin: 'linkedin.com/in/elaravance',
-                                    website: 'elaravance.io',
-                                    summary: 'HIGH-PERFORMANCE SYSTEM ARCHITECT WITH 8+ YEARS IN NEURAL NETWORK OPTIMIZATION AND DISTRIBUTED LEDGER GOVERNANCE.'
-                                }
-                            });
-                            showToast('Protocol sequence loaded', 'success');
-                        }}
-                        className="px-6 py-3 border-2 border-slate-100 rounded-2xl text-[9px] font-black uppercase tracking-widest text-slate-400 hover:border-teal-500 hover:text-teal-600 transition-all shadow-sm"
-                    >
-                        Load Test Seq
-                    </button>
-                    <button
-                        onClick={handleExport}
-                        className="px-8 py-3 bg-slate-900 text-white rounded-2xl text-[9px] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 active:scale-95 transition-all flex items-center gap-3"
-                    >
-                        <span className="material-symbols-outlined text-[18px]">publish</span>
-                        Authorize Export
-                    </button>
-=======
             <div className="mb-8 grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,0.85fr)_minmax(0,0.95fr)_minmax(360px,1.1fr)] print:hidden">
                 <div className="p-7 xl:p-8 rounded-[40px] bg-white border border-slate-100 shadow-2xl shadow-slate-200/50 flex flex-col justify-between">
                     <div className="space-y-4">
@@ -805,7 +715,6 @@ const CVBuilder = () => {
                             ))
                         )}
                     </div>
->>>>>>> Stashed changes
                 </div>
             </div>
 
@@ -859,16 +768,10 @@ const CVBuilder = () => {
                                                 ref={setFieldRef('personal.fullName')}
                                                 value={formData.personal.fullName}
                                                 onChange={(e) => updatePersonal('fullName', e.target.value)}
-<<<<<<< Updated upstream
-                                                className={`w-full bg-slate-50 border-2 rounded-3xl p-5 text-sm font-bold text-slate-700 outline-none transition-all ${formErrors.fullName ? 'border-rose-100 ring-8 ring-rose-50' : 'border-transparent focus:border-teal-500/20'}`}
-                                                placeholder="ELARA VANCE"
-                                            />
-=======
                                                 className={getFieldClass('personal.fullName', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20')}
                                                 placeholder="Kasun Perera"
                                             />
                                             {renderFieldError('personal.fullName')}
->>>>>>> Stashed changes
                                         </div>
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Mission Title</label>
@@ -876,13 +779,8 @@ const CVBuilder = () => {
                                                 ref={setFieldRef('personal.jobTitle')}
                                                 value={formData.personal.jobTitle}
                                                 onChange={(e) => updatePersonal('jobTitle', e.target.value)}
-<<<<<<< Updated upstream
-                                                className="w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-sm font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all font-mono"
-                                                placeholder="SYSTEM ARCHITECT"
-=======
                                                 className={getFieldClass('personal.jobTitle', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all')}
                                                 placeholder="Software Engineering Intern"
->>>>>>> Stashed changes
                                             />
                                             {renderFieldError('personal.jobTitle')}
                                         </div>
@@ -893,13 +791,8 @@ const CVBuilder = () => {
                                                 list="sri-lankan-locations"
                                                 value={formData.personal.location}
                                                 onChange={(e) => updatePersonal('location', e.target.value)}
-<<<<<<< Updated upstream
-                                                className="w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-sm font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all"
-                                                placeholder="NEO TOKYO, JP"
-=======
                                                 className={getFieldClass('personal.location', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all')}
                                                 placeholder="Colombo"
->>>>>>> Stashed changes
                                             />
                                             <datalist id="sri-lankan-locations">
                                                 {SRI_LANKAN_LOCATION_SUGGESTIONS.map((location) => (
@@ -915,16 +808,10 @@ const CVBuilder = () => {
                                                 type="email"
                                                 value={formData.personal.email}
                                                 onChange={(e) => updatePersonal('email', e.target.value)}
-<<<<<<< Updated upstream
-                                                className={`w-full bg-slate-50 border-2 rounded-3xl p-5 text-sm font-bold text-slate-700 outline-none transition-all ${formErrors.email ? 'border-rose-100 ring-8 ring-rose-50' : 'border-transparent focus:border-teal-500/20'}`}
-                                                placeholder="elara.v@nexus.io"
-                                            />
-=======
                                                 className={getFieldClass('personal.email', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20')}
                                                 placeholder="kasun.perera@gmail.com"
                                             />
                                             {renderFieldError('personal.email')}
->>>>>>> Stashed changes
                                         </div>
                                         <div className="space-y-3">
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Direct Link (Phone)</label>
@@ -932,11 +819,6 @@ const CVBuilder = () => {
                                                 ref={setFieldRef('personal.phone')}
                                                 value={formData.personal.phone}
                                                 onChange={(e) => updatePersonal('phone', e.target.value)}
-<<<<<<< Updated upstream
-                                                className="w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-sm font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all"
-                                                placeholder="+1 (555) 900-1010"
-                                            />
-=======
                                                 className={getFieldClass('personal.phone', 'w-full bg-slate-50 border-2 border-transparent rounded-3xl p-5 text-[1rem] font-bold text-slate-700 outline-none transition-all focus:border-teal-500/20')}
                                                 placeholder="0771234567"
                                             />
@@ -981,7 +863,6 @@ const CVBuilder = () => {
                                                     {renderFieldError(`personal.${field.key}`)}
                                                 </div>
                                             ))}
->>>>>>> Stashed changes
                                         </div>
                                         <div className="col-span-2 space-y-3">
                                             <label className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Operational Summary</label>
@@ -990,14 +871,9 @@ const CVBuilder = () => {
                                                 value={formData.personal.summary}
                                                 onChange={(e) => updatePersonal('summary', e.target.value)}
                                                 rows="5"
-<<<<<<< Updated upstream
-                                                className="w-full bg-slate-50 border-2 border-transparent rounded-[32px] p-6 text-sm font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all resize-none shadow-inner"
-                                                placeholder="DESCRIBE YOUR CORE ARCHITECTURE AND MISSION EXPERTISE..."
-=======
                                                 maxLength={500}
                                                 className={getFieldClass('personal.summary', 'w-full bg-slate-50 border-2 border-transparent rounded-[32px] p-6 text-[1rem] font-bold text-slate-700 outline-none focus:border-teal-500/20 transition-all resize-none shadow-inner')}
                                                 placeholder="Summarize your background, strengths, and internship value in 30 to 500 characters."
->>>>>>> Stashed changes
                                             />
                                             <div className="flex items-center justify-between px-2">
                                                 {renderFieldError('personal.summary')}
@@ -1026,8 +902,6 @@ const CVBuilder = () => {
                                                 ))}
                                             </div>
                                         </div>
-<<<<<<< Updated upstream
-=======
                                         <div className="p-8 bg-white/50 rounded-[40px] border border-slate-100 shadow-sm space-y-8 col-span-2">
                                             <div className="flex items-center justify-between">
                                                 <div>
@@ -1153,7 +1027,6 @@ const CVBuilder = () => {
                                                 </div>
                                             )}
                                         </div>
->>>>>>> Stashed changes
                                     </div>
                                 )}
 
@@ -1180,11 +1053,7 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`experience.${i}.title`)}
                                                             value={exp.title}
                                                             onChange={(e) => updateArrayField('experience', exp.id, 'title', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-4 text-sm font-black text-slate-900 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase"
-=======
                                                             className={getFieldClass(`experience.${i}.title`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-900 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase')}
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`experience.${i}.title`)}
                                                     </div>
@@ -1194,31 +1063,18 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`experience.${i}.company`)}
                                                             value={exp.company}
                                                             onChange={(e) => updateArrayField('experience', exp.id, 'company', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-4 text-sm font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase"
-=======
                                                             className={getFieldClass(`experience.${i}.company`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all uppercase')}
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`experience.${i}.company`)}
                                                     </div>
                                                     <div className="space-y-2">
-<<<<<<< Updated upstream
-                                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Temporal Range</label>
-=======
                                                         <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Start Date</label>
->>>>>>> Stashed changes
                                                         <input
                                                             ref={setFieldRef(`experience.${i}.startDate`)}
                                                             value={exp.startDate}
                                                             onChange={(e) => updateArrayField('experience', exp.id, 'startDate', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-4 text-sm font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all"
-                                                            placeholder="JAN 2022 - PRESENT"
-=======
                                                             className={getFieldClass(`experience.${i}.startDate`, 'w-full bg-white border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all')}
                                                             placeholder="2024-03 or March 2024"
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`experience.${i}.startDate`)}
                                                     </div>
@@ -1251,11 +1107,7 @@ const CVBuilder = () => {
                                                             value={exp.description}
                                                             onChange={(e) => updateArrayField('experience', exp.id, 'description', e.target.value)}
                                                             rows="4"
-<<<<<<< Updated upstream
-                                                            className="w-full bg-white border-2 border-transparent rounded-2xl p-5 text-sm font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none uppercase leading-relaxed"
-=======
                                                             className={getFieldClass(`experience.${i}.description`, 'w-full bg-white border-2 border-transparent rounded-2xl p-5 text-[1rem] font-bold text-slate-700 shadow-sm focus:border-teal-500/20 outline-none transition-all resize-none leading-relaxed')}
->>>>>>> Stashed changes
                                                             placeholder="• OPTIMIZED LEGACY SYSTEMS RESULTING IN 40% THROUGHPUT GAIN..."
                                                         />
                                                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1274,13 +1126,8 @@ const CVBuilder = () => {
                                             </div>
                                         ))}
                                         <button
-<<<<<<< Updated upstream
-                                            onClick={() => addArrayItem('experience', { title: '', company: '', startDate: '', endDate: '', description: '' })}
-                                            className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-teal-600 hover:border-teal-100 hover:bg-teal-50/20 transition-all font-black text-xs uppercase tracking-[0.3em] flex items-center justify-center gap-4 group"
-=======
                                             onClick={() => addArrayItem('experience', ARRAY_ITEM_TEMPLATES.experience())}
                                             className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group"
->>>>>>> Stashed changes
                                         >
                                             <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500">add_circle</span>
                                             Initialize Experience Node
@@ -1300,13 +1147,8 @@ const CVBuilder = () => {
                                                         value={formData.skills.technical}
                                                         onChange={(e) => updateSkills('technical', e.target.value)}
                                                         rows="4"
-<<<<<<< Updated upstream
-                                                        className="w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-sm font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700 uppercase"
-                                                        placeholder="REACT.JS, NODE.JS, PYTHON, AWS, NEURAL SYNAPSE OPTIMIZATION..."
-=======
                                                         className={getFieldClass('skills.technical', 'w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-[1rem] font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700', 'border-rose-400 ring-4 ring-rose-500/20')}
                                                         placeholder="React - Advanced, Node.js - Intermediate, MongoDB - Intermediate"
->>>>>>> Stashed changes
                                                     />
                                                     {renderFieldError('skills.technical')}
                                                     <div className="flex flex-wrap gap-2">
@@ -1324,13 +1166,8 @@ const CVBuilder = () => {
                                                         value={formData.skills.soft}
                                                         onChange={(e) => updateSkills('soft', e.target.value)}
                                                         rows="4"
-<<<<<<< Updated upstream
-                                                        className="w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-sm font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700 uppercase"
-                                                        placeholder="STRATEGIC LEADERSHIP, CONFLICT RESOLUTION, SYSTEM ARCHITECTURE..."
-=======
                                                         className={getFieldClass('skills.soft', 'w-full bg-white/5 border-2 border-white/10 rounded-3xl p-6 text-[1rem] font-bold text-white outline-none focus:border-teal-500/40 focus:bg-white/10 transition-all resize-none placeholder:text-slate-700', 'border-rose-400 ring-4 ring-rose-500/20')}
                                                         placeholder="Communication - Good, Teamwork - Good, Problem Solving - Strong"
->>>>>>> Stashed changes
                                                     />
                                                     {renderFieldError('skills.soft')}
                                                     <div className="flex flex-wrap gap-2">
@@ -1376,8 +1213,6 @@ const CVBuilder = () => {
                                     </div>
                                 )}
 
-<<<<<<< Updated upstream
-=======
                                 {activeSection === 'projects' && (
                                     <div className="space-y-8">
                                         {formData.projects.map((proj, i) => (
@@ -1798,7 +1633,6 @@ const CVBuilder = () => {
                                     </div>
                                 )}
 
->>>>>>> Stashed changes
                                 {activeSection === 'education' && (
                                     <div className="space-y-8">
                                         {formData.education.map((edu, i) => (
@@ -1822,13 +1656,8 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`education.${i}.degree`)}
                                                             value={edu.degree}
                                                             onChange={(e) => updateArrayField('education', edu.id, 'degree', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm font-black text-slate-800 uppercase"
-                                                            placeholder="B.SC IN COMPUTER SCIENCE"
-=======
                                                             className={getFieldClass(`education.${i}.degree`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-black text-slate-800 uppercase focus:border-teal-500/20 outline-none')}
                                                             placeholder="B.Sc in Computer Science"
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`education.${i}.degree`)}
                                                     </div>
@@ -1838,33 +1667,19 @@ const CVBuilder = () => {
                                                             ref={setFieldRef(`education.${i}.school`)}
                                                             value={edu.school}
                                                             onChange={(e) => updateArrayField('education', edu.id, 'school', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm font-bold text-slate-700 uppercase"
-                                                            placeholder="THE TECH ACADEMY"
-=======
                                                             className={getFieldClass(`education.${i}.school`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 uppercase focus:border-teal-500/20 outline-none')}
                                                             placeholder="University of Colombo"
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`education.${i}.school`)}
                                                     </div>
                                                     <div className="space-y-2">
-<<<<<<< Updated upstream
-                                                        <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Temporal Lock</label>
-=======
                                                         <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest ml-1">Start Year</label>
->>>>>>> Stashed changes
                                                         <input
                                                             ref={setFieldRef(`education.${i}.startYear`)}
                                                             value={edu.startYear}
                                                             onChange={(e) => updateArrayField('education', edu.id, 'startYear', e.target.value)}
-<<<<<<< Updated upstream
-                                                            className="w-full bg-slate-50 border-none rounded-2xl p-4 text-sm font-bold text-slate-700"
-                                                            placeholder="2018 - 2022"
-=======
                                                             className={getFieldClass(`education.${i}.startYear`, 'w-full bg-slate-50 border-2 border-transparent rounded-2xl p-4 text-[1rem] font-bold text-slate-700 focus:border-teal-500/20 outline-none')}
                                                             placeholder="2020"
->>>>>>> Stashed changes
                                                         />
                                                         {renderFieldError(`education.${i}.startYear`)}
                                                     </div>
@@ -1898,13 +1713,8 @@ const CVBuilder = () => {
                                             </div>
                                         ))}
                                         <button
-<<<<<<< Updated upstream
-                                            onClick={() => addArrayItem('education', { degree: '', school: '', startYear: '', endYear: '', description: '' })}
-                                            className="w-full py-6 bg-[#F8FAFC] border-2 border-slate-100 rounded-[32px] text-slate-400 hover:text-teal-600 hover:bg-white transition-all font-black text-[10px] uppercase tracking-widest flex items-center justify-center gap-3"
-=======
                                             onClick={() => addArrayItem('education', ARRAY_ITEM_TEMPLATES.education())}
                                             className="w-full py-6 bg-[#F8FAFC] border-2 border-slate-100 rounded-[32px] text-slate-400 hover:text-[#14B8A6] hover:bg-white transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-3"
->>>>>>> Stashed changes
                                         >
                                             <span className="material-symbols-outlined">school</span>
                                             Link Education Node
@@ -1912,9 +1722,6 @@ const CVBuilder = () => {
                                     </div>
                                 )}
 
-<<<<<<< Updated upstream
-                                <div className="p-6 text-center text-[9px] font-black text-slate-300 uppercase tracking-[0.4em] pt-20">
-=======
                                 {activeSection === 'references' && (
                                     <div className="space-y-8">
                                         {formData.references.map((ref, i) => (
@@ -1990,7 +1797,6 @@ const CVBuilder = () => {
                                 )}
 
                                 <div className="p-6 text-center text-[0.8125rem] font-black text-slate-300 uppercase tracking-[0.4em] pt-20">
->>>>>>> Stashed changes
                                     End of {activeSection} configuration node
                                 </div>
                             </motion.div>
@@ -2002,31 +1808,6 @@ const CVBuilder = () => {
                 <div className="min-w-0 flex flex-col bg-slate-100/60 rounded-[48px] p-6 xl:p-8 2xl:p-10 relative overflow-hidden group shadow-inner xl:min-h-[calc(100vh-290px)]">
                     <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-teal-500/5 pointer-events-none"></div>
 
-<<<<<<< Updated upstream
-                    {/* Preview Controls */}
-                    <div className="absolute top-10 left-1/2 -translate-x-1/2 z-20 flex bg-white/95 backdrop-blur-xl p-2 rounded-[24px] shadow-[0_20px_50px_rgba(0,0,0,0.1)] border border-white opacity-0 group-hover:opacity-100 transition-all transform translate-y-4 group-hover:translate-y-0 duration-500">
-                        <div className="flex items-center gap-1.5 px-4 mr-4 border-r border-slate-100">
-                            {colors.map(c => (
-                                <button
-                                    key={c.hex}
-                                    onClick={() => setThemeColor(c.hex)}
-                                    className={`w-6 h-6 rounded-full border-2 transition-all transform hover:scale-125 ${themeColor === c.hex ? 'border-slate-900 scale-125 shadow-lg' : 'border-transparent opacity-60'}`}
-                                    style={{ backgroundColor: c.hex }}
-                                />
-                            ))}
-                        </div>
-                        <button
-                            onClick={handleExport}
-                            className="px-8 py-3 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#0D9488] transition-all flex items-center gap-2 shadow-xl shadow-slate-200"
-                        >
-                            <span className="material-symbols-outlined text-[16px]">cloud_download</span>
-                            SYNTHESIZE PDF
-                        </button>
-                    </div>
-
-                    {/* The Actual CV Sheet */}
-                    <div className="flex-1 overflow-y-auto no-scrollbar flex justify-center pt-20 pb-12 px-6 relative z-10">
-=======
                     {/* The Actual CV Sheet */}
                     <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col relative z-10">
                         <div className="px-4 pb-2 flex items-center justify-between gap-4 print:hidden">
@@ -2050,97 +1831,6 @@ const CVBuilder = () => {
                             </div>
                         )}
                         <CVPreviewPanel formData={formData} settings={builderSettings} themeColor={themeColor} />
-                        {false && (
->>>>>>> Stashed changes
-                        <motion.div
-                            layout
-                            className="w-full max-w-[620px] min-h-[880px] bg-white shadow-[0_40px_80px_-20px_rgba(0,0,0,0.15)] rounded-sm p-14 relative overflow-hidden"
-                            initial={{ opacity: 0, y: 40 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, type: 'spring' }}
-                        >
-                            <div className="absolute top-0 left-0 w-full h-[6px]" style={{ backgroundColor: themeColor }}></div>
-
-<<<<<<< Updated upstream
-                            {/* CV HEADER */}
-                            <div className="mb-12 text-center">
-                                <h1 className="text-5xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-none">{formData.personal.fullName || 'IDENTITY NODE'}</h1>
-                                <p className="text-sm font-black uppercase tracking-[0.3em] mb-6" style={{ color: themeColor }}>{formData.personal.jobTitle || 'CORE DESIGNATION'}</p>
-                                <div className="flex flex-wrap justify-center gap-y-2 gap-x-6 text-[10px] font-black text-slate-400 uppercase tracking-widest border-t border-b border-slate-50 py-4">
-                                    <span className="flex items-center gap-2 transition-colors hover:text-slate-900"><span className="material-symbols-outlined text-[14px]">alternate_email</span>{formData.personal.email || 'TRANSMISSION@EMAIL.COM'}</span>
-                                    <span className="flex items-center gap-2 transition-colors hover:text-slate-900"><span className="material-symbols-outlined text-[14px]">call</span>{formData.personal.phone || '+000-000-000'}</span>
-                                    <span className="flex items-center gap-2 transition-colors hover:text-slate-900"><span className="material-symbols-outlined text-[14px]">hub</span>{formData.personal.location || 'GLOBAL NODE'}</span>
-                                </div>
-                            </div>
-
-                            {/* CV SUMMARY */}
-                            {formData.personal.summary && (
-                                <div className="mb-10 animate-in fade-in slide-in-from-top-2">
-                                    <h2 className="text-[11px] font-black text-slate-900 uppercase tracking-[0.3em] mb-4 flex items-center gap-3">
-                                        OPERATIONAL SUMMARY
-                                        <div className="h-[1px] flex-1 bg-slate-100"></div>
-                                    </h2>
-                                    <p className="text-[11px] text-slate-600 leading-relaxed font-bold uppercase tracking-tight">{formData.personal.summary}</p>
-                                </div>
-                            )}
-
-                            {/* CV EXPERIENCE */}
-                            {formData.experience.some(e => e.title) && (
-                                <div className="mb-10 animate-in fade-in slide-in-from-top-4">
-                                    <h2 className="text-[11px] font-black text-slate-900 uppercase tracking-[0.3em] mb-5 flex items-center gap-3">
-                                        PROFESSIONAL REGISTRY
-                                        <div className="h-[1px] flex-1 bg-slate-100"></div>
-                                    </h2>
-                                    <div className="space-y-8">
-                                        {formData.experience.map(exp => exp.title && (
-                                            <div key={exp.id} className="relative pl-6 border-l-2 border-slate-50">
-                                                <div className="absolute top-0 left-[-6px] w-[10px] h-[10px] rounded-full bg-white border-2 border-slate-200"></div>
-                                                <div className="flex justify-between items-start mb-2">
-                                                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-tight">{exp.title}</h3>
-                                                    <span className="text-[9px] font-black text-slate-300 uppercase italic">{exp.startDate}</span>
-                                                </div>
-                                                <p className="text-[10px] font-black mb-3 uppercase tracking-widest" style={{ color: themeColor }}>{exp.company}</p>
-                                                <p className="text-[10px] text-slate-500 leading-relaxed font-bold whitespace-pre-wrap uppercase tracking-tight opacity-80">{exp.description}</p>
-                                            </div>
-                                        ))}
-=======
-                                        <div className="flex flex-wrap gap-y-2 gap-x-4 text-[11px] font-medium text-[#475569]">
-                                            {formData.personal.email && (
-                                                <span className="flex items-center gap-1.5">
-                                                    <span className="material-symbols-outlined text-[14px]">mail</span>
-                                                    {formData.personal.email}
-                                                </span>
-                                            )}
-                                            {formData.personal.phone && (
-                                                <span className="flex items-center gap-1.5">
-                                                    <span className="material-symbols-outlined text-[14px]">call</span>
-                                                    {formData.personal.phone}
-                                                </span>
-                                            )}
-                                            {formData.personal.location && (
-                                                <span className="flex items-center gap-1.5">
-                                                    <span className="material-symbols-outlined text-[14px]">location_on</span>
-                                                    {formData.personal.location}
-                                                </span>
-                                            )}
-                                            {formData.personal.linkedin && (
-                                                <span className="flex items-center gap-1.5">
-                                                    <span className="material-symbols-outlined text-[14px]">link</span>
-                                                    {formData.personal.linkedin.replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//i, '')}
-                                                </span>
-                                            )}
-                                            {formData.personal.website && (
-                                                <span className="flex items-center gap-1.5">
-                                                    <span className="material-symbols-outlined text-[14px]">language</span>
-                                                    {formData.personal.website.replace(/^https?:\/\//i, '')}
-                                                </span>
-                                            )}
-                                        </div>
->>>>>>> Stashed changes
-                                    </div>
-                                </div>
-                            )}
-
                             {/* SKILLS GRID */}
                             {(formData.skills.technical || formData.skills.soft) && (
                                 <div className="grid grid-cols-2 gap-10 mb-10 animate-in fade-in slide-in-from-top-6">
@@ -2165,23 +1855,6 @@ const CVBuilder = () => {
                                 </div>
                             )}
 
-<<<<<<< Updated upstream
-                            {/* EDUCATION */}
-                            {formData.education.some(e => e.degree) && (
-                                <div className="mb-10">
-                                    <h2 className="text-[11px] font-black text-slate-900 uppercase tracking-[0.3em] mb-5 flex items-center gap-3">
-                                        ACADEMIC HISTORY
-                                        <div className="h-[1px] flex-1 bg-slate-100"></div>
-                                    </h2>
-                                    <div className="grid grid-cols-2 gap-6">
-                                        {formData.education.map(edu => edu.degree && (
-                                            <div key={edu.id}>
-                                                <div className="flex justify-between items-start mb-1">
-                                                    <h3 className="text-[10px] font-black text-slate-900 uppercase tracking-tight">{edu.degree}</h3>
-                                                    <span className="text-[9px] font-black text-slate-300 uppercase">{edu.startYear}</span>
-                                                </div>
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{edu.school}</p>
-=======
                             {/* TWO COLUMN GRID */}
                             <div className="flex flex-1">
                                 {/* LEFT COLUMN (30%) */}
@@ -2213,18 +1886,13 @@ const CVBuilder = () => {
                                                         {skill.trim().toUpperCase()}
                                                     </span>
                                                 ))}
->>>>>>> Stashed changes
                                             </div>
-                                        ))}
+                                        </section>
+                                    )}
                                     </div>
                                 </div>
                             )}
 
-<<<<<<< Updated upstream
-                            <div className="absolute bottom-10 left-14 right-14 border-t border-slate-50 pt-6 flex justify-between items-center opacity-30">
-                                <p className="text-[8px] font-black text-slate-300 uppercase tracking-[0.5em]">Nexus CV Engine v4.0</p>
-                                <p className="text-[8px] font-black text-slate-300 uppercase tracking-[0.5em]">Identity No. {Math.floor(Math.random() * 900000 + 100000)}</p>
-=======
                                 {/* RIGHT COLUMN (70%) */}
                                 <div className="flex-1 px-[15mm] py-[10mm] flex flex-col gap-10">
 
@@ -2332,10 +2000,7 @@ const CVBuilder = () => {
                             {/* Subtle Page Footer */}
                             <div className="absolute bottom-8 right-12 opacity-10">
                                 <p className="text-[10px] font-black tracking-widest text-[#111827]">SN-PROTO-A4</p>
->>>>>>> Stashed changes
                             </div>
-                        </motion.div>
-                        )}
                     </div>
                 </div>
             </div>

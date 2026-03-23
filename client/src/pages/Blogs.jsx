@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-<<<<<<< Updated upstream
-=======
 import { useAuth } from '../context/AuthContext';
 import { getBlogs, updateBlog, deleteBlog } from '../services/api';
->>>>>>> Stashed changes
 import { useEngagement } from '../components/common/GlobalEngagement';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -11,8 +8,6 @@ const Blogs = () => {
     const { showToast } = useEngagement();
     const [activeTab, setActiveTab] = useState('Published');
     const [selectedBlog, setSelectedBlog] = useState(null);
-<<<<<<< Updated upstream
-=======
     const [loading, setLoading] = useState(true);
     const [blogs, setBlogs] = useState([]);
 
@@ -40,7 +35,6 @@ const Blogs = () => {
     React.useEffect(() => {
         fetchBlogsSnapshot();
     }, []);
->>>>>>> Stashed changes
 
     const metrics = [
         { label: 'TOTAL ARTICLES', value: '156', trend: '+4 this week', icon: 'article', color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -49,19 +43,6 @@ const Blogs = () => {
         { label: 'ENGAGEMENT PK', value: '4.8', trend: '0.2 growth', icon: 'star', color: 'text-indigo-500', bg: 'bg-indigo-50' },
     ];
 
-<<<<<<< Updated upstream
-    const [blogs, setBlogs] = useState([
-        { id: 'BL-901', title: '10 Tips for Your First Engineering Internship', author: 'Alex Johnson', date: 'Oct 22, 2023', views: '1.2k', status: 'Published' },
-        { id: 'BL-902', title: 'How to Build a Portfolio that Companies Love', author: 'Sarah K.', date: 'Oct 20, 2023', views: '850', status: 'Published' },
-        { id: 'BL-903', title: 'Navigating Remote Internships in 2024', author: 'David Chen', date: 'Oct 24, 2023', views: '0', status: 'Pending Review' }
-    ]);
-
-    const handleModeration = (blogId, newStatus) => {
-        setBlogs(blogs.map(b => b.id === blogId ? { ...b, status: newStatus } : b));
-        showToast(`Article ${blogId} transition to ${newStatus} authorized`, 'success');
-        if (selectedBlog && selectedBlog.id === blogId) {
-            setSelectedBlog({ ...selectedBlog, status: newStatus });
-=======
     const handleModeration = async (blogId, nextStatus) => {
         try {
             const apiStatus = nextStatus === 'Published' ? 'approved' : (nextStatus === 'Reported' ? 'rejected' : 'pending');
@@ -89,7 +70,6 @@ const Blogs = () => {
             setSelectedBlog(null);
         } catch (err) {
             showToast('Failed to delete article', 'error', 'Delete failed');
->>>>>>> Stashed changes
         }
     };
 

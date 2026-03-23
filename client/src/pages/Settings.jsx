@@ -55,10 +55,6 @@ const Settings = () => {
                         <span className="material-symbols-outlined text-[20px]">sync</span>
                     </button>
                     <button
-<<<<<<< Updated upstream
-                        onClick={() => setEditMode(!editMode)}
-                        className={`px-6 py-2.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${editMode ? 'bg-teal-600 text-white shadow-lg shadow-teal-100' : 'bg-slate-900 text-white shadow-lg shadow-slate-200'
-=======
                         onClick={() => {
                             if (editMode) {
                                 handleSave();
@@ -69,7 +65,6 @@ const Settings = () => {
                             notifyInfo('Edit mode enabled for admin settings.', 'Settings editing');
                         }}
                         className={`px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${editMode ? 'bg-[#14B8A6] text-white shadow-lg shadow-teal-100' : 'bg-slate-900 text-white shadow-lg shadow-slate-200'
->>>>>>> Stashed changes
                             }`}
                     >
                         {editMode ? 'Deploy Sync' : 'Configure Mode'}
@@ -292,10 +287,6 @@ const Settings = () => {
                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">All modules synchronized</span>
                         </div>
                         <div className="flex gap-3">
-<<<<<<< Updated upstream
-                            <button className="px-6 py-2.5 bg-white text-slate-400 text-[9px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-100 transition-all border border-slate-200">Reset Workspace</button>
-                            <button className="px-8 py-2.5 bg-slate-900 text-white text-[9px] font-black uppercase tracking-widest rounded-xl hover:bg-black transition-all shadow-lg shadow-slate-200">Execute Sync</button>
-=======
                             <button className="px-6 py-2.5 bg-white text-slate-400 text-[0.8125rem] font-black uppercase tracking-widest rounded-xl hover:bg-slate-100 transition-all border border-slate-200">Reset Workspace</button>
                             <button
                                 onClick={handleSave}
@@ -303,7 +294,6 @@ const Settings = () => {
                             >
                                 Execute Sync
                             </button>
->>>>>>> Stashed changes
                         </div>
                     </div>
                 </div>

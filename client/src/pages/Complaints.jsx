@@ -1,9 +1,6 @@
 import React, { useState } from 'react';
-<<<<<<< Updated upstream
-=======
 import { useAuth } from '../context/AuthContext';
 import { getFeedback, deleteFeedback } from '../services/api';
->>>>>>> Stashed changes
 import { useEngagement } from '../components/common/GlobalEngagement';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -11,8 +8,6 @@ const Complaints = () => {
     const { showToast } = useEngagement();
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [selectedTicket, setSelectedTicket] = useState(null);
-<<<<<<< Updated upstream
-=======
     const [loading, setLoading] = useState(true);
     const [tickets, setTickets] = useState([]);
 
@@ -43,7 +38,6 @@ const Complaints = () => {
     React.useEffect(() => {
         fetchFeedbackSnapshot();
     }, []);
->>>>>>> Stashed changes
 
     const metrics = [
         { label: 'TOTAL TICKETS', value: '432', trend: '+12 new today', icon: 'confirmation_number', color: 'text-blue-500', bg: 'bg-blue-50' },
@@ -52,49 +46,6 @@ const Complaints = () => {
         { label: 'RESOLUTION VELOCITY', value: '4.2h', trend: 'Sector Best', icon: 'verified_user', color: 'text-teal-500', bg: 'bg-teal-50' },
     ];
 
-<<<<<<< Updated upstream
-    const [tickets, setTickets] = useState([
-        {
-            id: 'TK-4021',
-            user: 'Alice Doe',
-            type: 'Intern',
-            category: 'System Bug',
-            subject: 'Login session auto-expires frequently',
-            date: '2 hours ago',
-            priority: 'High',
-            status: 'Open',
-            avatar: 'https://i.pravatar.cc/150?u=alice'
-        },
-        {
-            id: 'TK-4022',
-            user: 'Amazon AWS Recruiters',
-            type: 'Company',
-            category: 'Verification',
-            subject: 'Company document verification pending',
-            date: '5 hours ago',
-            priority: 'Medium',
-            status: 'In Progress',
-            avatar: 'https://logo.clearbit.com/amazon.com'
-        },
-        {
-            id: 'TK-4023',
-            user: 'John Smith',
-            type: 'Intern',
-            category: 'Content Policy',
-            subject: 'Fake internship post reported (Meta Cloud)',
-            date: 'Yesterday',
-            priority: 'Urgent',
-            status: 'Resolved',
-            avatar: 'https://i.pravatar.cc/150?u=john'
-        }
-    ]);
-
-    const handleTicketStatus = (ticketId, newStatus) => {
-        setTickets(tickets.map(t => t.id === ticketId ? { ...t, status: newStatus } : t));
-        showToast(`Ticket ${ticketId} status transition to ${newStatus} authorized`, 'success');
-        if (selectedTicket && selectedTicket.id === ticketId) {
-            setSelectedTicket({ ...selectedTicket, status: newStatus });
-=======
     const handleTicketStatus = async (ticketId, newStatus) => {
         if (newStatus === 'Resolved') {
             if (!confirm('This will permanently archive the feedback. Proceed?')) return;
@@ -108,7 +59,6 @@ const Complaints = () => {
             }
         } else {
             showToast('Status transitions for feedback nodes are for UI simulation only', 'info', 'Demo notice');
->>>>>>> Stashed changes
         }
     };
 
@@ -359,14 +309,10 @@ const Complaints = () => {
                             </div>
 
                             <div className="p-10 bg-slate-50 border-t border-slate-100">
-<<<<<<< Updated upstream
-                                <button className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-xs font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white">
-=======
                                 <button
                                     onClick={() => showToast('A reply request has been sent to the feedback reporter.', 'info', 'Reply sent')}
                                     className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-[1rem] font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white"
                                 >
->>>>>>> Stashed changes
                                     Request Reporter Clarification
                                 </button>
                             </div>
