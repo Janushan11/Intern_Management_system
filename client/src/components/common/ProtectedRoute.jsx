@@ -13,12 +13,18 @@ const ProtectedRoute = ({ allowedRoles }) => {
     }
 
     if (!user) {
-        // Not logged in
+        // Not logged in - redirect based on allowed roles
+        if (allowedRoles && allowedRoles.includes('supervisor')) {
+            return <Navigate to="/supervisor-login" replace />;
+        }
         return <Navigate to="/login" replace />;
     }
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
         // Logged in but doesn't have the right role
+        if (user.role === 'supervisor') {
+            return <Navigate to="/supervisor-dashboard" replace />;
+        }
         return <Navigate to="/" replace />; // Or a 403 page
     }
 

@@ -191,9 +191,14 @@ const Login = () => {
 
                         <footer className="mt-8 text-center border-t border-white/10 pt-8">
                             <p className="text-slate-400 font-medium mb-4 text-sm">Don't have an access node?</p>
-                            <Link to="/register" className="block w-full">
+                            <Link to="/register" className="block w-full mb-3">
                                 <button className="w-full py-4 bg-white/5 border border-white/10 text-white rounded-2xl text-[13px] font-black uppercase tracking-widest hover:bg-white/10 transition-all focus:ring-4 focus:ring-white/5 outline-none">
                                     Create Account
+                                </button>
+                            </Link>
+                            <Link to="/supervisor-login" className="block w-full">
+                                <button className="w-full py-4 bg-teal-500/20 border border-teal-500/30 text-teal-400 rounded-2xl text-[13px] font-black uppercase tracking-widest hover:bg-teal-500/30 transition-all focus:ring-4 focus:ring-teal-500/20 outline-none">
+                                    Login as Supervisor
                                 </button>
                             </Link>
                         </footer>

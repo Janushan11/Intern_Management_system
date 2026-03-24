@@ -6,11 +6,32 @@ const API = axios.create({
 
 // Automatically attach JWT token from localStorage to every request
 API.interceptors.request.use((config) => {
+    // Prioritize userInfo (current AuthContext)
     const userInfo = localStorage.getItem('userInfo');
+    const user = localStorage.getItem('user');
+    const token = localStorage.getItem('token');
+    
+    let tokenToSend = null;
+    
     if (userInfo) {
-        const { token } = JSON.parse(userInfo);
-        if (token) config.headers.Authorization = `Bearer ${token}`;
+        const parsed = JSON.parse(userInfo);
+        tokenToSend = parsed?.token;
+        console.log('API Request - Using userInfo token for user:', parsed?.email);
+    } else if (user) {
+        const userData = JSON.parse(user);
+        tokenToSend = userData.token;
+        console.log('API Request - Using legacy user token for user:', userData?.email);
+    } else if (token) {
+        tokenToSend = token;
+        console.log('API Request - Using standalone token');
     }
+    
+    if (tokenToSend) {
+        config.headers.Authorization = `Bearer ${tokenToSend}`;
+    } else {
+        console.log('API Request - No token found');
+    }
+    
     return config;
 });
 
@@ -40,7 +61,7 @@ export const deleteFeedback = (id) => API.delete(`/feedback/${id}`);
 // Connection Requests
 export const createConnectionRequest = (data) => API.post('/connections', data);
 export const getPendingConnections = () => API.get('/connections/pending');
-export const respondToConnection = (id, status) => API.put(`/connections/${id}`, { status });
+export const respondToConnection = (id, status, reason = '') => API.put(`/connections/${id}/respond`, { status, reason });
 export const getMyConnectionStatus = () => API.get('/connections/my-status');
 export const deleteConnectionRequest = () => API.delete('/connections/my-request');
 export const updateConnectionRequest = (id, data) => API.put(`/connections/${id}`, data);

@@ -22,7 +22,11 @@ import InternshipsPage from './pages/InternshipsPage';
 import InternshipDetailPage from './pages/InternshipDetailPage';
 import SkillAssessmentPage from './pages/SkillAssessmentPage';
 import ConnectSupervisor from './pages/ConnectSupervisor';
+import SupervisorRegistration from './pages/SupervisorRegistration';
+import SupervisorLogin from './pages/SupervisorLogin';
+import SupervisorDashboard from './pages/SupervisorDashboard';
 import SupervisorConnections from './pages/SupervisorConnections';
+import DailyDiaryEntry from './pages/DailyDiaryEntry';
 import DailyDiaryPage from './pages/DailyDiaryPage';
 import HomeDashboard from './pages/HomeDashboard';
 import { EngagementProvider } from './components/common/GlobalEngagement'
@@ -37,6 +41,8 @@ function App() {
                         {/* Public Auth Routes (No Header/Footer) */}
                         <Route path="/register" element={<Register />} />
                         <Route path="/login" element={<Login />} />
+                        <Route path="/supervisor-registration" element={<SupervisorRegistration />} />
+                        <Route path="/supervisor-login" element={<SupervisorLogin />} />
 
                         {/* Admin Interface (Protected) */}
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
@@ -46,6 +52,11 @@ function App() {
                             <Route path="/admin/reports" element={<AdminLayout><Reports /></AdminLayout>} />
                             <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
                             <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
+                        </Route>
+
+                        {/* Supervisor Interface (Protected) */}
+                        <Route element={<ProtectedRoute allowedRoles={['supervisor']} />}>
+                            <Route path="/supervisor-dashboard" element={<SupervisorDashboard />} />
                         </Route>
 
                         {/* App Pages with Layout */}
@@ -69,6 +80,7 @@ function App() {
                                 <Route path="/profile" element={<ProfilePage />} />
                                 <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
                                 <Route path="/supervisor/connections" element={<SupervisorConnections />} />
+                                <Route path="/daily-diary-entry" element={<DailyDiaryEntry />} />
                                 <Route path="/daily-diary" element={<DailyDiaryPage />} />
                             </Route>
                         </Route>

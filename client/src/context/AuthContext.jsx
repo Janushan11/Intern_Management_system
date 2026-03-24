@@ -18,15 +18,26 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     const login = (userData) => {
+        // Clear all old authentication data to prevent cross-user contamination
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('userInfo');
+        
+        // Set new user data
         localStorage.setItem('userInfo', JSON.stringify(userData));
         setUser(userData);
         setToken(userData.token);
+        console.log('AuthContext - Logged in user:', userData.email);
     };
 
     const logout = () => {
+        // Clear all authentication data
         localStorage.removeItem('userInfo');
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
         setUser(null);
         setToken(null);
+        console.log('AuthContext - Logged out user');
     };
 
     const updateUser = (updatedData) => {

@@ -8,8 +8,9 @@ import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../components/ui/dialog';
-import { User, IdCard, Building, Mail, Send, CheckCircle, Lock, MessageSquare, Loader2, Trash2 } from 'lucide-react';
+import { User, IdCard, Building, Mail, Send, CheckCircle, XCircle, Lock, MessageSquare, Loader2, Trash2, ArrowRight, UserPlus, Edit } from 'lucide-react';
 import { toast } from 'sonner';
+import { Link } from 'react-router-dom';
 
 export default function ConnectSupervisor() {
     const navigate = useNavigate();
@@ -33,8 +34,47 @@ export default function ConnectSupervisor() {
     });
 
     useEffect(() => {
+        console.log('ConnectSupervisor - Current authenticated user:', user?.email);
+        console.log('ConnectSupervisor - User ID:', user?._id);
         fetchStatus();
     }, []);
+
+    // Monitor connection status changes and redirect when accepted
+    useEffect(() => {
+        if (connectionStatus && connectionStatus.status === 'accepted') {
+            console.log('Connection accepted! Showing success page...');
+            toast.success('Connection accepted! Click "Go to Diary Now" to continue.');
+        }
+    }, [connectionStatus, navigate]);
+
+    // Poll for status changes when pending
+    useEffect(() => {
+        let intervalId;
+        
+        if (connectionStatus && connectionStatus.status === 'pending') {
+            console.log('Starting polling for status changes...');
+            // Check for status changes every 5 seconds
+            intervalId = setInterval(() => {
+                console.log('Polling for status changes...');
+                fetchStatus();
+            }, 5000);
+        }
+        
+        // Stop polling if status is no longer pending
+        if (connectionStatus && (connectionStatus.status === 'accepted' || connectionStatus.status === 'declined')) {
+            if (intervalId) {
+                clearInterval(intervalId);
+                console.log('Stopped polling - status changed to:', connectionStatus.status);
+            }
+        }
+        
+        return () => {
+            if (intervalId) {
+                clearInterval(intervalId);
+                console.log('Stopped polling');
+            }
+        };
+    }, [connectionStatus]);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -104,10 +144,28 @@ export default function ConnectSupervisor() {
 
     const fetchStatus = async () => {
         try {
+            console.log('Fetching connection status...');
             const { data } = await getMyConnectionStatus();
+            console.log('Connection status data:', data);
+            console.log('Connection details:', {
+                id: data?._id,
+                supervisorEmail: data?.supervisorEmail,
+                status: data?.status,
+                declineReason: data?.declineReason,
+                name: data?.name,
+                idNumber: data?.idNumber,
+                department: data?.department,
+                message: data?.message
+            });
+            
+            // Check if status changed to declined
+            if (data && data.status === 'declined' && connectionStatus && connectionStatus.status !== 'declined') {
+                toast.error('Your connection request has been declined');
+            }
+            
             setConnectionStatus(data);
         } catch (error) {
-            console.error('Failed to fetch connection status');
+            console.error('Failed to fetch connection status:', error);
         } finally {
             setLoading(false);
         }
@@ -122,19 +180,32 @@ export default function ConnectSupervisor() {
             return;
         }
 
+        console.log('=== SUBMIT START ===');
+        console.log('isUpdateMode:', isUpdateMode);
+        console.log('connectionId:', connectionId);
+        console.log('formData:', formData);
+
         setSubmitting(true);
         try {
             if (isUpdateMode) {
+                console.log('Updating connection request...');
                 // Pass connectionId as separate parameter
-                await updateConnectionRequest(connectionId, formData); 
+                const result = await updateConnectionRequest(connectionId, formData);
+                console.log('Update result:', result);
                 toast.success('Connection request updated successfully!');
                 setIsUpdateMode(false);
                 setConnectionId(null);
             } else {
-                await createConnectionRequest(formData);
+                console.log('Creating new connection request...');
+                const result = await createConnectionRequest(formData);
+                console.log('Create result:', result);
                 toast.success('Connection request sent successfully!');
             }
-            fetchStatus();
+            console.log('Calling fetchStatus after submit...');
+            // Add small delay to ensure backend has processed the update
+            setTimeout(() => {
+                fetchStatus();
+            }, 500);
         } catch (error) {
             console.error('Submit error:', error);
             console.error('Error response:', error.response);
@@ -192,6 +263,50 @@ export default function ConnectSupervisor() {
         return (
             <div className="flex items-center justify-center min-h-[60vh]">
                 <Loader2 className="h-10 w-10 animate-spin text-brand-primary" />
+            </div>
+        );
+    }
+
+    if (connectionStatus && connectionStatus.status === 'accepted') {
+        return (
+            <div className="max-w-2xl mx-auto text-center space-y-8 py-12">
+                <div className="w-24 h-24 bg-green-100 rounded-[32px] flex items-center justify-center mx-auto">
+                    <CheckCircle className="h-12 w-12 text-green-600" />
+                </div>
+                <div className="space-y-4">
+                    <h1 className="text-4xl font-black text-slate-900 tracking-tight uppercase">Connection Accepted!</h1>
+                    <p className="text-slate-500 font-medium text-lg max-w-md mx-auto">
+                        Your request has been approved by <span className="text-slate-900 font-bold">{connectionStatus.supervisorEmail}</span>. 
+                        Redirecting to your diary...
+                    </p>
+                </div>
+                <Card className="rounded-[32px] border-green-100 shadow-sm overflow-hidden text-left max-w-md mx-auto">
+                    <CardHeader className="bg-green-50/50 p-6 border-b border-green-100">
+                        <CardTitle className="text-sm font-black uppercase tracking-widest text-green-600">Connection Details</CardTitle>
+                    </CardHeader>
+                    <CardContent className="p-6 space-y-4">
+                        <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Supervisor</span>
+                            <span className="text-sm font-bold text-slate-700">{connectionStatus.supervisorEmail}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Status</span>
+                            <span className="text-sm font-bold text-green-600">Accepted</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Date Accepted</span>
+                            <span className="text-sm font-bold text-slate-700">{new Date().toLocaleDateString()}</span>
+                        </div>
+                    </CardContent>
+                </Card>
+                <div className="flex items-center justify-center">
+                    <Button 
+                        onClick={() => navigate('/intern-diary')} 
+                        className="rounded-2xl px-8 bg-green-600 hover:bg-green-700 text-white"
+                    >
+                        Go to Diary Now
+                    </Button>
+                </div>
             </div>
         );
     }
@@ -302,6 +417,64 @@ export default function ConnectSupervisor() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-12 py-8 px-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            {connectionStatus && connectionStatus.status === 'declined' && (
+                <Card className="rounded-[32px] border-red-200 bg-red-50/70 shadow-sm">
+                    <CardHeader className="p-6">
+                        <div className="flex items-start gap-4">
+                            <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                                <XCircle className="h-7 w-7 text-red-600" />
+                            </div>
+                            <div className="space-y-1">
+                                <CardTitle className="text-xl font-black text-slate-900 uppercase tracking-tight">
+                                    Connection Request Rejected
+                                </CardTitle>
+                                <CardDescription className="text-slate-600">
+                                    Your request was rejected by <span className="font-bold text-slate-900">{connectionStatus.supervisorEmail}</span>.
+                                </CardDescription>
+                            </div>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-6 pt-0 space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Your Name</p>
+                                <p className="text-sm font-bold text-slate-800 mt-1">{connectionStatus.name || user?.name || '-'}</p>
+                            </div>
+                            <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Student ID</p>
+                                <p className="text-sm font-bold text-slate-800 mt-1">{connectionStatus.idNumber || '-'}</p>
+                            </div>
+                            <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Department</p>
+                                <p className="text-sm font-bold text-slate-800 mt-1">{connectionStatus.department || '-'}</p>
+                            </div>
+                            <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                                <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Supervisor Email</p>
+                                <p className="text-sm font-bold text-slate-800 mt-1">{connectionStatus.supervisorEmail || '-'}</p>
+                            </div>
+                        </div>
+
+                        <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                            <p className="text-[11px] font-black text-slate-400 uppercase tracking-widest">Your Message</p>
+                            <p className="text-sm text-slate-700 mt-2 whitespace-pre-wrap">{connectionStatus.message || 'No message provided'}</p>
+                        </div>
+
+                        <div className="bg-white/70 border border-red-100 rounded-2xl p-4">
+                            <p className="text-[11px] font-black text-red-700 uppercase tracking-widest">Rejection Reason</p>
+                            <p className="text-sm text-slate-700 mt-2 whitespace-pre-wrap">
+                                {connectionStatus.declineReason ? `\"${connectionStatus.declineReason}\"` : 'No reason provided'}
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-end">
+                            <Button variant="outline" className="rounded-2xl" onClick={() => setShowDeleteDialog(true)}>
+                                Delete Old Request
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+            )}
+
             {/* Header */}
             <div className="text-center space-y-4">
                 <div className="w-20 h-20 bg-brand-primary/10 rounded-[24px] flex items-center justify-center mx-auto border-2 border-brand-primary/20 shadow-inner">
@@ -438,6 +611,26 @@ export default function ConnectSupervisor() {
                     <p className="text-xs text-slate-500 font-medium leading-relaxed">Once verified, your system access keys are activated and diary feed is unlocked.</p>
                 </div>
             </div>
+
+            <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                <DialogContent className="rounded-2xl">
+                    <DialogHeader>
+                        <DialogTitle className="text-xl font-bold">Delete Connection Request</DialogTitle>
+                        <DialogDescription className="text-slate-600">
+                            Do you want to delete this connection request? This action cannot be undone.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter className="gap-3">
+                        <Button variant="outline" onClick={() => setShowDeleteDialog(false)} disabled={deleting}>
+                            Cancel
+                        </Button>
+                        <Button variant="destructive" onClick={handleDelete} disabled={deleting} className="bg-red-500 hover:bg-red-600">
+                            {deleting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Trash2 className="h-4 w-4 mr-2" />}
+                            Delete Request
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

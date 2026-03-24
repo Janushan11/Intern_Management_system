@@ -304,6 +304,19 @@ const Register = () => {
                                 </button>
                             </Link>
                         </footer>
+
+                        {/* Register as Supervisor Section */}
+                        <div className="mt-6 pt-6 border-t border-white/10">
+                            <div className="text-center">
+                                <p className="text-slate-400 font-medium text-sm mb-4">
+                                    Are you a supervisor looking to guide interns?
+                                </p>
+                                <Link to="/supervisor-registration" className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-500/20 to-cyan-500/20 hover:from-teal-500/30 hover:to-cyan-500/30 border border-teal-500/50 text-teal-400 rounded-2xl font-medium transition-all duration-300">
+                                    <span className="material-symbols-outlined text-[18px]">supervisor_account</span>
+                                    Register as Supervisor
+                                </Link>
+                            </div>
+                        </div>
                     </div>
                     <p className="text-[10px] text-slate-500 font-bold tracking-widest text-center mt-6">
                         © 2026 SKILL NEST INTERNSHIP MANAGEMENT. ALL RIGHTS RESERVED.
