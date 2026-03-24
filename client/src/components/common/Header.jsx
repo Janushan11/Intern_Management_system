@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LogoutModal from '../modals/LogoutModal';
 import NavDropdown from './NavDropdown';
-import { INTERN_DROPDOWN_NAV_ITEMS, INTERN_PRIMARY_NAV_ITEMS, PUBLIC_NAV_ITEMS } from './headerConfig';
+import { HR_NAV_ITEMS, INTERN_DROPDOWN_NAV_ITEMS, INTERN_PRIMARY_NAV_ITEMS, PUBLIC_NAV_ITEMS, SUPERVISOR_NAV_ITEMS } from './headerConfig';
+import { getMyApplications } from '../../services/api';
+import { notifyInfo, notifySuccess } from '../../utils/toast';
 
 const navClass = ({ isActive }) =>
     `px-4 py-2 rounded-lg text-sm font-bold transition-all relative ${
@@ -15,6 +17,8 @@ const navClass = ({ isActive }) =>
 const Header = () => {
     const navigate = useNavigate();
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+    const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [applicationNotifications, setApplicationNotifications] = useState([]);
     const { user, logout } = useAuth();
     const role = user?.role?.toLowerCase();
     const isAdmin = role === 'admin';
@@ -22,6 +26,12 @@ const Header = () => {
     const navItems = useMemo(() => {
         if (role === 'intern') {
             return INTERN_PRIMARY_NAV_ITEMS;
+        }
+        if (role === 'supervisor') {
+            return SUPERVISOR_NAV_ITEMS;
+        }
+        if (role === 'hr') {
+            return HR_NAV_ITEMS;
         }
         return PUBLIC_NAV_ITEMS;
     }, [role]);
@@ -33,10 +43,87 @@ const Header = () => {
         return [];
     }, [role]);
 
+    useEffect(() => {
+        const loadApplicationNotifications = async () => {
+            if (role !== 'intern') {
+                setApplicationNotifications([]);
+                return;
+            }
+
+            try {
+                const { data } = await getMyApplications();
+                const responses = (Array.isArray(data) ? data : [])
+                    .filter((application) => application.hrResponseMessage)
+                    .sort((a, b) => new Date(b.respondedAt || b.updatedAt || b.appliedAt || 0) - new Date(a.respondedAt || a.updatedAt || a.appliedAt || 0));
+
+                const userId = user?.id || user?._id || 'intern';
+                const seenKey = `skill_nest_seen_application_responses_${userId}`;
+                const alertedKey = `skill_nest_alerted_application_responses_${userId}`;
+                const seenIds = JSON.parse(localStorage.getItem(seenKey) || '[]');
+                const alertedIds = JSON.parse(localStorage.getItem(alertedKey) || '[]');
+                const nextNotifications = responses.map((application) => ({
+                    ...application,
+                    unread: !seenIds.includes(application._id),
+                }));
+
+                setApplicationNotifications(nextNotifications);
+
+                const newlyAlertedIds = [];
+
+                nextNotifications
+                    .filter((application) => application.unread)
+                    .filter((application) => !alertedIds.includes(application._id))
+                    .slice(0, 2)
+                    .forEach((application) => {
+                        const message = application.hrResponseMessage;
+                        const title =
+                            application.status === 'accepted' || application.status === 'hired'
+                                ? 'Application accepted'
+                                : 'Application update';
+
+                        if (application.status === 'accepted' || application.status === 'hired') {
+                            notifySuccess(message, title);
+                        } else {
+                            notifyInfo(message, title);
+                        }
+
+                        newlyAlertedIds.push(application._id);
+                    });
+
+                if (newlyAlertedIds.length > 0) {
+                    localStorage.setItem(alertedKey, JSON.stringify([...new Set([...alertedIds, ...newlyAlertedIds])]));
+                }
+            } catch (error) {
+                setApplicationNotifications([]);
+            }
+        };
+
+        loadApplicationNotifications();
+    }, [role, user?.id, user?._id]);
+
+    const unreadNotifications = applicationNotifications.filter((notification) => notification.unread).length;
+
+    const markNotificationsRead = () => {
+        if (role !== 'intern') return;
+        const userId = user?.id || user?._id || 'intern';
+        const seenKey = `skill_nest_seen_application_responses_${userId}`;
+        const ids = applicationNotifications.map((notification) => notification._id);
+        localStorage.setItem(seenKey, JSON.stringify(ids));
+        setApplicationNotifications((current) => current.map((notification) => ({ ...notification, unread: false })));
+    };
+
     const handleLogout = () => {
         setIsLogoutModalOpen(false);
         logout();
         navigate('/', { replace: true });
+    };
+
+    const handleNotificationClick = () => {
+        const nextOpen = !notificationsOpen;
+        setNotificationsOpen(nextOpen);
+        if (nextOpen) {
+            markNotificationsRead();
+        }
     };
 
     if (isAdmin) {
@@ -77,10 +164,76 @@ const Header = () => {
                         {user ? (
                             <div className="flex items-center gap-6">
                                 {/* Notifications */}
-                                <button className="relative w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/5 transition-all text-white/70 hover:text-white group">
+                                <div className="relative">
+                                <button onClick={handleNotificationClick} className="relative w-10 h-10 flex items-center justify-center rounded-xl hover:bg-white/5 transition-all text-white/70 hover:text-white group">
                                     <span className="material-symbols-outlined text-[24px]">notifications</span>
-                                    <span className="absolute top-2.5 right-2.5 w-2 h-2 bg-red-500 rounded-full border-2 border-[#0F172A] shadow-sm"></span>
+                                    {role === 'intern' && unreadNotifications > 0 && (
+                                        <span className="absolute top-2.5 right-2.5 min-w-[10px] h-[10px] bg-red-500 rounded-full border-2 border-[#0F172A] shadow-sm"></span>
+                                    )}
                                 </button>
+                                {notificationsOpen && role === 'intern' && (
+                                    <div className="absolute right-0 top-14 w-[360px] rounded-2xl border border-white/10 bg-[#111B31] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div>
+                                                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-300">Notifications</p>
+                                                <h3 className="mt-1 text-lg font-black text-white">Application Updates</h3>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => navigate('/profile')}
+                                                className="rounded-xl border border-white/10 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white/80 transition hover:border-teal-300 hover:text-teal-300"
+                                            >
+                                                View Profile
+                                            </button>
+                                        </div>
+
+                                        <div className="mt-4 space-y-3 max-h-[320px] overflow-y-auto pr-1">
+                                            {applicationNotifications.length === 0 ? (
+                                                <div className="rounded-2xl bg-white/5 px-4 py-6 text-center text-sm font-medium text-white/60">
+                                                    No application messages yet.
+                                                </div>
+                                            ) : (
+                                                applicationNotifications.map((notification) => (
+                                                    <button
+                                                        key={notification._id}
+                                                        type="button"
+                                                        onClick={() => {
+                                                            setNotificationsOpen(false);
+                                                            navigate('/profile');
+                                                        }}
+                                                        className={`w-full rounded-2xl border px-4 py-4 text-left transition ${
+                                                            notification.unread
+                                                                ? 'border-teal-400/30 bg-teal-400/10'
+                                                                : 'border-white/10 bg-white/5 hover:bg-white/10'
+                                                        }`}
+                                                    >
+                                                        <div className="flex items-start justify-between gap-3">
+                                                            <div>
+                                                                <p className="text-sm font-black text-white">
+                                                                    {notification.jobTitle || notification.internshipTitle}
+                                                                </p>
+                                                                <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.16em] text-teal-300">
+                                                                    {notification.companyName || 'Skill Nest'}
+                                                                </p>
+                                                            </div>
+                                                            <span className={`rounded-full px-3 py-1 text-[10px] font-black uppercase tracking-[0.14em] ${
+                                                                notification.status === 'accepted' || notification.status === 'hired'
+                                                                    ? 'bg-emerald-400/15 text-emerald-300'
+                                                                    : 'bg-rose-400/15 text-rose-300'
+                                                            }`}>
+                                                                {notification.status}
+                                                            </span>
+                                                        </div>
+                                                        <p className="mt-3 line-clamp-3 text-sm leading-6 text-white/75">
+                                                            {notification.hrResponseMessage}
+                                                        </p>
+                                                    </button>
+                                                ))
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                                </div>
 
                                 {/* Profile & Name */}
                                 <div className="flex items-center gap-4 pl-6 border-l border-white/10 group cursor-pointer" onClick={() => setIsLogoutModalOpen(true)}>

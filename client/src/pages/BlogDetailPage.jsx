@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getBlog, likeBlog, commentBlog, deleteBlog } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
+import { ROLES } from '../utils/authRoles';
 
 const BlogDetailPage = () => {
     const { id } = useParams();
@@ -30,6 +31,16 @@ const BlogDetailPage = () => {
     };
 
     const handleLike = async () => {
+        if (!user) {
+            notifyWarning('Sign in to like blog posts.', 'Login required');
+            return;
+        }
+
+        if (user.role !== ROLES.INTERN) {
+            notifyWarning('Only intern accounts can react to blog posts.', 'Intern access only');
+            return;
+        }
+
         if (liking) return;
         setLiking(true);
         try {
@@ -37,8 +48,8 @@ const BlogDetailPage = () => {
             fetchBlog();
             notifySuccess('Your reaction has been saved.', 'Blog liked');
         } catch {
-            setError('Login required to like');
-            notifyWarning('Please sign in to like blog posts.', 'Login required');
+            setError('Unable to save like');
+            notifyWarning('Please try again to like blog posts.', 'Action unavailable');
         }
         finally { setLiking(false); }
     };
@@ -53,8 +64,8 @@ const BlogDetailPage = () => {
             setComment('');
             notifySuccess('Your comment was posted successfully.', 'Comment added');
         } catch {
-            setError('Login required to comment');
-            notifyWarning('Please sign in to comment on blog posts.', 'Login required');
+            setError('Unable to add comment');
+            notifyWarning('Please try again to comment on blog posts.', 'Action unavailable');
         }
         finally { setCommenting(false); }
     };
@@ -90,12 +101,10 @@ const BlogDetailPage = () => {
     return (
         <div className="min-h-screen bg-page-bg pt-24 pb-12 px-4">
             <div className="max-w-3xl mx-auto space-y-8">
-                {/* Back */}
                 <Link to="/blogs" className="text-text-muted hover:text-brand-primary text-sm font-bold flex items-center gap-2 transition-all group">
                     <span className="group-hover:-translate-x-1 transition-transform">←</span> Back to Blogs
                 </Link>
 
-                {/* Blog Post */}
                 <div className="bg-card-white border border-border-gray rounded-2xl p-8 shadow-sm">
                     <h1 className="text-4xl font-bold text-nav-navy mb-4 leading-tight">{blog.title}</h1>
                     <div className="flex items-center gap-4 text-text-muted text-sm mb-8 pb-6 border-b border-border-gray">
@@ -105,7 +114,6 @@ const BlogDetailPage = () => {
                     </div>
                     <div className="text-text-secondary leading-[1.8] whitespace-pre-wrap text-[17px] font-medium">{blog.content}</div>
 
-                    {/* Actions */}
                     <div className="flex items-center justify-between mt-8 pt-6 border-t border-border-gray">
                         <button id="like-btn" onClick={handleLike}
                             className={`flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-bold transition-all ${isLiked ? 'bg-status-danger/10 text-status-danger border border-status-danger/20' : 'bg-page-bg text-text-muted hover:text-brand-primary border border-border-gray hover:border-brand-primary/50'}`}>
@@ -120,13 +128,12 @@ const BlogDetailPage = () => {
                     </div>
                 </div>
 
-                {/* Comments */}
                 <div className="bg-card-white border border-border-gray rounded-2xl p-6 shadow-md">
                     <h2 className="text-xl font-bold text-nav-navy mb-6 flex items-center gap-2">
                         Comments <span className="px-2 py-0.5 bg-brand-primary/10 text-brand-primary text-xs rounded-full">{blog.comments?.length || 0}</span>
                     </h2>
 
-                    {user && (
+                    {user?.role === ROLES.INTERN ? (
                         <form onSubmit={handleComment} className="flex gap-3 mb-8">
                             <input id="comment-input" value={comment} onChange={(e) => setComment(e.target.value)}
                                 placeholder="Write a comment..."
@@ -136,6 +143,11 @@ const BlogDetailPage = () => {
                                 {commenting ? '...' : 'Post'}
                             </button>
                         </form>
+                    ) : (
+                        <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-900">
+                            Sign in to comment.
+                            <Link to="/login" className="ml-2 font-black underline underline-offset-4">Sign in</Link>
+                        </div>
                     )}
 
                     <div className="space-y-6">

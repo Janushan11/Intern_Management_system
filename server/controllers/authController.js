@@ -1,8 +1,44 @@
 const bcrypt = require('bcryptjs');
-const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
-const AdminQrSession = require('../models/AdminQrSession');
+
+const PUBLIC_REGISTRATION_ROLES = ['intern', 'supervisor', 'hr'];
+
+const normalizeSkills = (skills) => {
+    if (Array.isArray(skills)) {
+        return skills.map((skill) => String(skill).trim()).filter(Boolean);
+    }
+
+    if (typeof skills === 'string') {
+        return skills.split(',').map((skill) => skill.trim()).filter(Boolean);
+    }
+
+    return [];
+};
+
+const validateRoleSpecificFields = (role, fields) => {
+    if (role === 'intern') {
+        if (!fields.university) return 'University / Institute is required for intern registration';
+        if (!fields.degreeField) return 'Degree / Field of Study is required for intern registration';
+        if (!fields.academicYear) return 'Academic Year is required for intern registration';
+    }
+
+    if (role === 'supervisor') {
+        if (!fields.organization) return 'Organization is required for supervisor registration';
+        if (!fields.department) return 'Department is required for supervisor registration';
+        if (!fields.areaOfSupervision) return 'Area of Supervision is required for supervisor registration';
+        if (!fields.workLocation) return 'Work Location is required for supervisor registration';
+    }
+
+    if (role === 'hr') {
+        if (!fields.organization) return 'Organization is required for Job Giver (HR) registration';
+        if (!fields.hrDepartment) return 'HR Department is required for Job Giver (HR) registration';
+        if (!fields.companyAddress) return 'Company Address is required for Job Giver (HR) registration';
+        if (!fields.industryType) return 'Industry Type is required for Job Giver (HR) registration';
+    }
+
+    return '';
+};
 
 const buildAuthResponse = (user) => {
     const token = jwt.sign(
@@ -26,13 +62,120 @@ const buildAuthResponse = (user) => {
     };
 };
 
-const markExpiredIfNeeded = async (session) => {
-    if (session.status === 'pending' && session.expiresAt <= new Date()) {
-        session.status = 'expired';
-        await session.save();
-    }
+const sanitizeUser = (user) => ({
+    _id: user._id,
+    id: user._id,
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    phone: user.phone || '',
+    university: user.university || '',
+    degreeField: user.degreeField || '',
+    academicYear: user.academicYear || '',
+    skills: user.skills || [],
+    cvFileName: user.cvFileName || '',
+    organization: user.organization || '',
+    jobTitle: user.jobTitle || '',
+    department: user.department || '',
+    employeeId: user.employeeId || '',
+    areaOfSupervision: user.areaOfSupervision || '',
+    workLocation: user.workLocation || '',
+    hrDepartment: user.hrDepartment || '',
+    companyAddress: user.companyAddress || '',
+    industryType: user.industryType || '',
+});
 
-    return session;
+const registerUser = async (req, res) => {
+    try {
+        const {
+            name,
+            email,
+            password,
+            role,
+            phone = '',
+            university = '',
+            degreeField = '',
+            academicYear = '',
+            skills = [],
+            cvFileName = '',
+            organization = '',
+            jobTitle = '',
+            department = '',
+            employeeId = '',
+            areaOfSupervision = '',
+            workLocation = '',
+            hrDepartment = '',
+            companyAddress = '',
+            industryType = '',
+        } = req.body;
+
+        if (!name || !email || !password || !role) {
+            return res.status(400).json({ message: 'Name, email, password, and role are required' });
+        }
+
+        const normalizedRole = String(role).toLowerCase().trim();
+
+        // Public registration is intentionally limited to non-admin roles.
+        if (!PUBLIC_REGISTRATION_ROLES.includes(normalizedRole)) {
+            return res.status(403).json({ message: 'Admin accounts cannot be created through public registration' });
+        }
+
+        const normalizedFields = {
+            university: university.trim(),
+            degreeField: degreeField.trim(),
+            academicYear: academicYear.trim(),
+            skills: normalizeSkills(skills),
+            cvFileName: cvFileName.trim(),
+            organization: organization.trim(),
+            jobTitle: jobTitle.trim(),
+            department: department.trim(),
+            employeeId: employeeId.trim(),
+            areaOfSupervision: areaOfSupervision.trim(),
+            workLocation: workLocation.trim(),
+            hrDepartment: hrDepartment.trim(),
+            companyAddress: companyAddress.trim(),
+            industryType: industryType.trim(),
+        };
+
+        const roleValidationMessage = validateRoleSpecificFields(normalizedRole, normalizedFields);
+        if (roleValidationMessage) {
+            return res.status(400).json({ message: roleValidationMessage });
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const existingUser = await User.findOne({ email: normalizedEmail });
+
+        if (existingUser) {
+            return res.status(409).json({ message: 'An account already exists for this email address' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const user = await User.create({
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashedPassword,
+            role: normalizedRole,
+            phone: phone.trim(),
+            university: normalizedFields.university,
+            degreeField: normalizedFields.degreeField,
+            academicYear: normalizedFields.academicYear,
+            skills: normalizedFields.skills,
+            cvFileName: normalizedFields.cvFileName,
+            organization: normalizedFields.organization,
+            jobTitle: normalizedFields.jobTitle,
+            department: normalizedFields.department,
+            employeeId: normalizedFields.employeeId,
+            areaOfSupervision: normalizedFields.areaOfSupervision,
+            workLocation: normalizedFields.workLocation,
+            hrDepartment: normalizedFields.hrDepartment,
+            companyAddress: normalizedFields.companyAddress,
+            industryType: normalizedFields.industryType,
+        });
+
+        return res.status(201).json(buildAuthResponse(user));
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not create account', error: error.message });
+    }
 };
 
 const loginUser = async (req, res) => {
@@ -61,153 +204,16 @@ const loginUser = async (req, res) => {
     }
 };
 
-const createAdminQrSession = async (req, res) => {
+const getCurrentUser = async (req, res) => {
     try {
-        const email = req.body?.email?.toLowerCase().trim();
-
-        if (!email) {
-            return res.status(400).json({ message: 'Admin email is required' });
-        }
-
-        const user = await User.findOne({ email, role: 'admin' });
-
-        if (!user) {
-            return res.status(404).json({ message: 'Admin account not found for QR login' });
-        }
-
-        const sessionToken = crypto.randomBytes(24).toString('hex');
-        const approveToken = crypto.randomBytes(32).toString('hex');
-        const expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-        const clientBaseUrl = process.env.CLIENT_URL || 'http://localhost:3000';
-
-        await AdminQrSession.create({
-            sessionToken,
-            approveToken,
-            userId: user._id,
-            email: user.email,
-            expiresAt,
-        });
-
-        return res.status(201).json({
-            sessionToken,
-            approveToken,
-            expiresAt,
-            qrUrl: `${clientBaseUrl}/admin-qr-approve/${approveToken}`,
-            adminName: user.name,
-            email: user.email,
-        });
+        return res.status(200).json(sanitizeUser(req.user));
     } catch (error) {
-        return res.status(500).json({ message: 'Could not create QR session', error: error.message });
-    }
-};
-
-const getAdminQrSessionStatus = async (req, res) => {
-    try {
-        const session = await AdminQrSession.findOne({ sessionToken: req.params.sessionToken }).populate('userId');
-
-        if (!session) {
-            return res.status(404).json({ message: 'QR session not found' });
-        }
-
-        await markExpiredIfNeeded(session);
-
-        if (session.status === 'expired') {
-            return res.status(410).json({ status: 'expired', message: 'QR session expired' });
-        }
-
-        if (session.status === 'consumed') {
-            return res.status(200).json({ status: 'consumed', message: 'QR session already used' });
-        }
-
-        if (session.status === 'approved') {
-            const user = session.userId;
-            session.status = 'consumed';
-            session.consumedAt = new Date();
-            await session.save();
-
-            return res.status(200).json({
-                status: 'approved',
-                auth: buildAuthResponse(user),
-            });
-        }
-
-        return res.status(200).json({
-            status: 'pending',
-            expiresAt: session.expiresAt,
-        });
-    } catch (error) {
-        return res.status(500).json({ message: 'Could not fetch QR session status', error: error.message });
-    }
-};
-
-const getAdminQrApprovalDetails = async (req, res) => {
-    try {
-        const session = await AdminQrSession.findOne({ approveToken: req.params.approveToken }).populate('userId');
-
-        if (!session) {
-            return res.status(404).json({ message: 'QR approval session not found' });
-        }
-
-        await markExpiredIfNeeded(session);
-
-        if (session.status === 'expired') {
-            return res.status(410).json({ status: 'expired', message: 'This QR approval link has expired' });
-        }
-
-        return res.status(200).json({
-            status: session.status,
-            expiresAt: session.expiresAt,
-            admin: {
-                name: session.userId.name,
-                email: session.userId.email,
-            },
-        });
-    } catch (error) {
-        return res.status(500).json({ message: 'Could not load approval details', error: error.message });
-    }
-};
-
-const approveAdminQrSession = async (req, res) => {
-    try {
-        const session = await AdminQrSession.findOne({ approveToken: req.params.approveToken }).populate('userId');
-
-        if (!session) {
-            return res.status(404).json({ message: 'QR approval session not found' });
-        }
-
-        await markExpiredIfNeeded(session);
-
-        if (session.status === 'expired') {
-            return res.status(410).json({ status: 'expired', message: 'This QR approval link has expired' });
-        }
-
-        if (session.status === 'consumed') {
-            return res.status(409).json({ status: 'consumed', message: 'This QR session has already been used' });
-        }
-
-        if (session.status !== 'approved') {
-            session.status = 'approved';
-            session.approvedAt = new Date();
-            await session.save();
-        }
-
-        return res.status(200).json({
-            status: 'approved',
-            message: 'Browser login approved. You can return to the desktop browser.',
-            admin: {
-                name: session.userId.name,
-                email: session.userId.email,
-            },
-        });
-    } catch (error) {
-        return res.status(500).json({ message: 'Server error', error: error.message });
+        return res.status(500).json({ message: 'Could not load current user', error: error.message });
     }
 };
 
 module.exports = {
+    registerUser,
     loginUser,
-    createAdminQrSession,
-    getAdminQrSessionStatus,
-    getAdminQrApprovalDetails,
-    approveAdminQrSession,
+    getCurrentUser,
 };

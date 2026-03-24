@@ -1,18 +1,15 @@
 const express = require('express');
 const {
+    registerUser,
     loginUser,
-    createAdminQrSession,
-    getAdminQrSessionStatus,
-    getAdminQrApprovalDetails,
-    approveAdminQrSession,
+    getCurrentUser,
 } = require('../controllers/authController');
+const { verifyToken } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
+router.post('/register', registerUser);
 router.post('/login', loginUser);
-router.post('/admin-qr-session', createAdminQrSession);
-router.get('/admin-qr-session/:sessionToken/status', getAdminQrSessionStatus);
-router.get('/admin-qr-approve/:approveToken', getAdminQrApprovalDetails);
-router.post('/admin-qr-approve/:approveToken', approveAdminQrSession);
+router.get('/me', verifyToken, getCurrentUser);
 
 module.exports = router;

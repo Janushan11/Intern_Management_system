@@ -1,0 +1,751 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+    Eye,
+    FileText,
+    Loader2,
+    Pencil,
+    Plus,
+    Send,
+    Trash2,
+    UserCheck,
+    UserX,
+} from 'lucide-react';
+import {
+    createHrPost,
+    deleteHrPost,
+    getHrApplications,
+    getHrDashboard,
+    respondToHrApplication,
+    updateHrPost,
+} from '../services/api';
+import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
+
+const initialPostForm = {
+    title: '',
+    companyName: '',
+    internshipType: 'Full-Time',
+    category: '',
+    image: '',
+    salary: '',
+    location: '',
+    duration: '',
+    applicationDeadline: '',
+    description: '',
+    requirements: '',
+    responsibilities: '',
+    skills: '',
+    companyOverview: '',
+    status: 'draft',
+};
+
+const tabs = [
+    { id: 'overview', label: 'Dashboard Overview' },
+    { id: 'posts', label: 'My Internship Posts' },
+    { id: 'applications', label: 'Applications / Applicants' },
+    { id: 'responses', label: 'Offer Letters / Responses' },
+];
+
+const formatDate = (value) => {
+    if (!value) return 'Not set';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Not set';
+    return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
+const statusTone = (status) => {
+    switch (String(status || '').toLowerCase()) {
+        case 'published':
+        case 'accepted':
+        case 'hired':
+            return 'bg-emerald-50 text-emerald-700';
+        case 'draft':
+        case 'pending':
+        case 'reviewing':
+            return 'bg-amber-50 text-amber-700';
+        case 'rejected':
+        case 'closed':
+            return 'bg-rose-50 text-rose-700';
+        default:
+            return 'bg-slate-100 text-slate-700';
+    }
+};
+
+export default function HRDashboard() {
+    const [activeTab, setActiveTab] = useState('overview');
+    const [dashboardData, setDashboardData] = useState(null);
+    const [posts, setPosts] = useState([]);
+    const [applications, setApplications] = useState([]);
+    const [postForm, setPostForm] = useState(initialPostForm);
+    const [editingPostId, setEditingPostId] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [savingPost, setSavingPost] = useState(false);
+    const [expandedApplicationId, setExpandedApplicationId] = useState('');
+    const [responseModal, setResponseModal] = useState({
+        open: false,
+        application: null,
+        status: 'accepted',
+        hrResponseMessage: '',
+        offerLetterUrl: '',
+    });
+
+    useEffect(() => {
+        loadDashboard();
+    }, []);
+
+    const loadDashboard = async () => {
+        setLoading(true);
+        try {
+            const [dashboardRes, applicationsRes] = await Promise.all([getHrDashboard(), getHrApplications()]);
+            setDashboardData(dashboardRes.data);
+            setPosts(dashboardRes.data.posts || []);
+            setApplications(applicationsRes.data || []);
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Unable to load the HR dashboard.', 'Dashboard load failed');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const summaryCards = useMemo(() => {
+        const summary = dashboardData?.summary || {};
+        return [
+            { label: 'Total Posts', value: summary.totalPosts || 0, tone: 'bg-cyan-50 text-cyan-700' },
+            { label: 'Published Posts', value: summary.publishedPosts || 0, tone: 'bg-emerald-50 text-emerald-700' },
+            { label: 'Pending Applicants', value: summary.pendingApplicants || 0, tone: 'bg-amber-50 text-amber-700' },
+            { label: 'Accepted / Hired', value: summary.acceptedApplicants || 0, tone: 'bg-violet-50 text-violet-700' },
+        ];
+    }, [dashboardData]);
+
+    const companyName = useMemo(
+        () => posts.find((post) => post.companyName)?.companyName || 'Your Company Workspace',
+        [posts],
+    );
+
+    const handlePostFormChange = (event) => {
+        const { name, value } = event.target;
+        setPostForm((current) => ({ ...current, [name]: value }));
+    };
+
+    const resetPostForm = () => {
+        setPostForm(initialPostForm);
+        setEditingPostId('');
+    };
+
+    const handleEditPost = (post) => {
+        setEditingPostId(post._id);
+        setPostForm({
+            title: post.title || '',
+            companyName: post.companyName || '',
+            internshipType: post.internshipType || post.type || 'Full-Time',
+            category: post.category || '',
+            image: post.image || '',
+            salary: post.stipend || '',
+            location: post.location || '',
+            duration: post.duration || '',
+            applicationDeadline: post.applicationDeadline ? String(post.applicationDeadline).slice(0, 10) : post.deadline ? String(post.deadline).slice(0, 10) : '',
+            description: post.description || '',
+            requirements: Array.isArray(post.requirements) ? post.requirements.join('\n') : '',
+            responsibilities: Array.isArray(post.responsibilities) ? post.responsibilities.join('\n') : '',
+            skills: Array.isArray(post.skills) ? post.skills.join('\n') : '',
+            companyOverview: post.companyOverview || '',
+            status: post.status || 'draft',
+        });
+        setActiveTab('posts');
+    };
+
+    const handleSavePost = async (event) => {
+        event.preventDefault();
+        setSavingPost(true);
+        try {
+            if (editingPostId) {
+                await updateHrPost(editingPostId, postForm);
+                notifySuccess('Internship post updated successfully.', 'Post updated');
+            } else {
+                await createHrPost(postForm);
+                notifySuccess('Internship post created successfully.', 'Post created');
+            }
+            resetPostForm();
+            await loadDashboard();
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Unable to save internship post.', 'Save failed');
+        } finally {
+            setSavingPost(false);
+        }
+    };
+
+    const handleDeletePost = async (postId) => {
+        if (!window.confirm('Delete this internship post?')) return;
+        try {
+            await deleteHrPost(postId);
+            notifySuccess('Internship post deleted successfully.', 'Post deleted');
+            if (editingPostId === postId) resetPostForm();
+            await loadDashboard();
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Unable to delete internship post.', 'Delete failed');
+        }
+    };
+
+    const openResponseModal = (application, status) => {
+        setResponseModal({
+            open: true,
+            application,
+            status,
+            hrResponseMessage:
+                status === 'rejected'
+                    ? 'Thank you for your interest in this internship. After careful review, we have decided to move forward with other candidates. We appreciate your time and encourage you to apply again in the future.'
+                    : `Congratulations, you have been selected for the ${application?.internshipTitle || 'internship'} position.`,
+            offerLetterUrl: application?.offerLetterUrl || '',
+        });
+    };
+
+    const submitResponse = async () => {
+        if (!responseModal.application) return;
+        if (!responseModal.hrResponseMessage.trim()) {
+            notifyWarning('Please add a response message before sending.', 'Message required');
+            return;
+        }
+        try {
+            await respondToHrApplication(responseModal.application._id, {
+                status: responseModal.status,
+                hrResponseMessage: responseModal.hrResponseMessage,
+                offerLetterUrl: responseModal.offerLetterUrl,
+            });
+            notifySuccess('Application response saved successfully.', 'Response sent');
+            setResponseModal({ open: false, application: null, status: 'accepted', hrResponseMessage: '', offerLetterUrl: '' });
+            await loadDashboard();
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Unable to save the HR response.', 'Response failed');
+        }
+    };
+
+    const groupedPosts = useMemo(
+        () =>
+            posts.map((post) => ({
+                ...post,
+                applicants: applications.filter((application) => String(application.internshipId?._id || application.internshipId) === String(post._id)),
+            })),
+        [posts, applications],
+    );
+
+    const responseItems = useMemo(
+        () => applications.filter((application) => application.hrResponseMessage),
+        [applications],
+    );
+
+    const recentPosts = useMemo(() => posts.slice(0, 3), [posts]);
+    const recentApplications = useMemo(() => applications.slice(0, 4), [applications]);
+
+    if (loading) {
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center">
+                <Loader2 className="h-10 w-10 animate-spin text-[#14B8A6]" />
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-8">
+            <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_60%,#14b8a6_100%)] p-8 text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+                <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
+                    <div className="max-w-3xl">
+                        <p className="text-xs font-black uppercase tracking-[0.35em] text-teal-200">Job Giver Workspace</p>
+                        <h1 className="mt-4 text-4xl font-black tracking-tight">Manage internship posts, applicants, and hiring responses.</h1>
+                        <p className="mt-4 text-sm font-medium leading-7 text-slate-200">
+                            Each registered HR account manages only its own company internship posts, incoming applicants, and hiring decisions from this dashboard.
+                        </p>
+                    </div>
+
+                    <div className="rounded-[1.75rem] border border-white/10 bg-white/10 p-5 backdrop-blur-md xl:min-w-[320px]">
+                        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-teal-100">Applications Management</p>
+                        <h2 className="mt-3 text-2xl font-black tracking-tight text-white">{companyName}</h2>
+                        <p className="mt-3 text-sm font-medium leading-6 text-slate-200">
+                            Review applicants, send acceptance or rejection responses, and keep hiring activity scoped to this HR account only.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section className="grid gap-5 md:grid-cols-4">
+                {summaryCards.map((metric) => (
+                    <div key={metric.label} className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm">
+                        <div className={`inline-flex rounded-2xl px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] ${metric.tone}`}>
+                            {metric.label}
+                        </div>
+                        <p className="mt-5 text-4xl font-black tracking-tight text-slate-900">{metric.value}</p>
+                    </div>
+                ))}
+            </section>
+
+            <section className="rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                <div className="flex flex-wrap gap-3">
+                    {tabs.map((tab) => (
+                        <button
+                            key={tab.id}
+                            type="button"
+                            onClick={() => setActiveTab(tab.id)}
+                            className={`rounded-2xl px-4 py-3 text-sm font-black uppercase tracking-[0.16em] transition ${
+                                activeTab === tab.id
+                                    ? 'bg-[#0F172A] text-white'
+                                    : 'bg-slate-50 text-slate-600 hover:bg-teal-50 hover:text-teal-700'
+                            }`}
+                        >
+                            {tab.label}
+                        </button>
+                    ))}
+                </div>
+            </section>
+
+            {activeTab === 'overview' && (
+                <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+                    <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Dashboard Overview</p>
+                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Your company hiring snapshot</h2>
+
+                        <div className="mt-6 grid gap-4 md:grid-cols-2">
+                            {summaryCards.map((metric) => (
+                                <div key={metric.label} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                    <div className={`inline-flex rounded-2xl px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] ${metric.tone}`}>
+                                        {metric.label}
+                                    </div>
+                                    <p className="mt-4 text-3xl font-black tracking-tight text-slate-900">{metric.value}</p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="mt-6 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">Workspace Focus</p>
+                            <p className="mt-3 text-sm leading-7 text-slate-600">
+                                Use this overview to track the health of your internship hiring flow, then switch to the applications tab to review interns and send responses.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div className="space-y-6">
+                        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                            <div className="flex items-center justify-between gap-4">
+                                <div>
+                                    <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Recent Internship Posts</p>
+                                    <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">Latest company posts</h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('posts')}
+                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                >
+                                    Manage Posts
+                                </button>
+                            </div>
+
+                            <div className="mt-5 space-y-3">
+                                {recentPosts.length === 0 ? (
+                                    <div className="rounded-[1.25rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-sm font-medium text-slate-500">
+                                        No internship posts created yet.
+                                    </div>
+                                ) : (
+                                    recentPosts.map((post) => (
+                                        <div key={post._id} className="rounded-[1.25rem] border border-slate-200 bg-slate-50 p-4">
+                                            <div className="flex items-start justify-between gap-4">
+                                                <div>
+                                                    <h3 className="text-lg font-black tracking-tight text-slate-900">{post.title}</h3>
+                                                    <p className="mt-2 text-sm font-semibold text-slate-600">{post.companyName}</p>
+                                                </div>
+                                                <span className={`rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(post.status)}`}>
+                                                    {post.status}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+
+                        <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                            <div className="flex items-center justify-between gap-4">
+                                <div>
+                                    <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Recent Applications</p>
+                                    <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">Newest intern activity</h2>
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('applications')}
+                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                >
+                                    Review Applicants
+                                </button>
+                            </div>
+
+                            <div className="mt-5 space-y-3">
+                                {recentApplications.length === 0 ? (
+                                    <div className="rounded-[1.25rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-6 text-center text-sm font-medium text-slate-500">
+                                        No applications have arrived yet.
+                                    </div>
+                                ) : (
+                                    recentApplications.map((application) => (
+                                        <div key={application._id} className="rounded-[1.25rem] border border-slate-200 bg-slate-50 p-4">
+                                            <div className="flex items-start justify-between gap-4">
+                                                <div>
+                                                    <h3 className="text-lg font-black tracking-tight text-slate-900">{application.internName}</h3>
+                                                    <p className="mt-2 text-sm font-semibold text-slate-600">
+                                                        {application.jobTitle || application.internshipTitle} · {application.companyName || companyName}
+                                                    </p>
+                                                </div>
+                                                <span className={`rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(application.status)}`}>
+                                                    {application.status}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    ))
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {activeTab === 'posts' && (
+                <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+                    <form onSubmit={handleSavePost} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <div className="flex items-center justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Internship Post Form</p>
+                                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
+                                    {editingPostId ? 'Edit internship post' : 'Create internship post'}
+                                </h2>
+                            </div>
+                            {editingPostId && (
+                                <button
+                                    type="button"
+                                    onClick={resetPostForm}
+                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-600 transition hover:border-teal-200 hover:text-teal-700"
+                                >
+                                    Cancel Edit
+                                </button>
+                            )}
+                        </div>
+
+                        <div className="mt-8 grid gap-5 md:grid-cols-2">
+                            {[
+                                ['title', 'Job Title'],
+                                ['companyName', 'Company Name'],
+                                ['category', 'Category / Field'],
+                                ['image', 'Cover Image URL'],
+                                ['salary', 'Salary / Stipend'],
+                                ['location', 'Location'],
+                                ['duration', 'Duration'],
+                            ].map(([name, label]) => (
+                                <label key={name} className="flex flex-col gap-2">
+                                    <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</span>
+                                    <input
+                                        type="text"
+                                        name={name}
+                                        value={postForm[name]}
+                                        onChange={handlePostFormChange}
+                                        className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    />
+                                </label>
+                            ))}
+
+                            <label className="flex flex-col gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Internship Type</span>
+                                <select
+                                    name="internshipType"
+                                    value={postForm.internshipType}
+                                    onChange={handlePostFormChange}
+                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                >
+                                    {['Full-Time', 'Part-Time', 'Hybrid', 'Remote', 'On-Site'].map((option) => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <label className="flex flex-col gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Status</span>
+                                <select
+                                    name="status"
+                                    value={postForm.status}
+                                    onChange={handlePostFormChange}
+                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                >
+                                    {['draft', 'published', 'closed'].map((option) => (
+                                        <option key={option} value={option}>{option}</option>
+                                    ))}
+                                </select>
+                            </label>
+
+                            <label className="flex flex-col gap-2 md:col-span-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Application Deadline</span>
+                                <input
+                                    type="date"
+                                    name="applicationDeadline"
+                                    value={postForm.applicationDeadline}
+                                    onChange={handlePostFormChange}
+                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                />
+                            </label>
+
+                            {[
+                                ['description', 'Full Job Description'],
+                                ['requirements', 'Requirements / Qualifications'],
+                                ['responsibilities', 'Responsibilities'],
+                                ['skills', 'Skills / Keywords'],
+                                ['companyOverview', 'Company Overview'],
+                            ].map(([name, label]) => (
+                                <label key={name} className="flex flex-col gap-2 md:col-span-2">
+                                    <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{label}</span>
+                                    <textarea
+                                        rows={name === 'description' ? 5 : 4}
+                                        name={name}
+                                        value={postForm[name]}
+                                        onChange={handlePostFormChange}
+                                        className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    />
+                                </label>
+                            ))}
+                        </div>
+
+                        <div className="mt-6 flex flex-wrap gap-3">
+                            <button
+                                type="submit"
+                                disabled={savingPost}
+                                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"
+                            >
+                                {savingPost ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                                {editingPostId ? 'Update Post' : 'Create Post'}
+                            </button>
+                        </div>
+                    </form>
+
+                    <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">My Internship Posts</p>
+                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Manage published and draft openings</h2>
+
+                        <div className="mt-6 space-y-4">
+                            {posts.length === 0 ? (
+                                <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">
+                                    No internship posts created yet.
+                                </div>
+                            ) : (
+                                posts.map((post) => (
+                                    <article key={post._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                        <div className="flex items-start justify-between gap-4">
+                                            <div>
+                                                <h3 className="text-xl font-black tracking-tight text-slate-900">{post.title}</h3>
+                                                <p className="mt-2 text-sm font-bold uppercase tracking-[0.12em] text-teal-700">{post.companyName}</p>
+                                            </div>
+                                            <span className={`rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(post.status)}`}>
+                                                {post.status}
+                                            </span>
+                                        </div>
+
+                                        <div className="mt-4 grid gap-3 text-sm font-medium text-slate-600 sm:grid-cols-2">
+                                            <p>{post.internshipType || post.type}</p>
+                                            <p>{post.category}</p>
+                                            <p>{post.companyName}</p>
+                                            <p>{post.location || 'Location not specified'}</p>
+                                            <p>{post.stipend || 'Stipend not specified'}</p>
+                                        </div>
+
+                                        <div className="mt-5 flex flex-wrap gap-3">
+                                            <button type="button" onClick={() => handleEditPost(post)} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:text-teal-700">
+                                                <Pencil className="h-4 w-4" />
+                                                Edit
+                                            </button>
+                                            <button type="button" onClick={() => handleDeletePost(post._id)} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-rose-600 transition hover:bg-rose-50">
+                                                <Trash2 className="h-4 w-4" />
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </article>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </section>
+            )}
+
+            {activeTab === 'applications' && (
+                <section className="space-y-6">
+                    {groupedPosts.length === 0 ? (
+                        <div className="rounded-[2rem] border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-sm font-medium text-slate-500 shadow-sm">
+                            Create an internship post first, then incoming intern applications will appear here.
+                        </div>
+                    ) : (
+                        groupedPosts.map((post) => (
+                            <article key={post._id} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                                <div className="flex items-center justify-between gap-4">
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Applications / Applicants</p>
+                                        <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">{post.title}</h2>
+                                    </div>
+                                    <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-slate-700">
+                                        {post.applicants.length} applicants
+                                    </span>
+                                </div>
+
+                                <div className="mt-6 space-y-4">
+                                    {post.applicants.length === 0 ? (
+                                        <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">
+                                            No applicants yet for this post.
+                                        </div>
+                                    ) : (
+                                        post.applicants.map((application) => {
+                                            const isExpanded = expandedApplicationId === application._id;
+
+                                            return (
+                                                <div key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                                    <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
+                                                        <div className="space-y-3">
+                                                            <h3 className="text-lg font-black tracking-tight text-slate-900">{application.internName}</h3>
+                                                            <div className="grid gap-2 text-sm font-medium text-slate-600 sm:grid-cols-2">
+                                                                <p>{application.internEmail}</p>
+                                                                <p>{application.internPhone || 'Phone not available'}</p>
+                                                                <p>{application.jobTitle || application.internshipTitle}</p>
+                                                                <p>{application.companyName || post.companyName}</p>
+                                                                <p>Applied: {formatDate(application.appliedAt || application.createdAt)}</p>
+                                                                <p className="break-all">CV: {application.cvUrl || 'No CV linked'}</p>
+                                                            </div>
+                                                            {isExpanded && (
+                                                                <div className="rounded-[1.25rem] border border-slate-200 bg-white p-4">
+                                                                    <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">Applicant Details</p>
+                                                                    <p className="mt-3 text-sm leading-7 text-slate-600">
+                                                                        {application.coverLetter || 'No cover letter submitted.'}
+                                                                    </p>
+                                                                    {application.hrResponseMessage && (
+                                                                        <div className="mt-4 rounded-[1rem] bg-slate-50 p-4">
+                                                                            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">Latest HR Response</p>
+                                                                            <p className="mt-3 text-sm leading-7 text-slate-600">
+                                                                                {application.hrResponseMessage}
+                                                                            </p>
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            )}
+                                                        </div>
+
+                                                        <div className="xl:w-[280px]">
+                                                            <span className={`inline-flex rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(application.status)}`}>
+                                                                {application.status}
+                                                            </span>
+                                                            <div className="mt-4 grid gap-3">
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() => setExpandedApplicationId((current) => (current === application._id ? '' : application._id))}
+                                                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                                                >
+                                                                    <Eye className="h-4 w-4" />
+                                                                    View
+                                                                </button>
+                                                                <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-emerald-500">
+                                                                    <UserCheck className="h-4 w-4" />
+                                                                    Accept
+                                                                </button>
+                                                                <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-rose-500">
+                                                                    <UserX className="h-4 w-4" />
+                                                                    Reject
+                                                                </button>
+                                                                <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
+                                                                    <Send className="h-4 w-4" />
+                                                                    Send Offer
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })
+                                    )}
+                                </div>
+                            </article>
+                        ))
+                    )}
+                </section>
+            )}
+
+            {activeTab === 'responses' && (
+                <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Messages / Responses</p>
+                    <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Review sent responses and hiring messages</h2>
+
+                    <div className="mt-6 space-y-4">
+                        {responseItems.length === 0 ? (
+                            <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">
+                                No HR responses have been sent yet.
+                            </div>
+                        ) : (
+                            responseItems.map((application) => (
+                                <article key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                        <div>
+                                            <h3 className="text-lg font-black tracking-tight text-slate-900">{application.internName}</h3>
+                                            <p className="mt-1 text-sm font-bold uppercase tracking-[0.12em] text-teal-700">{application.internshipTitle}</p>
+                                        </div>
+                                        <span className={`rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(application.status)}`}>
+                                            {application.status}
+                                        </span>
+                                    </div>
+                                    <p className="mt-4 text-sm leading-7 text-slate-600">{application.hrResponseMessage}</p>
+                                    {application.offerLetterUrl && (
+                                        <a href={application.offerLetterUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-teal-700 hover:underline">
+                                            <FileText className="h-4 w-4" />
+                                            View Offer Letter
+                                        </a>
+                                    )}
+                                </article>
+                            ))
+                        )}
+                    </div>
+                </section>
+            )}
+
+            {responseModal.open && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4">
+                    <div className="w-full max-w-2xl rounded-[2rem] bg-white p-6 shadow-2xl sm:p-8">
+                        <div className="flex items-start justify-between gap-4">
+                            <div>
+                                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Applicant Response</p>
+                                <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">
+                                    {responseModal.status === 'rejected' ? 'Send rejection response' : 'Send hiring response'}
+                                </h2>
+                            </div>
+                            <button type="button" onClick={() => setResponseModal({ open: false, application: null, status: 'accepted', hrResponseMessage: '', offerLetterUrl: '' })} className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-slate-500">
+                                Close
+                            </button>
+                        </div>
+
+                        <div className="mt-6 space-y-5">
+                            <label className="flex flex-col gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Response Message</span>
+                                <textarea
+                                    rows={6}
+                                    value={responseModal.hrResponseMessage}
+                                    onChange={(event) => setResponseModal((current) => ({ ...current, hrResponseMessage: event.target.value }))}
+                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                />
+                            </label>
+
+                            <label className="flex flex-col gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Offer Letter URL (optional)</span>
+                                <input
+                                    type="text"
+                                    value={responseModal.offerLetterUrl}
+                                    onChange={(event) => setResponseModal((current) => ({ ...current, offerLetterUrl: event.target.value }))}
+                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                />
+                            </label>
+
+                            <button type="button" onClick={submitResponse} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900">
+                                <Send className="h-4 w-4" />
+                                Save Response
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

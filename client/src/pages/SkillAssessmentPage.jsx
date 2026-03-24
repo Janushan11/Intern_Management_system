@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
@@ -598,6 +598,8 @@ const getTopTags = (tagStats, mode) => {
 
 export default function SkillAssessmentPage() {
   const { user } = useAuth();
+  const hasFetchedHistoryRef = useRef(false);
+  const hasShownHistoryErrorRef = useRef(false);
   const [selectedRole, setSelectedRole] = useState(null);
   const [difficulty, setDifficulty] = useState('easy');
   const [quizQuestions, setQuizQuestions] = useState([]);
@@ -625,7 +627,9 @@ export default function SkillAssessmentPage() {
 
   // Calculate stats from history on mount
   useEffect(() => {
-    if (!user) return;
+    if (!user || hasFetchedHistoryRef.current) return;
+    hasFetchedHistoryRef.current = true;
+
     const fetchHistory = async () => {
       setLoadingHistory(true);
       try {
@@ -655,7 +659,10 @@ export default function SkillAssessmentPage() {
         setProgressByRole(newProgress);
       } catch (error) {
         console.error('Failed to fetch assessment history:', error);
-        notifyError('Unable to fetch previous assessment results right now.', 'History load failed');
+        if (!hasShownHistoryErrorRef.current) {
+          hasShownHistoryErrorRef.current = true;
+          notifyError('Unable to fetch previous assessment results right now.', 'History load failed');
+        }
       } finally {
         setLoadingHistory(false);
       }

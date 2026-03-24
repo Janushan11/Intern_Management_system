@@ -87,11 +87,11 @@ const BlogCreatePage = () => {
 
                     <div className="flex gap-4 pt-4">
                         <button id="blog-submit" type="submit" disabled={loading}
-                            className="flex-1 bg-brand-primary hover:bg-[#13A97D] disabled:opacity-50 text-white font-bold rounded-xl py-4 transition-all shadow-lg shadow-brand-primary/20 text-sm tracking-wide">
+                            className="flex-1 rounded-xl bg-[#14B8A6] py-4 text-sm font-bold tracking-wide text-white transition-all shadow-lg shadow-[#14B8A6]/20 hover:bg-[#0F172A] disabled:opacity-50">
                             {loading ? 'Saving...' : isEdit ? 'Update Post' : 'Submit for Review'}
                         </button>
                         <button type="button" onClick={() => navigate('/blogs')}
-                            className="bg-page-bg hover:bg-border-gray/30 border border-border-gray text-text-muted font-bold rounded-xl px-8 py-4 text-sm transition-all hover:text-nav-navy">
+                            className="rounded-xl border border-slate-300 bg-white px-8 py-4 text-sm font-bold text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900">
                             Cancel
                         </button>
                     </div>

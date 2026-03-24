@@ -1,27 +1,29 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useDashboardData } from '../../hooks/useDashboardData';
 import LogoutModal from '../modals/LogoutModal';
 import { useAuth } from '../../context/AuthContext';
 
 const AdminLayout = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { notifications, profile, actions } = useDashboardData();
-    const { logout } = useAuth();
+    const { user, logout } = useAuth();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-
-    const unreadNotifications = notifications.filter(n => n.unread).length;
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchFocused, setIsSearchFocused] = useState(false);
 
     const searchResults = searchQuery.length > 2 ? [
+        { label: 'Dashboard', path: '/admin', icon: 'dashboard' },
         { label: 'Users Registry', path: '/admin/users', icon: 'group' },
         { label: 'Internship Hub', path: '/admin/internships', icon: 'business_center' },
-        { label: 'Applications', path: '/admin/applications', icon: 'description' },
-        { label: 'Audit Reports', path: '/admin/reports', icon: 'analytics' },
+        { label: 'Moderation', path: '/admin/blogs', icon: 'feedback' },
+        { label: 'Settings', path: '/admin/settings', icon: 'settings' },
     ].filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase())) : [];
+
+    const adminName = user?.name || 'Admin User';
+    const adminRole = user?.role === 'admin' ? 'Platform Administrator' : (user?.role || 'Administrator');
+    const adminAvatar = user?.profilePicture
+        || `https://ui-avatars.com/api/?name=${encodeURIComponent(adminName)}&background=0F172A&color=fff&bold=true`;
 
     const handleLogout = () => {
         logout();
@@ -67,33 +69,12 @@ const AdminLayout = ({ children }) => {
                         <span className={getNavIconClass('/admin/internships')}>business_center</span>
                         <span className="text-[11px] font-black uppercase tracking-widest">Internship Hub</span>
                     </Link>
-                    <Link className={getNavLinkClass('/admin/applications')} to="/admin/applications">
-                        <span className={getNavIconClass('/admin/applications')}>description</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Applications</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/reports')} to="/admin/reports">
-                        <span className={getNavIconClass('/admin/reports')}>analytics</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Audit Reports</span>
-                    </Link>
                     <Link className={getNavLinkClass('/admin/blogs')} to="/admin/blogs">
                         <span className={getNavIconClass('/admin/blogs')}>feedback</span>
                         <span className="text-[11px] font-black uppercase tracking-widest">Moderation</span>
                     </Link>
-                    <Link className={getNavLinkClass('/admin/complaints')} to="/admin/complaints">
-                        <span className={getNavIconClass('/admin/complaints')}>confirmation_number</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Support Desk</span>
-                    </Link>
 
                     <div className="mt-auto mb-6 pt-10 px-0 space-y-2">
-                        <Link className={getNavLinkClass('/admin/notifications')} to="/admin/notifications">
-                            <span className={getNavIconClass('/admin/notifications')}>notifications</span>
-                            <span className="text-[11px] font-black uppercase tracking-widest">Alerts</span>
-                            {unreadNotifications > 0 && (
-                                <span className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 bg-teal-500 text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-[#0F172A] shadow-lg animate-pulse">
-                                    {unreadNotifications}
-                                </span>
-                            )}
-                        </Link>
                         <Link className={getNavLinkClass('/admin/settings')} to="/admin/settings">
                             <span className={getNavIconClass('/admin/settings')}>settings</span>
                             <span className="text-[11px] font-black uppercase tracking-widest">Settings</span>
@@ -156,22 +137,17 @@ const AdminLayout = ({ children }) => {
                 </div>
 
                 <div className="flex items-center gap-8">
-                    <button className="flex items-center gap-3 bg-[#0F172A] hover:bg-black text-white px-7 py-3.5 rounded-[20px] text-[10px] font-black uppercase tracking-[0.15em] transition-all shadow-xl shadow-slate-200 hover:scale-[1.02] active:scale-95 leading-none">
-                        <span className="material-symbols-outlined text-[18px]">add</span>
-                        Create Entry
-                    </button>
-
                     <div className="relative">
                         <div
                             className="flex items-center gap-4 pl-8 border-l border-slate-100 cursor-pointer group"
                             onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                         >
                             <div className="text-right">
-                                <p className="text-xs font-black text-slate-900 leading-none group-hover:text-teal-600 transition-all uppercase tracking-tight">{profile.name}</p>
-                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1.5 opacity-70">{profile.designation}</p>
+                                <p className="text-xs font-black text-slate-900 leading-none group-hover:text-teal-600 transition-all uppercase tracking-tight">{adminName}</p>
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1.5 opacity-70">{adminRole}</p>
                             </div>
                             <div className="w-12 h-12 rounded-[18px] border-2 border-slate-100 p-0.5 group-hover:border-teal-500 transition-all shadow-sm">
-                                <img src="https://ui-avatars.com/api/?name=Admin+User&background=0F172A&color=fff&bold=true" alt="Admin" className="w-full h-full rounded-[14px] object-cover" />
+                                <img src={adminAvatar} alt="Admin" className="w-full h-full rounded-[14px] object-cover" />
                             </div>
                         </div>
 
@@ -184,12 +160,12 @@ const AdminLayout = ({ children }) => {
                                     </div>
                                     <span className="text-[10px] font-black uppercase tracking-widest">Workspace</span>
                                 </Link>
-                                <a href="#" className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 text-slate-600 transition-all group/item">
+                                <Link to="/admin/settings" className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 text-slate-600 transition-all group/item">
                                     <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center group-hover/item:bg-white shadow-inner">
                                         <span className="material-symbols-outlined text-[18px]">person</span>
                                     </div>
-                                    <span className="text-[10px] font-black uppercase tracking-widest">Profile Root</span>
-                                </a>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">Admin Profile</span>
+                                </Link>
                                 <div className="h-px bg-slate-50 my-3 mx-6" />
                                 <button
                                     onClick={() => { setShowLogoutModal(true); setIsProfileDropdownOpen(false); }}

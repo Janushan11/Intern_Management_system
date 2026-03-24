@@ -1,61 +1,24 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import loginVideo from '../assets/Employee_Enters_Office_Lobby_GIF.mp4';
 import { useAuth } from '../context/AuthContext';
-import { createAdminQrSession, getAdminQrSessionStatus, login as apiLogin } from '../services/api';
-import { notifyError, notifyInfo, notifySuccess } from '../utils/toast';
+import { login as apiLogin } from '../services/api';
+import { notifyError, notifySuccess } from '../utils/toast';
+import { getDashboardRoute, getRoleLandingRoute } from '../utils/authRoles';
 
 const Login = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [videoAvailable, setVideoAvailable] = useState(true);
-    const [qrLoading, setQrLoading] = useState(false);
-    const [qrSession, setQrSession] = useState(null);
-    const [qrError, setQrError] = useState('');
     const [formData, setFormData] = useState({
         email: '',
         password: '',
         rememberMe: false
     });
-
-    useEffect(() => {
-        if (!qrSession?.sessionToken) {
-            return undefined;
-        }
-
-        const intervalId = window.setInterval(async () => {
-            try {
-                const { data } = await getAdminQrSessionStatus(qrSession.sessionToken);
-
-                if (data.status === 'approved' && data.auth) {
-                    window.clearInterval(intervalId);
-                    login(data.auth);
-                    notifySuccess('QR approval completed. Welcome back to the admin console.', 'QR login approved');
-                    navigate('/admin');
-                } else if (data.status === 'consumed') {
-                    window.clearInterval(intervalId);
-                }
-            } catch (err) {
-                const status = err.response?.status;
-
-                if (status === 410) {
-                    window.clearInterval(intervalId);
-                    setQrSession(null);
-                    setQrError('This QR session expired. Generate a new one to continue.');
-                    notifyInfo('The admin QR session expired. Please generate a new one.', 'QR expired');
-                } else if (status === 404) {
-                    window.clearInterval(intervalId);
-                    setQrSession(null);
-                    setQrError('This QR session is no longer available.');
-                }
-            }
-        }, 2000);
-
-        return () => window.clearInterval(intervalId);
-    }, [qrSession?.sessionToken, login, navigate]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -76,11 +39,9 @@ const Login = () => {
                 data.role === 'admin' ? 'Welcome back to the admin console.' : 'You have signed in successfully.',
                 'Login successful'
             );
-            if (data.role === 'admin') {
-                navigate('/admin');
-            } else {
-                navigate('/');
-            }
+            const fromPath = location.state?.from;
+            const targetPath = fromPath || (data.role === 'intern' ? getRoleLandingRoute(data.role) : getDashboardRoute(data.role));
+            navigate(targetPath, { replace: true });
         } catch (err) {
             const message = err.response?.data?.message || 'Login failed';
             setError(message);
@@ -89,33 +50,6 @@ const Login = () => {
             setLoading(false);
         }
     };
-
-    const handleCreateQrSession = async () => {
-        setQrLoading(true);
-        setQrError('');
-
-        try {
-            const email = formData.email.trim();
-
-            if (!email) {
-                setQrError('Enter the admin email first, then generate the QR code.');
-                return;
-            }
-
-            const { data } = await createAdminQrSession({ email });
-            setQrSession(data);
-            notifyInfo('Scan the QR with your phone, then approve the desktop sign-in.', 'QR ready');
-        } catch (err) {
-            setQrSession(null);
-            setQrError(err.response?.data?.message || 'Could not create the admin QR session.');
-        } finally {
-            setQrLoading(false);
-        }
-    };
-
-    const qrImageUrl = qrSession?.qrUrl
-        ? `https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(qrSession.qrUrl)}`
-        : '';
 
     return (
         <div className="relative min-h-screen w-full overflow-hidden bg-[#0F172A] flex items-center justify-center p-4 md:p-8">
@@ -269,56 +203,6 @@ const Login = () => {
                                 <span className="material-symbols-outlined text-[20px]">login</span>
                             </button>
                         </form>
-
-                        <div className="mt-8 rounded-[2rem] border border-white/10 bg-white/5 p-5">
-                            <div className="flex items-start justify-between gap-4">
-                                <div>
-                                    <p className="text-[11px] font-black uppercase tracking-[0.24em] text-teal-300">Admin QR Sign-In</p>
-                                    <p className="mt-2 text-sm text-slate-300">
-                                        Prototype flow: generate a short-lived QR, scan it on your phone, and approve the browser login.
-                                    </p>
-                                </div>
-                                <div className="rounded-xl bg-teal-400/15 p-2 text-teal-300">
-                                    <span className="material-symbols-outlined text-[22px]">qr_code_2</span>
-                                </div>
-                            </div>
-
-                            <button
-                                type="button"
-                                onClick={handleCreateQrSession}
-                                disabled={qrLoading}
-                                className="mt-5 w-full rounded-2xl border border-white/10 bg-white/10 px-5 py-3 text-[12px] font-black uppercase tracking-[0.2em] text-white transition-all hover:bg-white/15 disabled:opacity-60"
-                            >
-                                {qrLoading ? 'Generating QR...' : 'Generate Admin QR'}
-                            </button>
-
-                            {qrError && (
-                                <p className="mt-4 rounded-xl border border-rose-400/20 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-100">
-                                    {qrError}
-                                </p>
-                            )}
-
-                            {qrSession && (
-                                <div className="mt-5 rounded-[1.75rem] border border-white/10 bg-slate-950/25 p-5">
-                                    <div className="rounded-[1.5rem] bg-white p-4">
-                                        <img src={qrImageUrl} alt="Admin QR login" className="mx-auto h-56 w-56 rounded-xl object-contain" />
-                                    </div>
-                                    <p className="mt-4 text-center text-sm font-bold text-white">{qrSession.adminName}</p>
-                                    <p className="mt-1 text-center text-xs text-slate-300">{qrSession.email}</p>
-                                    <p className="mt-4 text-center text-[11px] font-black uppercase tracking-[0.2em] text-teal-300">
-                                        Waiting for phone approval...
-                                    </p>
-                                    <a
-                                        href={qrSession.qrUrl}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="mt-4 block text-center text-xs font-bold text-cyan-300 underline underline-offset-4"
-                                    >
-                                        Open approval page directly
-                                    </a>
-                                </div>
-                            )}
-                        </div>
 
                         <footer className="mt-8 text-center border-t border-white/10 pt-8">
                             <p className="text-slate-300 font-medium mb-4 text-sm">Don't have an access node?</p>

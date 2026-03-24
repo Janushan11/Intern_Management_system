@@ -3,6 +3,18 @@
     padding: 0;
 }
 
+.Toastify__toast-container--top-right {
+    top: 5.75rem;
+    right: 1rem;
+}
+
+@media (max-width: 640px) {
+    .Toastify__toast-container--top-right {
+        top: 5rem;
+        right: 0.75rem;
+    }
+}
+
 .Toastify__toast {
     padding: 0;
     margin-bottom: 1rem;

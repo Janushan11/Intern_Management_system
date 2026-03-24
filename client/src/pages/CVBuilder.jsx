@@ -642,7 +642,7 @@ const CVBuilder = () => {
                         <button
                             onClick={handleExport}
                             disabled={Object.keys(formErrors).length > 0}
-                            className="px-6 py-3 bg-slate-900 text-white rounded-2xl text-[0.875rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="inline-flex min-w-[190px] whitespace-nowrap px-6 py-3 bg-slate-900 text-white rounded-2xl text-[0.875rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 active:scale-95 transition-all items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
                             <span className="material-symbols-outlined text-[18px]">publish</span>
                             Download PDF

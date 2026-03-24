@@ -1,11 +1,62 @@
 import axios from 'axios';
 import { notifyError, notifyInfo } from '../utils/toast';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const ASSET_BASE_URL = (import.meta.env.VITE_ASSET_BASE_URL || '').replace(/\/$/, '');
+
 const API = axios.create({
-    baseURL: 'http://localhost:5000/api',
+    baseURL: API_BASE_URL,
 });
 
 let hasShownSessionToast = false;
+
+const getStoredToken = () => {
+    const userInfo = localStorage.getItem('userInfo');
+    if (!userInfo) return '';
+
+    try {
+        return JSON.parse(userInfo)?.token || '';
+    } catch {
+        return '';
+    }
+};
+
+const fetchJson = async (path, options = {}) => {
+    const token = getStoredToken();
+    const response = await fetch(path, {
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(options.headers || {}),
+        },
+    });
+
+    const text = await response.text();
+    let data = {};
+
+    try {
+        data = text ? JSON.parse(text) : {};
+    } catch {
+        data = { message: text || 'Unexpected server response' };
+    }
+
+    if (!response.ok) {
+        const error = new Error(data.message || 'Request failed');
+        error.response = { status: response.status, data };
+        throw error;
+    }
+
+    return { data };
+};
+
+export const resolveAssetUrl = (assetPath) => {
+    if (!assetPath) return '';
+    if (/^(https?:\/\/|data:|blob:)/i.test(assetPath)) return assetPath;
+
+    const normalizedPath = assetPath.startsWith('/') ? assetPath : `/${assetPath}`;
+    return ASSET_BASE_URL ? `${ASSET_BASE_URL}${normalizedPath}` : normalizedPath;
+};
 
 // Automatically attach JWT token from localStorage to every request
 API.interceptors.request.use((config) => {
@@ -23,8 +74,10 @@ API.interceptors.response.use(
         const { response, config } = error;
         const requestUrl = config?.url || '';
         const isAuthRequest = requestUrl.includes('/auth/login') || requestUrl.includes('/auth/register');
+        const userInfo = localStorage.getItem('userInfo');
+        const hasToken = Boolean(userInfo && JSON.parse(userInfo)?.token);
 
-        if (response?.status === 401 && !isAuthRequest) {
+        if (response?.status === 401 && !isAuthRequest && hasToken) {
             const message = response.data?.message || 'Your session has expired. Please sign in again.';
 
             if (!hasShownSessionToast) {
@@ -51,23 +104,12 @@ API.interceptors.response.use(
 export const register = (data) => API.post('/auth/register', data);
 export const login = (data) => API.post('/auth/login', data);
 export const changePassword = (data) => API.put('/auth/change-password', data);
-export const createAdminQrSession = (data) => API.post('/auth/admin-qr-session', data);
-export const getAdminQrSessionStatus = (sessionToken) => API.get(`/auth/admin-qr-session/${sessionToken}/status`);
-export const getAdminQrApprovalDetails = (approveToken) => API.get(`/auth/admin-qr-approve/${approveToken}`);
-export const approveAdminQrSession = (approveToken) => API.post(`/auth/admin-qr-approve/${approveToken}`);
 
 // Profile
 export const getProfile = () => API.get('/profile/me');
 export const updateProfile = (data) => API.put('/profile/me', data);
-export const uploadCV = (formData) =>
-    API.post('/profile/upload-cv', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
-
-export const uploadPhoto = (formData) =>
-    API.post('/profile/upload-photo', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-    });
+export const uploadCV = (data) => API.post('/profile/upload-cv', data);
+export const uploadPhoto = (data) => API.post('/profile/upload-photo', data);
 
 // Feedback
 export const submitFeedback = (data) => API.post('/feedback', data);
@@ -81,11 +123,26 @@ export const respondToConnection = (id, status) => API.put(`/connections/${id}`,
 export const getMyConnectionStatus = () => API.get('/connections/my-status');
 
 // Blogs
-export const createBlog = (data) => API.post('/blogs', data);
-export const getBlogs = () => API.get('/blogs');
+export const createBlog = (data) =>
+    fetchJson('/api/blogs', {
+        method: 'POST',
+        body: JSON.stringify({
+            title: String(data?.title || '').trim(),
+            content: String(data?.content || '').trim(),
+        }),
+    });
+export const getBlogs = (params) => API.get('/blogs', { params });
 export const getMyBlogs = () => API.get('/blogs?mine=true');
 export const getBlog = (id) => API.get(`/blogs/${id}`);
-export const updateBlog = (id, data) => API.put(`/blogs/${id}`, data);
+export const updateBlog = (id, data) =>
+    fetchJson(`/api/blogs/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({
+            title: String(data?.title || '').trim(),
+            content: String(data?.content || '').trim(),
+            ...(data?.status ? { status: data.status } : {}),
+        }),
+    });
 export const deleteBlog = (id) => API.delete(`/blogs/${id}`);
 export const likeBlog = (id) => API.post(`/blogs/${id}/like`);
 export const commentBlog = (id, text) => API.post(`/blogs/${id}/comment`, { text });
@@ -94,6 +151,18 @@ export const commentBlog = (id, text) => API.post(`/blogs/${id}/comment`, { text
 export const getInternships = () => API.get('/internships');
 export const getInternship = (id) => API.get(`/internships/${id}`);
 export const createInternship = (data) => API.post('/internships', data);
+export const getInternshipComments = (id) => API.get(`/internships/${id}/comments`);
+export const addInternshipComment = (id, commentText) => API.post(`/internships/${id}/comments`, { commentText });
+export const getHrDashboard = () => API.get('/hr/dashboard');
+export const getHrPosts = () => API.get('/hr/posts');
+export const createHrPost = (data) => API.post('/hr/posts', data);
+export const updateHrPost = (id, data) => API.put(`/hr/posts/${id}`, data);
+export const deleteHrPost = (id) => API.delete(`/hr/posts/${id}`);
+export const getHrApplications = (internshipId) =>
+    API.get('/hr/applications', {
+        params: internshipId ? { internshipId } : {},
+    });
+export const respondToHrApplication = (id, data) => API.put(`/hr/applications/${id}/respond`, data);
 
 // Contact
 export const submitContactForm = (data) => API.post('/contact', data);
@@ -105,5 +174,8 @@ export const getMyAssessmentHistory = () => API.get('/assessments/my-history');
 // Applications
 export const applyForInternship = (data) => API.post('/applications', data);
 export const getMyApplications = () => API.get('/applications/my-applications');
+
+// Admin
+export const getAdminDashboard = () => API.get('/admin/dashboard');
 
 export default API;

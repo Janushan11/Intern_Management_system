@@ -2,31 +2,34 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 import { ToastContainer } from 'react-toastify'
 import Layout from './components/common/Layout'
 import AdminLayout from './components/admin/AdminLayout'
+import RoleDashboardLayout from './components/dashboard/RoleDashboardLayout'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { EngagementProvider } from './components/common/GlobalEngagement'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import AdminDashboard from './pages/AdminDashboard'
-import Applications from './pages/Applications'
-import AdminQrApprove from './pages/AdminQrApprove'
+import AboutPage from './pages/AboutPage'
 import BlogCreatePage from './pages/BlogCreatePage'
 import BlogDetailPage from './pages/BlogDetailPage'
 import BlogListPage from './pages/BlogListPage'
 import Blogs from './pages/Blogs'
-import Complaints from './pages/Complaints'
 import ConnectSupervisor from './pages/ConnectSupervisor'
 import ContactPage from './pages/ContactPage'
+import CVBuilder from './pages/CVBuilder'
 import FeedbackPage from './pages/FeedbackPage'
 import HomePage from './pages/HomePage'
+import HRDashboard from './pages/HRDashboard'
+import InternDashboard from './pages/InternDashboard'
+import InternDiaryPage from './pages/InternDiaryPage'
 import InternshipDetailPage from './pages/InternshipDetailPage'
 import InternshipPosts from './pages/InternshipPosts'
 import Login from './pages/Login'
-import Notifications from './pages/Notifications'
+import ProfilePage from './pages/ProfilePage'
 import Register from './pages/Register'
-import Reports from './pages/Reports'
 import Settings from './pages/Settings'
 import SkillAssessmentPage from './pages/SkillAssessmentPage'
+import SupervisorDashboard from './pages/SupervisorDashboard'
 import UserManagement from './pages/UserManagement'
-import CVBuilder from './pages/CVBuilder'
+import { getRoleLandingRoute } from './utils/authRoles'
 import 'react-toastify/dist/ReactToastify.css'
 import './styles/toast.css'
 
@@ -43,39 +46,81 @@ function App() {
                 />
                 <Router>
                     <Routes>
-                        <Route path="/register" element={<Register />} />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/admin-qr-approve/:approveToken" element={<AdminQrApprove />} />
+                        <Route element={<ProtectedRoute guestOnly />}>
+                            <Route path="/register" element={<Register />} />
+                            <Route path="/login" element={<Login />} />
+                        </Route>
 
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
                             <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
                             <Route path="/admin/internships" element={<AdminLayout><InternshipPosts /></AdminLayout>} />
-                            <Route path="/admin/applications" element={<AdminLayout><Applications /></AdminLayout>} />
-                            <Route path="/admin/reports" element={<AdminLayout><Reports /></AdminLayout>} />
                             <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
-                            <Route path="/admin/complaints" element={<AdminLayout><Complaints /></AdminLayout>} />
-                            <Route path="/admin/notifications" element={<AdminLayout><Notifications /></AdminLayout>} />
                             <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
+                            <Route path="/admin/applications" element={<Navigate to="/admin" replace />} />
+                            <Route path="/admin/reports" element={<Navigate to="/admin" replace />} />
+                            <Route path="/admin/complaints" element={<Navigate to="/admin" replace />} />
+                            <Route path="/admin/notifications" element={<Navigate to="/admin" replace />} />
+                        </Route>
+
+                        <Route element={<ProtectedRoute allowedRoles={['supervisor']} />}>
+                            <Route
+                                path="/supervisor"
+                                element={
+                                    <RoleDashboardLayout
+                                        title="Supervisor Dashboard"
+                                        badge="Supervisor Console"
+                                        navItems={[
+                                            { to: '/supervisor', label: 'Dashboard', icon: 'dashboard', pageTitle: 'Supervisor Dashboard' },
+                                            { to: '/internships', label: 'Internships', icon: 'work', pageTitle: 'Public Internships' },
+                                            { to: '/blogs', label: 'Blogs', icon: 'article', pageTitle: 'Public Blogs' },
+                                        ]}
+                                        quickActions={[{ to: '/contact', label: 'Contact' }]}
+                                    >
+                                        <SupervisorDashboard />
+                                    </RoleDashboardLayout>
+                                }
+                            />
+                        </Route>
+
+                        <Route element={<ProtectedRoute allowedRoles={['hr']} />}>
+                            <Route
+                                path="/hr"
+                                element={
+                                    <RoleDashboardLayout
+                                        title="HR Dashboard"
+                                        badge="Job Giver Workspace"
+                                        navItems={[
+                                            { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
+                                            { to: '/blogs', label: 'Blogs', icon: 'article', pageTitle: 'Public Blogs' },
+                                        ]}
+                                        quickActions={[{ to: '/contact', label: 'Support' }]}
+                                    >
+                                        <HRDashboard />
+                                    </RoleDashboardLayout>
+                                }
+                            />
                         </Route>
 
                         <Route element={<LayoutWrapper />}>
                             <Route path="/" element={<RoleAwareHome />} />
-                            <Route path="/about" element={<PlaceholderPage title="About" description="Project information will appear here." />} />
+                            <Route path="/about" element={<AboutPage />} />
                             <Route path="/contact" element={<ContactPage />} />
                             <Route path="/internships" element={<InternshipPosts />} />
                             <Route path="/internships/:id" element={<InternshipDetailPage />} />
                             <Route path="/blogs" element={<BlogListPage />} />
                             <Route path="/blogs/:id" element={<BlogDetailPage />} />
+                            <Route path="/feedback" element={<FeedbackPage />} />
 
                             <Route element={<ProtectedRoute allowedRoles={['intern']} />}>
+                                <Route path="/intern/dashboard" element={<InternDashboard />} />
                                 <Route path="/skill-assessment" element={<SkillAssessmentPage />} />
-                                <Route path="/feedback" element={<FeedbackPage />} />
                                 <Route path="/blogs/new" element={<BlogCreatePage />} />
                                 <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
                                 <Route path="/cv-builder" element={<CVBuilder />} />
                                 <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
-                                <Route path="/daily-diary" element={<PlaceholderPage title="Daily Diary" description="Diary features are not wired into this branch yet." />} />
+                                <Route path="/daily-diary" element={<InternDiaryPage />} />
+                                <Route path="/profile" element={<ProfilePage />} />
                             </Route>
                         </Route>
 
@@ -100,18 +145,11 @@ const RoleAwareHome = () => {
         return null
     }
 
-    if (user?.role === 'admin') {
-        return <Navigate to="/admin" replace />
+    if (user?.role === 'admin' || user?.role === 'supervisor' || user?.role === 'hr') {
+        return <Navigate to={getRoleLandingRoute(user.role)} replace />
     }
 
     return <HomePage />
 }
-
-const PlaceholderPage = ({ title, description }) => (
-    <section className="rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
-        <h1 className="text-3xl font-black text-slate-900">{title}</h1>
-        <p className="mt-3 text-sm text-slate-600">{description}</p>
-    </section>
-)
 
 export default App
