@@ -32,6 +32,7 @@ const buildInternshipPayload = (body = {}, user = null) => {
     const type = String(body.internshipType || body.type || '').trim();
     const deadline = body.applicationDeadline || body.deadline || null;
     const status = String(body.status || '').trim().toLowerCase();
+    const allowedStatuses = user?.role === 'admin' ? ['pending', 'approved', 'rejected'] : ['pending'];
 
     return {
         createdBy: user?._id || body.createdBy || null,
@@ -54,7 +55,7 @@ const buildInternshipPayload = (body = {}, user = null) => {
         responsibilities: normalizeList(body.responsibilities),
         skills: normalizeList(body.skills),
         companyOverview: String(body.companyOverview || '').trim(),
-        status: ['draft', 'published', 'closed'].includes(status) ? status : 'draft',
+        status: allowedStatuses.includes(status) ? status : 'pending',
     };
 };
 
@@ -78,7 +79,7 @@ const validateInternshipPayload = (payload) => {
 
 const getInternships = async (req, res) => {
     try {
-        const internships = await Internship.find({ status: 'published' }).sort({ createdAt: -1 });
+        const internships = await Internship.find({ status: 'approved' }).sort({ createdAt: -1 });
         return res.json(internships);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to load internships' });
@@ -103,7 +104,7 @@ const getInternshipById = async (req, res) => {
             (req.user.role === 'admin' ||
                 (req.user.role === 'hr' && String(internship.createdBy) === String(req.user._id)));
 
-        if (internship.status !== 'published' && !canViewHidden) {
+        if (internship.status !== 'approved' && !canViewHidden) {
             return res.status(404).json({ message: 'Internship not found' });
         }
 
@@ -198,7 +199,7 @@ const getCommentsByInternshipId = async (req, res) => {
             (req.user.role === 'admin' ||
                 (req.user.role === 'hr' && String(internship.createdBy) === String(req.user._id)));
 
-        if (internship.status !== 'published' && !canViewHidden) {
+        if (internship.status !== 'approved' && !canViewHidden) {
             return res.status(404).json({ message: 'Internship not found' });
         }
 
@@ -223,7 +224,7 @@ const addCommentToInternship = async (req, res) => {
         }
 
         const internship = await Internship.findById(id).select('_id status');
-        if (!internship || internship.status !== 'published') {
+        if (!internship || internship.status !== 'approved') {
             return res.status(404).json({ message: 'Internship not found' });
         }
 

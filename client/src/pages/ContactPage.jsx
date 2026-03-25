@@ -170,7 +170,7 @@ export default function ContactPage() {
     return (
         <div className="space-y-12 bg-[#F8FAFC] pb-20">
             {/* Hero Section */}
-            <section className="relative overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)] mx-4 sm:mx-10 mt-8">
+            <section className="relative mx-4 mt-8 overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)] sm:mx-8 2xl:mx-10">
                 <img
                     src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1600&q=80"
                     alt="Professional team discussion"
@@ -179,7 +179,7 @@ export default function ContactPage() {
                 <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.95)_0%,rgba(18,48,74,0.85)_52%,rgba(20,184,166,0.7)_100%)]" />
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(56,189,248,0.15),transparent_30%),radial-gradient(circle_at_82%_22%,rgba(45,212,191,0.2),transparent_28%)]" />
 
-                <div className="relative px-8 py-20 sm:px-12 lg:px-20 lg:py-24 max-w-4xl">
+                <div className="relative px-8 py-20 sm:px-12 lg:px-20 lg:py-24 xl:max-w-5xl 2xl:max-w-6xl">
                     <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-300 mb-4 opacity-80">Connectivity Node</p>
                     <h1 className="text-5xl sm:text-7xl font-black tracking-tighter leading-[0.9] font-manrope">Contact <span className="text-teal-400">Hub</span></h1>
                     <p className="mt-8 text-base font-medium leading-8 text-slate-200 opacity-90 border-l-2 border-teal-500/30 pl-6 italic max-w-2xl">
@@ -188,11 +188,11 @@ export default function ContactPage() {
                 </div>
             </section>
 
-            <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-24">
+            <div className="mx-auto w-full max-w-[min(100%,1720px)] space-y-24 px-6 sm:px-10 xl:px-14 2xl:px-20">
                 {/* Secondary Header / Description */}
                 <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 sm:p-10 shadow-sm relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50 rounded-full blur-3xl -mr-16 -mt-16 opacity-50 group-hover:bg-teal-100 transition-colors" />
-                    <p className="text-sm font-medium leading-8 text-slate-600 relative z-10 max-w-5xl">
+                    <p className="relative z-10 max-w-6xl text-sm font-medium leading-8 text-slate-600 xl:text-[15px]">
                         Skill Nest implements a centralized communication protocol for all ecosystem participants. Whether you are an intern seeking guidance, a supervisor monitoring progress, or a corporate partner managing postings, our team is synchronized to assist with technical, operational, and strategic inquiries.
                     </p>
                 </section>
@@ -204,7 +204,7 @@ export default function ContactPage() {
                         <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Operational Channels</h2>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 2xl:gap-8">
                         {contactInfo.map((item) => (
                             <article
                                 key={item.title}
@@ -225,9 +225,9 @@ export default function ContactPage() {
                 </section>
 
                 {/* Main Interaction Section */}
-                <section className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-start">
+                <section className="grid items-start gap-10 xl:grid-cols-[1.3fr_0.85fr] 2xl:grid-cols-[1.45fr_0.8fr] 2xl:gap-12">
                     {/* Form Container */}
-                    <div className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_32px_120px_rgba(15,23,42,0.06)] relative overflow-hidden group">
+                    <div className="relative overflow-hidden rounded-[3rem] border border-slate-200 bg-white p-8 shadow-[0_32px_120px_rgba(15,23,42,0.06)] group sm:p-12 2xl:p-14">
                         <div className="relative z-10 space-y-10">
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-[0.35em] text-teal-600 mb-2">Transmission Protocol</p>
@@ -317,7 +317,7 @@ export default function ContactPage() {
                     </div>
 
                     {/* Meta Sidebar Info */}
-                    <div className="space-y-8 lg:sticky lg:top-36">
+                    <div className="space-y-8 xl:sticky xl:top-36">
                         <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm group">
                             <div className="flex items-center gap-4 mb-8">
                                 <div className="h-12 w-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
@@ -355,7 +355,7 @@ export default function ContactPage() {
                         <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Common Discourse</h2>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-6 xl:grid-cols-2 2xl:gap-8">
                         {faqItems.map((item) => (
                             <article
                                 key={item.question}

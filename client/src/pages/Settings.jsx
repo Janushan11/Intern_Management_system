@@ -33,7 +33,7 @@ const Settings = () => {
                     bio: data.bio || '',
                 });
             } catch (error) {
-                notifyError('Unable to load admin settings right now.', 'Settings load failed');
+                notifyError('Unable to load the admin profile right now.', 'Profile load failed');
             } finally {
                 setLoading(false);
             }
@@ -78,9 +78,9 @@ const Settings = () => {
                 profilePicture: data.profilePicture,
             });
 
-            notifySuccess('Admin profile settings were updated successfully.', 'Settings saved');
+            notifySuccess('Admin profile details were updated successfully.', 'Profile saved');
         } catch (error) {
-            notifyError(error.response?.data?.message || 'Unable to save admin settings right now.', 'Save failed');
+            notifyError(error.response?.data?.message || 'Unable to save the admin profile right now.', 'Save failed');
         } finally {
             setSaving(false);
         }
@@ -114,7 +114,7 @@ const Settings = () => {
     if (loading) {
         return (
             <div className="rounded-[40px] border border-slate-100 bg-white p-16 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-400">
-                Loading admin settings...
+                Loading admin profile...
             </div>
         );
     }
@@ -122,8 +122,8 @@ const Settings = () => {
     return (
         <div className="w-full animate-in fade-in duration-700">
             <div className="mb-10">
-                <h1 className="text-5xl font-black text-slate-900 tracking-tighter leading-none uppercase">Admin Settings</h1>
-                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Real account settings and profile management</p>
+                <h1 className="text-5xl font-black text-slate-900 tracking-tighter leading-none uppercase">Admin Profile</h1>
+                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Real account profile details and profile management</p>
             </div>
 
             <form onSubmit={handleSave} className="rounded-[40px] border border-slate-100 bg-white p-8 shadow-sm">
@@ -170,14 +170,14 @@ const Settings = () => {
                         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-slate-100 bg-slate-50 px-6 py-5">
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Connected Setting</p>
-                                <p className="mt-2 text-sm font-semibold text-slate-700">This page now saves real admin profile data to MongoDB.</p>
+                                <p className="mt-2 text-sm font-semibold text-slate-700">This page saves real admin profile data to MongoDB.</p>
                             </div>
                             <button
                                 type="submit"
                                 disabled={saving}
                                 className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-teal-500 px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-teal-500/20 transition-all hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {saving ? 'Saving...' : 'Save Settings'}
+                                {saving ? 'Saving...' : 'Update Profile'}
                             </button>
                         </div>
                     </div>

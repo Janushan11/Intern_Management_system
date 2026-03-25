@@ -204,9 +204,9 @@ export default function AboutPage() {
                 </div>
             </section>
 
-            <section className="px-6 sm:px-10 max-w-7xl mx-auto space-y-24 pt-12">
+            <section className="mx-auto w-full max-w-[min(100%,1680px)] space-y-24 px-6 pt-12 sm:px-10 xl:px-14 2xl:px-20">
                 {/* Visual Section */}
-                <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] items-center">
+                <div className="grid items-center gap-12 xl:grid-cols-[1.05fr_1fr] xl:gap-16 2xl:grid-cols-[1.1fr_0.9fr]">
                     <div className="relative group">
                         <div className="absolute -inset-4 bg-teal-500/10 rounded-[3rem] blur-2xl group-hover:bg-teal-500/20 transition-all duration-700" />
                         <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-100 aspect-video shadow-2xl">
@@ -219,12 +219,12 @@ export default function AboutPage() {
                         </div>
                     </div>
 
-                    <div className="space-y-6">
+                    <div className="space-y-6 xl:max-w-2xl">
                         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Our Philosophy</p>
                         <h2 className="text-4xl font-black tracking-tight text-slate-900 leading-tight font-manrope">
                             A platform designed for the <br/><span className="text-teal-600 underline decoration-teal-500/30 underline-offset-8">real-world journey.</span>
                         </h2>
-                        <div className="space-y-4 text-sm font-medium leading-8 text-slate-600 max-w-xl">
+                        <div className="max-w-2xl space-y-4 text-sm font-medium leading-8 text-slate-600 xl:text-[15px]">
                             <p>
                                 Skill Nest is not just a portal; it's a integrated infrastructure where interns discover potential, build verified profiles, and collaborate with mentors in a structured, professional environment.
                             </p>
@@ -237,16 +237,16 @@ export default function AboutPage() {
 
                 {/* Features Grid */}
                 <div className="space-y-12">
-                    <div className="text-center space-y-4">
+                    <div className="space-y-4 text-center">
                         <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Module Infrastructure</p>
                         <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Comprehensive Toolset</h2>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4 2xl:gap-10">
                         {offerings.map((item) => (
                             <article
                                 key={item.title}
-                                className="group relative bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-[0_16px_40px_rgba(15,23,42,0.04)] transition-all duration-500 hover:-translate-y-2 hover:border-teal-200 hover:shadow-[0_24px_55px_rgba(15,23,42,0.1)] overflow-hidden"
+                                className="group relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-[0_16px_40px_rgba(15,23,42,0.04)] transition-all duration-500 hover:-translate-y-2 hover:border-teal-200 hover:shadow-[0_24px_55px_rgba(15,23,42,0.1)] xl:min-h-[300px] 2xl:p-9"
                             >
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-full blur-2xl -mr-12 -mt-12 group-hover:bg-teal-50 transition-colors" />
                                 <div className="relative z-10 space-y-6">

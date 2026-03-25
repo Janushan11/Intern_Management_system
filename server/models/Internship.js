@@ -85,8 +85,26 @@ const internshipSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            enum: ['draft', 'published', 'closed'],
-            default: 'published',
+            enum: ['pending', 'approved', 'rejected'],
+            default: 'pending',
+        },
+        approvedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            default: null,
+        },
+        approvedAt: {
+            type: Date,
+            default: null,
+        },
+        rejectedAt: {
+            type: Date,
+            default: null,
+        },
+        rejectionReason: {
+            type: String,
+            trim: true,
+            default: '',
         },
         image: {
             type: String,

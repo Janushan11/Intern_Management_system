@@ -1,4 +1,6 @@
 const Blog = require('../models/Blog');
+const mongoose = require('mongoose');
+const { logActivity } = require('../utils/logActivity');
 
 const populateAuthor = {
     path: 'author',
@@ -37,7 +39,15 @@ const getBlogs = async (req, res) => {
 
 const getBlogById = async (req, res) => {
     try {
-        const blog = await Blog.findById(req.params.id).populate(populateAuthor);
+        const { id } = req.params;
+
+        console.log('getBlogById params:', req.params);
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: 'Invalid blog post id' });
+        }
+
+        const blog = await Blog.findById(id).populate(populateAuthor);
 
         if (!blog) {
             return res.status(404).json({ message: 'Blog post not found' });
@@ -52,7 +62,8 @@ const getBlogById = async (req, res) => {
 
         return res.json(blog);
     } catch (error) {
-        return res.status(500).json({ message: 'Failed to load blog post' });
+        console.error('getBlogById failed:', error);
+        return res.status(500).json({ message: 'Failed to load blog post', error: error.message });
     }
 };
 
@@ -81,6 +92,17 @@ const createBlog = async (req, res) => {
             status: 'pending',
         });
 
+        await logActivity(req, {
+            user: req.user,
+            action: 'CREATE_BLOG',
+            module: 'blogs',
+            description: `${req.user.name} created blog "${title}" and submitted it for moderation.`,
+            targetType: 'blog',
+            targetId: blog._id,
+            targetLabel: title,
+            status: 'success',
+        });
+
         const populated = await Blog.findById(blog._id).populate(populateAuthor);
         return res.status(201).json(populated);
     } catch (error) {
@@ -106,6 +128,7 @@ const updateBlog = async (req, res) => {
 
         blog.title = String(req.body.title || blog.title).trim();
         blog.content = String(req.body.content || blog.content).trim();
+        const previousStatus = blog.status;
 
         if (isAdmin && req.body.status) {
             const nextStatus = String(req.body.status).trim();
@@ -116,6 +139,34 @@ const updateBlog = async (req, res) => {
 
         await blog.save();
 
+        if (isAdmin && previousStatus !== blog.status) {
+            await logActivity(req, {
+                user: req.user,
+                action: blog.status === 'approved' ? 'APPROVE_BLOG' : blog.status === 'rejected' ? 'REJECT_BLOG' : 'UPDATE_BLOG_STATUS',
+                module: 'blogs',
+                description: `${req.user.name} changed blog "${blog.title}" status to ${blog.status}.`,
+                targetType: 'blog',
+                targetId: blog._id,
+                targetLabel: blog.title,
+                status: blog.status,
+                metadata: {
+                    previousStatus,
+                    nextStatus: blog.status,
+                },
+            });
+        } else if (isOwner) {
+            await logActivity(req, {
+                user: req.user,
+                action: 'UPDATE_BLOG',
+                module: 'blogs',
+                description: `${req.user.name} updated blog "${blog.title}".`,
+                targetType: 'blog',
+                targetId: blog._id,
+                targetLabel: blog.title,
+                status: 'success',
+            });
+        }
+
         const populated = await Blog.findById(blog._id).populate(populateAuthor);
         return res.json(populated);
     } catch (error) {
@@ -125,7 +176,22 @@ const updateBlog = async (req, res) => {
 
 const deleteBlog = async (req, res) => {
     try {
-        const blog = await Blog.findById(req.params.id);
+        const { id } = req.params;
+
+        console.log('deleteBlog params:', req.params, 'user:', {
+            id: req.user?._id ? String(req.user._id) : null,
+            role: req.user?.role || null,
+        });
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: 'Invalid blog post id' });
+        }
+
+        if (!req.user) {
+            return res.status(401).json({ message: 'Authentication is required' });
+        }
+
+        const blog = await Blog.findById(id);
 
         if (!blog) {
             return res.status(404).json({ message: 'Blog post not found' });
@@ -138,10 +204,21 @@ const deleteBlog = async (req, res) => {
             return res.status(403).json({ message: 'You do not have permission to delete this blog post' });
         }
 
-        await blog.deleteOne();
+        await Blog.findByIdAndDelete(id);
+        await logActivity(req, {
+            user: req.user,
+            action: 'DELETE_BLOG',
+            module: 'blogs',
+            description: `${req.user.name} deleted blog "${blog.title}".`,
+            targetType: 'blog',
+            targetId: blog._id,
+            targetLabel: blog.title,
+            status: 'success',
+        });
         return res.json({ message: 'Blog deleted successfully' });
     } catch (error) {
-        return res.status(500).json({ message: 'Failed to delete blog post' });
+        console.error('deleteBlog failed:', error);
+        return res.status(500).json({ message: 'Failed to delete blog post', error: error.message });
     }
 };
 

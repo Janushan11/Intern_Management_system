@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LogoutModal from '../modals/LogoutModal';
+import { resolveAssetUrl } from '../../services/api';
 
 const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], children }) => {
     const location = useLocation();
@@ -26,6 +27,24 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
         setShowLogoutModal(false);
         navigate('/', { replace: true });
     };
+
+    const displayName = user?.name || 'User';
+    const displayRole =
+        user?.role === 'hr'
+            ? 'HR'
+            : user?.role === 'admin'
+                ? 'Administrator'
+                : user?.role === 'supervisor'
+                    ? 'Supervisor'
+                    : user?.role === 'intern'
+                        ? 'Intern'
+                        : 'User';
+    const initials = String(displayName || 'U')
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0).toUpperCase())
+        .join('') || 'U';
 
     return (
         <div className="flex min-h-screen bg-[#F8FAFC] overflow-x-hidden">
@@ -80,9 +99,22 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
                                 {action.label}
                             </Link>
                         ))}
-                        <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 text-right shadow-sm">
-                            <p className="text-xs font-black uppercase tracking-tight text-slate-900">{user?.name}</p>
-                            <p className="mt-1 text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">{user?.role}</p>
+                        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-right shadow-sm">
+                            <div>
+                                <p className="text-xs font-black uppercase tracking-tight text-slate-900">{displayName}</p>
+                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">{displayRole}</p>
+                            </div>
+                            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 text-sm font-black uppercase tracking-[0.12em] text-slate-600">
+                                {user?.profilePicture ? (
+                                    <img
+                                        src={resolveAssetUrl(user.profilePicture)}
+                                        alt={displayName}
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    initials
+                                )}
+                            </div>
                         </div>
                     </div>
                 </header>

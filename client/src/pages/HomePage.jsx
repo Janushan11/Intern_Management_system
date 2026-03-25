@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Briefcase, Loader2, MapPin, Star, Wallet } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Briefcase, FileText, Loader2, MapPin, MessagesSquare, Sparkles, Star, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { getFeedback, getInternships } from '../services/api';
 import heroVideo from '../assets/Video_Generation_Successful.mp4';
-import { FALLBACK_IMAGE, FALLBACK_POSTS } from '../utils/internshipCatalog';
+import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 
 const publicHighlights = [
     {
@@ -25,37 +25,25 @@ const publicHighlights = [
 ];
 
 const flowSteps = [
-    'Discover internship opportunities and review requirements clearly.',
-    'Build a stronger profile with assessments, blogs, and CV updates.',
-    'Coordinate with supervisors and feedback channels as your journey progresses.',
-];
-
-const TESTIMONIALS = [
     {
-        _id: 'review-1',
-        name: 'Nethmi Perera',
-        role: 'Intern',
-        rating: 5,
-        content: 'Skill Nest made it much easier to move from searching internships to actually preparing my CV and applying with confidence.',
+        title: 'Find the right internship match',
+        description: 'Discover internship opportunities and review requirements clearly before you apply.',
+        Icon: Briefcase,
     },
     {
-        _id: 'review-2',
-        name: 'Kasun Silva',
-        role: 'Supervisor',
-        rating: 4,
-        content: 'The platform keeps student progress, communication, and review touchpoints much more organized than manual follow-ups.',
+        title: 'Build a standout student profile',
+        description: 'Strengthen your presence with assessments, blogs, and CV updates that feel recruiter-ready.',
+        Icon: FileText,
     },
     {
-        _id: 'review-3',
-        name: 'Amanda Fernando',
-        role: 'HR',
-        rating: 5,
-        content: 'It gives a clean view of internship opportunities and helps connect students with structured guidance across the process.',
+        title: 'Stay aligned with feedback and support',
+        description: 'Coordinate with supervisors and structured feedback channels as your journey progresses.',
+        Icon: MessagesSquare,
     },
 ];
 
 const resolveInternshipImage = (post) =>
-    post.image || post.thumbnail || post.logo || post.companyLogo || FALLBACK_IMAGE;
+    post.image || post.thumbnail || post.logo || post.companyLogo || DEFAULT_INTERNSHIP_IMAGE;
 
 const resolveStipend = (post) =>
     post.stipend || post.salary || post.salaryRange || post.compensation || 'Stipend not specified';
@@ -78,19 +66,15 @@ const normalizeFeedback = (feedback) => ({
     name: feedback.userName || feedback.name || 'Skill Nest User',
     role: feedback.role || feedback.userRole || 'Intern',
     rating: Number(feedback.rating) || 5,
-    content:
-        feedback.content ||
-        feedback.review ||
-        feedback.message ||
-        'Skill Nest offers a smoother internship discovery and progress experience.',
+    content: feedback.content || feedback.review || feedback.message || '',
 });
 
 const HomePage = () => {
     const { user } = useAuth();
     const isIntern = user?.role?.toLowerCase() === 'intern';
 
-    const [featuredInternships, setFeaturedInternships] = useState(FALLBACK_POSTS.slice(0, 4));
-    const [reviews, setReviews] = useState(TESTIMONIALS);
+    const [featuredInternships, setFeaturedInternships] = useState([]);
+    const [reviews, setReviews] = useState([]);
     const [loadingInternships, setLoadingInternships] = useState(true);
     const [loadingReviews, setLoadingReviews] = useState(true);
 
@@ -102,10 +86,10 @@ const HomePage = () => {
                 if (Array.isArray(data) && data.length > 0) {
                     setFeaturedInternships(data.slice(0, 4));
                 } else {
-                    setFeaturedInternships(FALLBACK_POSTS.slice(0, 4));
+                    setFeaturedInternships([]);
                 }
             } catch (error) {
-                setFeaturedInternships(FALLBACK_POSTS.slice(0, 4));
+                setFeaturedInternships([]);
             } finally {
                 setLoadingInternships(false);
             }
@@ -116,12 +100,12 @@ const HomePage = () => {
             try {
                 const { data } = await getFeedback();
                 if (Array.isArray(data) && data.length > 0) {
-                    setReviews(data.slice(0, 3).map(normalizeFeedback));
+                    setReviews(data.slice(0, 3).map(normalizeFeedback).filter((item) => item.content));
                 } else {
-                    setReviews(TESTIMONIALS);
+                    setReviews([]);
                 }
             } catch (error) {
-                setReviews(TESTIMONIALS);
+                setReviews([]);
             } finally {
                 setLoadingReviews(false);
             }
@@ -220,6 +204,16 @@ const HomePage = () => {
                         <div className="flex min-h-[260px] items-center justify-center rounded-[2rem] border border-slate-200 bg-slate-50">
                             <Loader2 className="h-9 w-9 animate-spin text-[#14B8A6]" />
                         </div>
+                    ) : featuredInternships.length === 0 ? (
+                        <div className="flex min-h-[260px] flex-col items-center justify-center rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 px-6 text-center">
+                            <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-white text-slate-400 shadow-sm">
+                                <Briefcase className="h-7 w-7" />
+                            </div>
+                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No internship posts yet</h3>
+                            <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-slate-500">
+                                Only internships created in the system will appear here. Once HR publishes posts, they will show up on this homepage.
+                            </p>
+                        </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
                             {featuredInternships.map((post) => (
@@ -233,7 +227,7 @@ const HomePage = () => {
                                             alt={post.title || 'Internship'}
                                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                             onError={(event) => {
-                                                event.currentTarget.src = FALLBACK_IMAGE;
+                                                event.currentTarget.src = DEFAULT_INTERNSHIP_IMAGE;
                                             }}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />
@@ -285,30 +279,91 @@ const HomePage = () => {
                 </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Platform Flow</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">How Skill Nest helps</h2>
-
-                <div className="mt-8 space-y-4">
-                    {flowSteps.map((step, index) => (
-                        <div key={step} className="flex items-center gap-4 rounded-[1.5rem] border border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-sm font-black text-white">
-                                {index + 1}
+            <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-[radial-gradient(circle_at_top_left,_rgba(20,184,166,0.14),_transparent_32%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
+                <div className="grid gap-8 xl:grid-cols-[1.05fr_1.25fr] xl:items-start">
+                    <div className="relative overflow-hidden rounded-[1.8rem] border border-slate-200/80 bg-[#0f172a] p-6 text-white shadow-[0_24px_80px_-40px_rgba(15,23,42,0.9)] sm:p-7">
+                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(45,212,191,0.35),_transparent_34%),radial-gradient(circle_at_bottom_left,_rgba(56,189,248,0.22),_transparent_38%)]" />
+                        <div className="relative">
+                            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.26em] text-teal-200">
+                                <Sparkles className="h-3.5 w-3.5" />
+                                Platform Flow
                             </div>
-                            <p className="text-sm font-medium leading-6 text-slate-700 sm:text-base">{step}</p>
-                        </div>
-                    ))}
-                </div>
+                            <h2 className="mt-5 text-3xl font-black tracking-tight sm:text-[2.35rem]">
+                                How Skill Nest helps students move with clarity
+                            </h2>
+                            <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
+                                From discovery to profile building to supervisor guidance, the platform keeps each step structured and easier to act on.
+                            </p>
 
-                <div className="mt-6 rounded-[1.5rem] bg-[linear-gradient(135deg,#ecfeff_0%,#f8fafc_100%)] p-5 sm:p-6">
-                    <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">Ready Now</p>
-                    <p className="mt-2 text-lg font-black tracking-tight text-slate-900">
-                        Sign in or register to unlock the full student workflow.
-                    </p>
+                            <div className="mt-8 grid grid-cols-3 gap-3">
+                                <div className="rounded-[1.35rem] border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+                                    <p className="text-2xl font-black text-white">01</p>
+                                    <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-300">Search</p>
+                                </div>
+                                <div className="rounded-[1.35rem] border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+                                    <p className="text-2xl font-black text-white">02</p>
+                                    <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-300">Build</p>
+                                </div>
+                                <div className="rounded-[1.35rem] border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
+                                    <p className="text-2xl font-black text-white">03</p>
+                                    <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-slate-300">Grow</p>
+                                </div>
+                            </div>
+
+                            <div className="mt-8 rounded-[1.5rem] border border-teal-300/20 bg-white/10 p-5 backdrop-blur-sm">
+                                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200">Ready Now</p>
+                                <p className="mt-2 text-lg font-black tracking-tight text-white">
+                                    Sign in or register to unlock the full student workflow.
+                                </p>
+                                <div className="mt-4 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.14em] text-teal-200">
+                                    Start exploring
+                                    <ArrowRight className="h-4 w-4" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid gap-4">
+                        {flowSteps.map((step, index) => {
+                            const Icon = step.Icon;
+
+                            return (
+                                <article
+                                    key={step.title}
+                                    className="group relative overflow-hidden rounded-[1.7rem] border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-[0_24px_60px_-35px_rgba(15,23,42,0.35)] sm:p-6"
+                                >
+                                    <div className="absolute inset-x-0 top-0 h-1 bg-[linear-gradient(90deg,#14b8a6_0%,#38bdf8_100%)] opacity-80" />
+                                    <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="flex items-start gap-4">
+                                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.25rem] bg-[linear-gradient(135deg,#ccfbf1_0%,#e0f2fe_100%)] text-slate-900 shadow-inner">
+                                                <Icon className="h-6 w-6" />
+                                            </div>
+                                            <div>
+                                                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
+                                                    Step {index + 1}
+                                                </div>
+                                                <h3 className="mt-3 text-xl font-black tracking-tight text-slate-900">
+                                                    {step.title}
+                                                </h3>
+                                                <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-600 sm:text-[15px]">
+                                                    {step.description}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <div className="inline-flex items-center gap-2 self-start rounded-full border border-teal-100 bg-teal-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-teal-700">
+                                            <BadgeCheck className="h-3.5 w-3.5" />
+                                            Guided
+                                        </div>
+                                    </div>
+                                </article>
+                            );
+                        })}
+                    </div>
                 </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-[radial-gradient(circle_at_top_right,_rgba(20,184,166,0.12),_transparent_28%),linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Platform Feedback</p>
@@ -330,16 +385,30 @@ const HomePage = () => {
                         <div className="flex min-h-[220px] items-center justify-center rounded-[2rem] border border-slate-200 bg-slate-50">
                             <Loader2 className="h-9 w-9 animate-spin text-[#14B8A6]" />
                         </div>
+                    ) : reviews.length === 0 ? (
+                        <div className="flex min-h-[220px] flex-col items-center justify-center rounded-[2rem] border border-dashed border-slate-200 bg-slate-50 px-6 text-center">
+                            <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-white text-slate-400 shadow-sm">
+                                <Star className="h-7 w-7" />
+                            </div>
+                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No feedback submitted yet</h3>
+                            <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-slate-500">
+                                This section now shows only real feedback submitted by your users.
+                            </p>
+                        </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                             {reviews.map((review) => (
                                 <article
                                     key={review._id}
-                                    className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:bg-white sm:p-6"
+                                    className="group relative overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-[0_24px_60px_-35px_rgba(15,23,42,0.35)] sm:p-6"
                                 >
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(20,184,166,0.10),_transparent_30%)] opacity-80" />
+                                    <div className="absolute right-5 top-5 text-6xl font-black leading-none text-slate-100 transition group-hover:text-teal-50">
+                                        "
+                                    </div>
                                     <div className="flex items-start justify-between gap-4">
-                                        <div className="flex items-center gap-4">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white">
+                                        <div className="relative z-10 flex items-center gap-4">
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white shadow-lg shadow-slate-900/10">
                                                 {getAvatarLabel(review.name)}
                                             </div>
                                             <div>
@@ -352,7 +421,7 @@ const HomePage = () => {
                                             </div>
                                         </div>
 
-                                        <div className="flex items-center gap-1 text-amber-400">
+                                        <div className="relative z-10 flex items-center gap-1 text-amber-400">
                                             {Array.from({ length: 5 }).map((_, index) => (
                                                 <Star
                                                     key={`${review._id}-${index}`}
@@ -362,9 +431,19 @@ const HomePage = () => {
                                         </div>
                                     </div>
 
-                                    <p className="mt-5 text-sm leading-7 text-slate-600">
+                                    <p className="relative z-10 mt-5 text-sm leading-7 text-slate-600">
                                         "{review.content}"
                                     </p>
+
+                                    <div className="relative z-10 mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                                        <span className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">
+                                            Verified platform feedback
+                                        </span>
+                                        <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-teal-700">
+                                            Experience
+                                            <ArrowRight className="h-3.5 w-3.5" />
+                                        </div>
+                                    </div>
                                 </article>
                             ))}
                         </div>

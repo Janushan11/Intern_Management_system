@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const { logActivity } = require('../utils/logActivity');
 
 const PUBLIC_REGISTRATION_ROLES = ['intern', 'supervisor', 'hr'];
 
@@ -175,6 +176,20 @@ const registerUser = async (req, res) => {
             industryType: normalizedFields.industryType,
         });
 
+        await logActivity(req, {
+            user,
+            action: 'REGISTER',
+            module: 'auth',
+            description: `${user.name} created a new ${user.role} account.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.email,
+            status: 'success',
+            metadata: {
+                registeredRole: user.role,
+            },
+        });
+
         return res.status(201).json(buildAuthResponse(user));
     } catch (error) {
         return res.status(500).json({ message: 'Could not create account', error: error.message });
@@ -192,14 +207,45 @@ const loginUser = async (req, res) => {
         const user = await User.findOne({ email: email.toLowerCase().trim() });
 
         if (!user) {
+            await logActivity(req, {
+                userName: email,
+                userRole: 'guest',
+                action: 'LOGIN',
+                module: 'auth',
+                description: `Failed login attempt for ${email.toLowerCase().trim()}.`,
+                targetType: 'user',
+                targetLabel: email.toLowerCase().trim(),
+                status: 'failed',
+            });
             return res.status(401).json({ message: 'Invalid credentials' });
         }
 
         const passwordMatches = await bcrypt.compare(password, user.password);
 
         if (!passwordMatches) {
+            await logActivity(req, {
+                user,
+                action: 'LOGIN',
+                module: 'auth',
+                description: `${user.name} failed a login attempt.`,
+                targetType: 'user',
+                targetId: user._id,
+                targetLabel: user.email,
+                status: 'failed',
+            });
             return res.status(401).json({ message: 'Invalid credentials' });
         }
+
+        await logActivity(req, {
+            user,
+            action: 'LOGIN',
+            module: 'auth',
+            description: `${user.name} logged into the platform.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.email,
+            status: 'success',
+        });
 
         return res.status(200).json(buildAuthResponse(user));
     } catch (error) {

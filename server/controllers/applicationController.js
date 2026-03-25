@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Internship = require('../models/Internship');
 const InternshipApplication = require('../models/InternshipApplication');
+const { logActivity } = require('../utils/logActivity');
 
 const applyForInternship = async (req, res) => {
     try {
@@ -11,7 +12,7 @@ const applyForInternship = async (req, res) => {
         }
 
         const internship = await Internship.findById(internshipId);
-        if (!internship || internship.status !== 'published') {
+        if (!internship || internship.status !== 'approved') {
             return res.status(404).json({ message: 'Internship not found' });
         }
 
@@ -34,6 +35,21 @@ const applyForInternship = async (req, res) => {
 
         internship.applicationCount = await InternshipApplication.countDocuments({ internshipId });
         await internship.save();
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'APPLY_INTERNSHIP',
+            module: 'internships',
+            description: `${req.user.name} applied to internship "${internship.title}".`,
+            targetType: 'internship',
+            targetId: internship._id,
+            targetLabel: internship.title,
+            status: 'success',
+            metadata: {
+                applicationId: application._id,
+                companyName: internship.companyName,
+            },
+        });
 
         return res.status(201).json(application);
     } catch (error) {

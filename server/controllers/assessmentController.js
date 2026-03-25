@@ -1,4 +1,5 @@
 const Assessment = require('../models/Assessment');
+const { logActivity } = require('../utils/logActivity');
 
 const sanitizeTagStats = (value) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -43,6 +44,22 @@ const saveAssessmentResult = async (req, res) => {
             totalQuestions,
             points: Number.isFinite(points) ? points : 0,
             tagStats,
+        });
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'SUBMIT_ASSESSMENT',
+            module: 'assessments',
+            description: `${req.user.name} submitted a ${role} assessment result.`,
+            targetType: 'assessment',
+            targetId: assessment._id,
+            targetLabel: `${score}/${totalQuestions}`,
+            status: 'success',
+            metadata: {
+                score,
+                totalQuestions,
+                points,
+            },
         });
 
         return res.status(201).json(assessment);

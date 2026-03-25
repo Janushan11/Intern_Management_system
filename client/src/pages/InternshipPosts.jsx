@@ -2,13 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Briefcase, Wallet, Loader2 } from 'lucide-react';
 import { getInternships } from '../services/api';
-import { notifyInfo } from '../utils/toast';
-import { FALLBACK_IMAGE, FALLBACK_POSTS } from '../utils/internshipCatalog';
+import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 
 const resolveInternshipImage = (post) =>
-    post.image || post.thumbnail || post.logo || post.companyLogo || FALLBACK_IMAGE;
+    post.image || post.thumbnail || post.logo || post.companyLogo || DEFAULT_INTERNSHIP_IMAGE;
 
-const resolveInternshipId = (post, index) => post._id || post.id || `fallback-${index}`;
+const resolveInternshipId = (post) => post._id || post.id;
 
 const resolveStipend = (post) =>
     post.stipend || post.salary || post.salaryRange || post.compensation || 'Stipend not specified';
@@ -32,13 +31,12 @@ export default function InternshipPosts() {
             try {
                 const { data } = await getInternships();
                 if (Array.isArray(data) && data.length > 0) {
-                    setPosts(data);
+                    setPosts(data.filter((post) => post._id || post.id));
                 } else {
-                    setPosts(FALLBACK_POSTS);
+                    setPosts([]);
                 }
             } catch (error) {
-                setPosts(FALLBACK_POSTS);
-                notifyInfo('Showing available sample internship cards while the live listing service is unavailable.', 'Using fallback listings');
+                setPosts([]);
             } finally {
                 setLoading(false);
             }
@@ -203,8 +201,8 @@ export default function InternshipPosts() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-                        {filteredPosts.map((post, index) => {
-                            const internshipId = resolveInternshipId(post, index);
+                        {filteredPosts.map((post) => {
+                            const internshipId = resolveInternshipId(post);
                             const companyName = resolveCompany(post);
                             const stipend = resolveStipend(post);
                             const image = resolveInternshipImage(post);
@@ -221,7 +219,7 @@ export default function InternshipPosts() {
                                             alt={post.title || 'Internship'}
                                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                             onError={(e) => {
-                                                e.currentTarget.src = FALLBACK_IMAGE;
+                                                e.currentTarget.src = DEFAULT_INTERNSHIP_IMAGE;
                                             }}
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />

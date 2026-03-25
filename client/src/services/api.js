@@ -50,6 +50,8 @@ const fetchJson = async (path, options = {}) => {
     return { data };
 };
 
+const buildBlogPath = (id = '') => `/blogs/${encodeURIComponent(String(id).trim())}`;
+
 export const resolveAssetUrl = (assetPath) => {
     if (!assetPath) return '';
     if (/^(https?:\/\/|data:|blob:)/i.test(assetPath)) return assetPath;
@@ -133,9 +135,16 @@ export const createBlog = (data) =>
     });
 export const getBlogs = (params) => API.get('/blogs', { params });
 export const getMyBlogs = () => API.get('/blogs?mine=true');
-export const getBlog = (id) => API.get(`/blogs/${id}`);
+export const getBlog = (id) => {
+    const path = buildBlogPath(id);
+    console.debug('[BlogAPI] getBlog request', {
+        id,
+        url: `${API_BASE_URL}${path}`,
+    });
+    return API.get(path);
+};
 export const updateBlog = (id, data) =>
-    fetchJson(`/api/blogs/${id}`, {
+    fetchJson(`/api${buildBlogPath(id)}`, {
         method: 'PUT',
         body: JSON.stringify({
             title: String(data?.title || '').trim(),
@@ -143,7 +152,14 @@ export const updateBlog = (id, data) =>
             ...(data?.status ? { status: data.status } : {}),
         }),
     });
-export const deleteBlog = (id) => API.delete(`/blogs/${id}`);
+export const deleteBlog = (id) => {
+    const path = buildBlogPath(id);
+    console.debug('[BlogAPI] deleteBlog request', {
+        id,
+        url: `${API_BASE_URL}${path}`,
+    });
+    return API.delete(path);
+};
 export const likeBlog = (id) => API.post(`/blogs/${id}/like`);
 export const commentBlog = (id, text) => API.post(`/blogs/${id}/comment`, { text });
 
@@ -177,5 +193,21 @@ export const getMyApplications = () => API.get('/applications/my-applications');
 
 // Admin
 export const getAdminDashboard = () => API.get('/admin/dashboard');
+export const getAdminUsers = () => API.get('/admin/users');
+export const deleteAdminUser = (id) => API.delete(`/admin/users/${id}`);
+export const getAdminLogs = (params = {}) => API.get('/admin/logs', { params });
+export const getAdminLogStats = () => API.get('/admin/logs/stats');
+export const getAdminInternships = (status = 'pending') =>
+    API.get('/admin/internships', {
+        params: status ? { status } : {},
+    });
+export const approveAdminInternship = (id) => {
+    console.debug('[AdminInternships] approve request', { id, url: `${API_BASE_URL}/admin/internships/${id}/approve` });
+    return API.put(`/admin/internships/${id}/approve`);
+};
+export const rejectAdminInternship = (id, data = {}) => {
+    console.debug('[AdminInternships] reject request', { id, url: `${API_BASE_URL}/admin/internships/${id}/reject` });
+    return API.put(`/admin/internships/${id}/reject`, data);
+};
 
 export default API;

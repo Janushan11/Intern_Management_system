@@ -23,12 +23,7 @@ import {
 } from '../services/api';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 import { ROLES } from '../utils/authRoles';
-import {
-    FALLBACK_IMAGE,
-    FALLBACK_POSTS,
-    findFallbackInternshipById,
-    isFallbackInternshipId,
-} from '../utils/internshipCatalog';
+import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 
 const formatDate = (value) => {
     if (!value) return 'Not specified';
@@ -41,7 +36,7 @@ const formatDate = (value) => {
     });
 };
 
-const normalizeList = (value, fallback = []) => {
+const normalizeList = (value) => {
     if (Array.isArray(value)) {
         return value.filter(Boolean);
     }
@@ -53,7 +48,7 @@ const normalizeList = (value, fallback = []) => {
             .filter(Boolean);
     }
 
-    return fallback;
+    return [];
 };
 
 const getAvatarText = (name = 'User') =>
@@ -84,23 +79,6 @@ export default function InternshipDetailPage() {
     useEffect(() => {
         const fetchDetails = async () => {
             setLoading(true);
-
-            if (isFallbackInternshipId(id)) {
-                const fallbackInternship = findFallbackInternshipById(id);
-                setInternship(fallbackInternship);
-                setRelatedInternships(
-                    FALLBACK_POSTS.filter((post) => post._id !== id)
-                        .filter(
-                            (post) =>
-                                post.category === fallbackInternship?.category ||
-                                post.companyName === fallbackInternship?.companyName,
-                        )
-                        .slice(0, 3),
-                );
-                setHasApplied(false);
-                setLoading(false);
-                return;
-            }
 
             try {
                 const requests = [getInternship(id), getInternships()];
@@ -153,12 +131,6 @@ export default function InternshipDetailPage() {
         const fetchComments = async () => {
             setCommentsLoading(true);
 
-            if (isFallbackInternshipId(id)) {
-                setComments([]);
-                setCommentsLoading(false);
-                return;
-            }
-
             try {
                 const { data } = await getInternshipComments(id);
                 setComments(Array.isArray(data) ? data : []);
@@ -178,22 +150,12 @@ export default function InternshipDetailPage() {
     }, [id]);
 
     const requirementItems = useMemo(
-        () =>
-            normalizeList(internship?.requirements, [
-                'Strong communication and collaboration skills',
-                'Ability to learn quickly in a professional environment',
-                'Commitment to internship timelines and responsibilities',
-            ]),
+        () => normalizeList(internship?.requirements),
         [internship],
     );
 
     const responsibilityItems = useMemo(
-        () =>
-            normalizeList(internship?.responsibilities, [
-                'Support the team with day-to-day project tasks',
-                'Participate in reviews, updates, and team coordination',
-                'Contribute to deliverables with guidance from mentors',
-            ]),
+        () => normalizeList(internship?.responsibilities),
         [internship],
     );
 
@@ -208,11 +170,6 @@ export default function InternshipDetailPage() {
 
         if (user.role !== ROLES.INTERN) {
             notifyError('Only intern accounts can apply for internships.', 'Unauthorized');
-            return;
-        }
-
-        if (isFallbackInternshipId(id)) {
-            notifyWarning('Applications are available only for live internship posts connected to the backend.', 'Demo listing');
             return;
         }
 
@@ -246,11 +203,6 @@ export default function InternshipDetailPage() {
 
         if (!commentText.trim()) {
             notifyWarning('Comment cannot be empty.', 'Validation');
-            return;
-        }
-
-        if (isFallbackInternshipId(id)) {
-            notifyWarning('Comments are disabled for sample internship cards.', 'Demo listing');
             return;
         }
 
@@ -305,11 +257,11 @@ export default function InternshipDetailPage() {
             <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
                 <div className="relative h-[260px] w-full sm:h-[340px] lg:h-[420px]">
                     <img
-                        src={internship.image || FALLBACK_IMAGE}
+                        src={internship.image || internship.thumbnail || internship.logo || internship.companyLogo || DEFAULT_INTERNSHIP_IMAGE}
                         alt={internship.title}
                         className="h-full w-full object-cover"
                         onError={(event) => {
-                            event.currentTarget.src = FALLBACK_IMAGE;
+                            event.currentTarget.src = DEFAULT_INTERNSHIP_IMAGE;
                         }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/35" />
@@ -352,33 +304,41 @@ export default function InternshipDetailPage() {
                         <div className="grid gap-6 xl:grid-cols-2">
                             <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                                 <h2 className="text-xl font-black text-slate-900">Requirements / Qualifications</h2>
-                                <ul className="mt-4 space-y-3">
-                                    {requirementItems.map((item) => (
-                                        <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
-                                            <span className="mt-2 h-2.5 w-2.5 rounded-full bg-teal-500" />
-                                            <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                {requirementItems.length > 0 ? (
+                                    <ul className="mt-4 space-y-3">
+                                        {requirementItems.map((item) => (
+                                            <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                                                <span className="mt-2 h-2.5 w-2.5 rounded-full bg-teal-500" />
+                                                <span>{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-4 text-sm leading-7 text-slate-500">No requirements have been added for this internship yet.</p>
+                                )}
                             </section>
 
                             <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                                 <h2 className="text-xl font-black text-slate-900">Responsibilities</h2>
-                                <ul className="mt-4 space-y-3">
-                                    {responsibilityItems.map((item) => (
-                                        <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
-                                            <span className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0F172A]" />
-                                            <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
+                                {responsibilityItems.length > 0 ? (
+                                    <ul className="mt-4 space-y-3">
+                                        {responsibilityItems.map((item) => (
+                                            <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                                                <span className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0F172A]" />
+                                                <span>{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-4 text-sm leading-7 text-slate-500">No responsibilities have been added for this internship yet.</p>
+                                )}
                             </section>
                         </div>
 
                         <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                             <h2 className="text-xl font-black text-slate-900">Company Overview</h2>
                             <p className="mt-4 text-sm leading-7 text-slate-600">
-                                {internship.companyOverview || `${internship.companyName} is currently offering internship opportunities for students and early-career talent.`}
+                                {internship.companyOverview || 'No company overview has been added for this internship yet.'}
                             </p>
                         </section>
 
@@ -548,10 +508,10 @@ export default function InternshipDetailPage() {
                                     <button
                                         type="button"
                                         onClick={handleApply}
-                                        disabled={submittingApplication || internship.status === 'closed'}
+                                        disabled={submittingApplication || internship.status !== 'approved'}
                                         className="inline-flex w-full items-center justify-center rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-[#0F172A] hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                                     >
-                                        {submittingApplication ? 'Submitting...' : internship.status === 'closed' ? 'Applications Closed' : 'Apply Now'}
+                                        {submittingApplication ? 'Submitting...' : internship.status !== 'approved' ? 'Awaiting Approval' : 'Apply Now'}
                                     </button>
                                 )}
 

@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const { logActivity } = require('../utils/logActivity');
 
 const normalizeArray = (value) => {
     if (Array.isArray(value)) {
@@ -118,6 +119,7 @@ const updateMyProfile = async (req, res) => {
         user.phone = String(req.body.phone || '').trim();
         user.profilePicture = String(req.body.profilePicture || user.profilePicture || '').trim();
         user.location = String(req.body.location || '').trim();
+        user.workLocation = String(req.body.workLocation || '').trim();
         user.university = String(req.body.university || '').trim();
         user.degreeField = String(req.body.degreeField || '').trim();
         user.academicYear = String(req.body.academicYear || '').trim();
@@ -141,8 +143,24 @@ const updateMyProfile = async (req, res) => {
         user.cvFileName = String(req.body.cvFileName || user.cvFileName || '').trim();
         user.certificates = normalizeDocuments(req.body.certificates || []);
         user.supportingDocuments = normalizeDocuments(req.body.supportingDocuments || []);
+        user.organization = String(req.body.organization || '').trim();
+        user.jobTitle = String(req.body.jobTitle || '').trim();
+        user.department = String(req.body.department || '').trim();
+        user.hrDepartment = String(req.body.hrDepartment || '').trim();
+        user.companyAddress = String(req.body.companyAddress || '').trim();
+        user.industryType = String(req.body.industryType || '').trim();
 
         await user.save();
+        await logActivity(req, {
+            user,
+            action: 'UPDATE_PROFILE',
+            module: 'profile',
+            description: `${user.name} updated profile details.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.email,
+            status: 'success',
+        });
         return res.status(200).json(sanitizeProfile(user));
     } catch (error) {
         return res.status(500).json({ message: 'Failed to update profile', error: error.message });
@@ -163,6 +181,17 @@ const uploadProfilePhoto = async (req, res) => {
 
         user.profilePicture = profilePicture;
         await user.save();
+
+        await logActivity(req, {
+            user,
+            action: 'UPDATE_PROFILE_PHOTO',
+            module: 'profile',
+            description: `${user.name} updated the profile photo.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.email,
+            status: 'success',
+        });
 
         return res.status(200).json({ profilePicture: user.profilePicture });
     } catch (error) {

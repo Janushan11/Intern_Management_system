@@ -12,12 +12,15 @@ import BlogCreatePage from './pages/BlogCreatePage'
 import BlogDetailPage from './pages/BlogDetailPage'
 import BlogListPage from './pages/BlogListPage'
 import Blogs from './pages/Blogs'
+import AdminLogs from './pages/AdminLogs'
 import ConnectSupervisor from './pages/ConnectSupervisor'
 import ContactPage from './pages/ContactPage'
 import CVBuilder from './pages/CVBuilder'
 import FeedbackPage from './pages/FeedbackPage'
 import HomePage from './pages/HomePage'
 import HRDashboard from './pages/HRDashboard'
+import HRSettings from './pages/HRSettings'
+import AdminInternships from './pages/AdminInternships'
 import InternDashboard from './pages/InternDashboard'
 import InternDiaryPage from './pages/InternDiaryPage'
 import InternshipDetailPage from './pages/InternshipDetailPage'
@@ -54,8 +57,9 @@ function App() {
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
                             <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
-                            <Route path="/admin/internships" element={<AdminLayout><InternshipPosts /></AdminLayout>} />
+                            <Route path="/admin/internships" element={<AdminLayout><AdminInternships /></AdminLayout>} />
                             <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
+                            <Route path="/admin/logs" element={<AdminLayout><AdminLogs /></AdminLayout>} />
                             <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
                             <Route path="/admin/applications" element={<Navigate to="/admin" replace />} />
                             <Route path="/admin/reports" element={<Navigate to="/admin" replace />} />
@@ -93,9 +97,24 @@ function App() {
                                         navItems={[
                                             { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
                                         ]}
-                                        quickActions={[{ to: '/contact', label: 'Support' }]}
+                                        quickActions={[{ to: '/hr/settings', label: 'HR Profile' }]}
                                     >
                                         <HRDashboard />
+                                    </RoleDashboardLayout>
+                                }
+                            />
+                            <Route
+                                path="/hr/settings"
+                                element={
+                                    <RoleDashboardLayout
+                                        title="HR Profile"
+                                        badge="Job Giver Workspace"
+                                        navItems={[
+                                            { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
+                                        ]}
+                                        quickActions={[{ to: '/hr/settings', label: 'HR Profile' }]}
+                                    >
+                                        <HRSettings />
                                     </RoleDashboardLayout>
                                 }
                             />

@@ -1,4 +1,5 @@
 const Feedback = require('../models/Feedback');
+const { logActivity } = require('../utils/logActivity');
 
 const getFeedback = async (req, res) => {
     try {
@@ -34,6 +35,17 @@ const submitFeedback = async (req, res) => {
             learningJourney,
         });
 
+        await logActivity(req, {
+            user: req.user,
+            action: 'SUBMIT_FEEDBACK',
+            module: 'feedback',
+            description: `${req.user.name} submitted platform feedback.`,
+            targetType: 'feedback',
+            targetId: feedback._id,
+            targetLabel: `Rating ${feedback.rating}`,
+            status: 'success',
+        });
+
         return res.status(201).json(feedback);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to submit feedback' });
@@ -56,6 +68,16 @@ const deleteFeedback = async (req, res) => {
         }
 
         await feedback.deleteOne();
+        await logActivity(req, {
+            user: req.user,
+            action: 'DELETE_FEEDBACK',
+            module: 'feedback',
+            description: `${req.user.name} deleted a feedback entry.`,
+            targetType: 'feedback',
+            targetId: feedback._id,
+            targetLabel: `Rating ${feedback.rating}`,
+            status: 'success',
+        });
         return res.json({ message: 'Feedback deleted successfully' });
     } catch (error) {
         return res.status(500).json({ message: 'Failed to delete feedback' });

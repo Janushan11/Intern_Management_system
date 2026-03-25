@@ -82,25 +82,44 @@ const FeedbackPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] pt-32 pb-24 px-6 sm:px-10">
-            <div className="max-w-7xl mx-auto space-y-16">
+        <div className="min-h-screen bg-[#F8FAFC] px-6 pb-24 pt-32 sm:px-10 xl:px-14 2xl:px-20">
+            <div className="mx-auto w-full max-w-[min(100%,1720px)] space-y-16">
                 {/* Hero Header */}
-                <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr] items-end">
-                    <div className="space-y-6">
+                <div className="grid gap-8 xl:grid-cols-[minmax(0,1.35fr)_360px] xl:items-end 2xl:grid-cols-[minmax(0,1.45fr)_380px]">
+                    <div className="rounded-[2.75rem] border border-slate-200 bg-white/70 p-8 shadow-sm backdrop-blur-sm sm:p-10 2xl:p-12">
                         <div className="flex items-center gap-3">
                             <div className="h-2 w-10 bg-teal-500 rounded-full" />
                             <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">Community Intelligence</p>
                         </div>
-                        <h1 className="text-5xl sm:text-7xl font-black tracking-tighter text-slate-900 font-manrope leading-[0.9]">
-                            Platform <span className="text-teal-600">Feedback</span>
-                        </h1>
-                        <p className="text-sm font-medium text-slate-500 max-w-2xl leading-relaxed">
-                            A transparent ecosystem registry of intern experiences, technical feedback, and professional growth testimonials within the Skill Nest infrastructure.
-                        </p>
+                        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_260px] lg:items-end 2xl:grid-cols-[minmax(0,1.3fr)_300px]">
+                            <div>
+                                <h1 className="text-5xl font-black leading-[0.9] tracking-tighter text-slate-900 font-manrope sm:text-7xl">
+                                    Platform <span className="text-teal-600">Feedback</span>
+                                </h1>
+                                <p className="mt-5 max-w-3xl text-sm font-medium leading-relaxed text-slate-500 2xl:max-w-4xl">
+                                    A transparent ecosystem registry of intern experiences, technical feedback, and professional growth testimonials within the Skill Nest infrastructure.
+                                </p>
+                            </div>
+
+                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                                <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50/80 px-5 py-4">
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Public Discourse</p>
+                                    <p className="mt-2 text-sm font-black uppercase tracking-[0.1em] text-slate-900">
+                                        {feedbackEntries.length} {feedbackEntries.length === 1 ? 'Signal' : 'Signals'}
+                                    </p>
+                                </div>
+                                <div className="rounded-[1.75rem] border border-teal-100 bg-teal-50/70 px-5 py-4">
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-teal-600">Submission Access</p>
+                                    <p className="mt-2 text-sm font-black uppercase tracking-[0.1em] text-slate-900">
+                                        {user?.role === ROLES.INTERN ? 'Intern Enabled' : 'Login Required'}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     {!user && (
-                        <div className="bg-amber-50 border border-amber-100 rounded-[2.5rem] p-8 space-y-4 shadow-sm relative overflow-hidden group">
+                        <div className="relative overflow-hidden rounded-[2.5rem] border border-amber-100 bg-amber-50 p-8 shadow-sm group">
                             <div className="absolute top-0 right-0 p-8 text-amber-100/50 pointer-events-none group-hover:rotate-12 transition-transform">
                                 <Sparkles size={60} />
                             </div>
@@ -117,11 +136,11 @@ const FeedbackPage = () => {
                     )}
                 </div>
 
-                <div className="grid gap-12 lg:grid-cols-[1fr_400px]">
+                <div className="grid gap-12 xl:grid-cols-[minmax(0,1.45fr)_360px] 2xl:grid-cols-[minmax(0,1.55fr)_380px] 2xl:gap-14">
                     {/* Left Column: Form or Promo */}
                     <div className="space-y-12">
                         {user?.role === ROLES.INTERN ? (
-                            <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_32px_120px_rgba(15,23,42,0.06)] space-y-12 relative overflow-hidden group">
+                            <form onSubmit={handleSubmit} className="relative overflow-hidden rounded-[3rem] border border-slate-200 bg-white p-8 shadow-[0_32px_120px_rgba(15,23,42,0.06)] group space-y-12 sm:p-12 2xl:p-14">
                                 <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-teal-50 transition-colors" />
                                 
                                 <div className="relative z-10 space-y-12">
@@ -183,7 +202,7 @@ const FeedbackPage = () => {
                                 </div>
                             </form>
                         ) : (
-                            <div className="bg-slate-900 border border-slate-800 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden group">
+                            <div className="relative overflow-hidden rounded-[3rem] border border-slate-800 bg-slate-900 p-12 text-white shadow-2xl group 2xl:p-14">
                                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(20,184,166,0.1),transparent_40%)]" />
                                 <div className="relative z-10 space-y-8">
                                     <div className="h-16 w-16 items-center justify-center rounded-[1.5rem] bg-teal-500 text-slate-900 flex shadow-lg shadow-teal-500/20">
@@ -206,22 +225,35 @@ const FeedbackPage = () => {
 
                         {/* Public Feedback Grid */}
                         {!loadingFeedback && (
-                            <div className="space-y-10 pt-12">
-                                <div className="flex items-center justify-between">
+                            <div className="space-y-10 pt-8">
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                     <h2 className="text-2xl font-black tracking-tight text-slate-900 font-manrope uppercase flex items-center gap-4">
                                         Public Discourse
                                         <span className="inline-flex items-center justify-center h-7 w-12 bg-teal-50 text-teal-600 rounded-full text-[10px] font-black tracking-widest">
                                             {feedbackEntries.length}
                                         </span>
                                     </h2>
+
+                                    <div className="hidden xl:flex items-center gap-3 rounded-2xl border border-slate-200/50 bg-white/70 px-5 py-3 shadow-sm">
+                                        <Quote className="h-4 w-4 text-slate-300" />
+                                        <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                                            Verified community feed
+                                        </span>
+                                    </div>
                                 </div>
 
                                 {feedbackEntries.length === 0 ? (
-                                    <div className="bg-white border border-slate-200 rounded-[2.5rem] p-16 text-center shadow-sm">
-                                        <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">No signals detected in the repository.</p>
+                                    <div className="relative overflow-hidden rounded-[2.75rem] border border-slate-200 bg-white px-8 py-20 text-center shadow-sm">
+                                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(20,184,166,0.08),_transparent_30%),linear-gradient(180deg,#f8fafc_0%,#ffffff_72%)]" />
+                                        <div className="relative z-10 flex flex-col items-center">
+                                            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[2rem] border border-slate-100 bg-slate-50">
+                                                <MessageSquare className="h-8 w-8 text-slate-300" />
+                                            </div>
+                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">No signals detected in the repository.</p>
+                                        </div>
                                     </div>
                                 ) : (
-                                    <div className="grid gap-6 md:grid-cols-2">
+                                    <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
                                         {feedbackEntries.map((fb) => (
                                             <article 
                                                 key={fb._id} 
@@ -271,8 +303,8 @@ const FeedbackPage = () => {
                     </div>
 
                     {/* Right Column: Meta Info */}
-                    <aside className="space-y-8 lg:sticky lg:top-36">
-                        <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm group overflow-hidden relative">
+                    <aside className="space-y-8 xl:sticky xl:top-36">
+                        <section className="relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-8 shadow-sm group">
                             <div className="absolute top-0 right-0 w-24 h-24 bg-teal-50 rounded-full blur-2xl -mr-12 -mt-12 transition-colors group-hover:bg-teal-100" />
                             <div className="relative z-10 space-y-8">
                                 <div className="flex items-center gap-4">
@@ -297,7 +329,7 @@ const FeedbackPage = () => {
                             </div>
                         </section>
 
-                        <section className="bg-teal-500 rounded-[2.5rem] p-10 text-[#0F172A] space-y-8 shadow-2xl shadow-teal-500/20 relative overflow-hidden group">
+                        <section className="relative overflow-hidden rounded-[2.5rem] bg-teal-500 p-10 text-[#0F172A] shadow-2xl shadow-teal-500/20 group space-y-8">
                             <div className="absolute bottom-0 right-0 p-12 text-[#0F172A]/10 pointer-events-none group-hover:scale-125 transition-transform">
                                 <Heart size={100} />
                             </div>

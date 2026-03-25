@@ -35,7 +35,7 @@ const initialPostForm = {
     responsibilities: '',
     skills: '',
     companyOverview: '',
-    status: 'draft',
+    status: 'pending',
 };
 
 const tabs = [
@@ -58,16 +58,14 @@ const formatDate = (value) => {
 
 const statusTone = (status) => {
     switch (String(status || '').toLowerCase()) {
-        case 'published':
+        case 'approved':
         case 'accepted':
         case 'hired':
             return 'bg-emerald-50 text-emerald-700';
-        case 'draft':
         case 'pending':
         case 'reviewing':
             return 'bg-amber-50 text-amber-700';
         case 'rejected':
-        case 'closed':
             return 'bg-rose-50 text-rose-700';
         default:
             return 'bg-slate-100 text-slate-700';
@@ -114,7 +112,8 @@ export default function HRDashboard() {
         const summary = dashboardData?.summary || {};
         return [
             { label: 'Total Posts', value: summary.totalPosts || 0, tone: 'bg-cyan-50 text-cyan-700' },
-            { label: 'Published Posts', value: summary.publishedPosts || 0, tone: 'bg-emerald-50 text-emerald-700' },
+            { label: 'Approved Posts', value: summary.approvedPosts || 0, tone: 'bg-emerald-50 text-emerald-700' },
+            { label: 'Pending Review', value: summary.pendingPosts || 0, tone: 'bg-amber-50 text-amber-700' },
             { label: 'Pending Applicants', value: summary.pendingApplicants || 0, tone: 'bg-amber-50 text-amber-700' },
             { label: 'Accepted / Hired', value: summary.acceptedApplicants || 0, tone: 'bg-violet-50 text-violet-700' },
         ];
@@ -152,7 +151,7 @@ export default function HRDashboard() {
             responsibilities: Array.isArray(post.responsibilities) ? post.responsibilities.join('\n') : '',
             skills: Array.isArray(post.skills) ? post.skills.join('\n') : '',
             companyOverview: post.companyOverview || '',
-            status: post.status || 'draft',
+            status: post.status || 'pending',
         });
         setActiveTab('posts');
     };
@@ -163,10 +162,10 @@ export default function HRDashboard() {
         try {
             if (editingPostId) {
                 await updateHrPost(editingPostId, postForm);
-                notifySuccess('Internship post updated successfully.', 'Post updated');
+                notifySuccess('Internship post updated and sent back for admin review.', 'Post updated');
             } else {
                 await createHrPost(postForm);
-                notifySuccess('Internship post created successfully.', 'Post created');
+                notifySuccess('Internship post created and sent for admin approval.', 'Post created');
             }
             resetPostForm();
             await loadDashboard();
@@ -249,29 +248,29 @@ export default function HRDashboard() {
 
     return (
         <div className="space-y-8">
-            <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_60%,#14b8a6_100%)] p-8 text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+            <section className="rounded-[2rem] border border-slate-200 bg-[radial-gradient(circle_at_top_right,_rgba(45,212,191,0.16),_transparent_28%),linear-gradient(135deg,#f8fafc_0%,#e0f2fe_52%,#ccfbf1_100%)] p-8 text-slate-900 shadow-[0_24px_80px_rgba(15,23,42,0.08)]">
                 <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
                     <div className="max-w-3xl">
-                        <p className="text-xs font-black uppercase tracking-[0.35em] text-teal-200">Job Giver Workspace</p>
+                        <p className="text-xs font-black uppercase tracking-[0.35em] text-teal-600">Job Giver Workspace</p>
                         <h1 className="mt-4 text-4xl font-black tracking-tight">Manage internship posts, applicants, and hiring responses.</h1>
-                        <p className="mt-4 text-sm font-medium leading-7 text-slate-200">
+                        <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
                             Each registered HR account manages only its own company internship posts, incoming applicants, and hiring decisions from this dashboard.
                         </p>
                     </div>
 
-                    <div className="rounded-[1.75rem] border border-white/10 bg-white/10 p-5 backdrop-blur-md xl:min-w-[320px]">
-                        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-teal-100">Applications Management</p>
-                        <h2 className="mt-3 text-2xl font-black tracking-tight text-white">{companyName}</h2>
-                        <p className="mt-3 text-sm font-medium leading-6 text-slate-200">
+                    <div className="rounded-[1.75rem] border border-white/60 bg-white/70 p-5 backdrop-blur-md shadow-sm xl:min-w-[320px]">
+                        <p className="text-[11px] font-black uppercase tracking-[0.22em] text-teal-600">Applications Management</p>
+                        <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900">{companyName}</h2>
+                        <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
                             Review applicants, send acceptance or rejection responses, and keep hiring activity scoped to this HR account only.
                         </p>
                     </div>
                 </div>
             </section>
 
-            <section className="grid gap-5 md:grid-cols-4">
+            <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-5">
                 {summaryCards.map((metric) => (
-                    <div key={metric.label} className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm">
+                    <div key={metric.label} className="rounded-[1.75rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_18px_45px_rgba(15,23,42,0.08)]">
                         <div className={`inline-flex rounded-2xl px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] ${metric.tone}`}>
                             {metric.label}
                         </div>
@@ -289,7 +288,7 @@ export default function HRDashboard() {
                             onClick={() => setActiveTab(tab.id)}
                             className={`rounded-2xl px-4 py-3 text-sm font-black uppercase tracking-[0.16em] transition ${
                                 activeTab === tab.id
-                                    ? 'bg-[#0F172A] text-white'
+                                    ? 'border border-teal-200 bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] text-white shadow-[0_12px_30px_rgba(20,184,166,0.24)]'
                                     : 'bg-slate-50 text-slate-600 hover:bg-teal-50 hover:text-teal-700'
                             }`}
                         >
@@ -334,7 +333,7 @@ export default function HRDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('posts')}
-                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
                                 >
                                     Manage Posts
                                 </button>
@@ -372,7 +371,7 @@ export default function HRDashboard() {
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('applications')}
-                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
                                 >
                                     Review Applicants
                                 </button>
@@ -408,7 +407,7 @@ export default function HRDashboard() {
 
             {activeTab === 'posts' && (
                 <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-                    <form onSubmit={handleSavePost} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <form onSubmit={handleSavePost} className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                         <div className="flex items-center justify-between gap-4">
                             <div>
                                 <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Internship Post Form</p>
@@ -420,7 +419,7 @@ export default function HRDashboard() {
                                 <button
                                     type="button"
                                     onClick={resetPostForm}
-                                    className="rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-600 transition hover:border-teal-200 hover:text-teal-700"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-600 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
                                 >
                                     Cancel Edit
                                 </button>
@@ -444,7 +443,7 @@ export default function HRDashboard() {
                                         name={name}
                                         value={postForm[name]}
                                         onChange={handlePostFormChange}
-                                        className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                        className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                     />
                                 </label>
                             ))}
@@ -455,7 +454,7 @@ export default function HRDashboard() {
                                     name="internshipType"
                                     value={postForm.internshipType}
                                     onChange={handlePostFormChange}
-                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                 >
                                     {['Full-Time', 'Part-Time', 'Hybrid', 'Remote', 'On-Site'].map((option) => (
                                         <option key={option} value={option}>{option}</option>
@@ -463,19 +462,12 @@ export default function HRDashboard() {
                                 </select>
                             </label>
 
-                            <label className="flex flex-col gap-2">
-                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Status</span>
-                                <select
-                                    name="status"
-                                    value={postForm.status}
-                                    onChange={handlePostFormChange}
-                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                >
-                                    {['draft', 'published', 'closed'].map((option) => (
-                                        <option key={option} value={option}>{option}</option>
-                                    ))}
-                                </select>
-                            </label>
+                            <div className="flex flex-col gap-2">
+                                <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Review Status</span>
+                                <div className="rounded-2xl border border-amber-100 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-700 shadow-inner shadow-amber-100/60">
+                                    HR posts are submitted as pending and become public only after admin approval.
+                                </div>
+                            </div>
 
                             <label className="flex flex-col gap-2 md:col-span-2">
                                 <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Application Deadline</span>
@@ -484,7 +476,7 @@ export default function HRDashboard() {
                                     name="applicationDeadline"
                                     value={postForm.applicationDeadline}
                                     onChange={handlePostFormChange}
-                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                 />
                             </label>
 
@@ -502,7 +494,7 @@ export default function HRDashboard() {
                                         name={name}
                                         value={postForm[name]}
                                         onChange={handlePostFormChange}
-                                        className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                        className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                     />
                                 </label>
                             ))}
@@ -512,7 +504,7 @@ export default function HRDashboard() {
                             <button
                                 type="submit"
                                 disabled={savingPost}
-                                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"
+                                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(20,184,166,0.22)] transition hover:brightness-105"
                             >
                                 {savingPost ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                                 {editingPostId ? 'Update Post' : 'Create Post'}
@@ -520,9 +512,9 @@ export default function HRDashboard() {
                         </div>
                     </form>
 
-                    <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                    <div className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                         <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">My Internship Posts</p>
-                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Manage published and draft openings</h2>
+                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Manage pending, approved, and rejected openings</h2>
 
                         <div className="mt-6 space-y-4">
                             {posts.length === 0 ? (
@@ -531,7 +523,7 @@ export default function HRDashboard() {
                                 </div>
                             ) : (
                                 posts.map((post) => (
-                                    <article key={post._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                    <article key={post._id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm transition hover:border-teal-200 hover:shadow-[0_16px_40px_rgba(15,23,42,0.08)]">
                                         <div className="flex items-start justify-between gap-4">
                                             <div>
                                                 <h3 className="text-xl font-black tracking-tight text-slate-900">{post.title}</h3>
@@ -551,11 +543,11 @@ export default function HRDashboard() {
                                         </div>
 
                                         <div className="mt-5 flex flex-wrap gap-3">
-                                            <button type="button" onClick={() => handleEditPost(post)} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:text-teal-700">
+                                            <button type="button" onClick={() => handleEditPost(post)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
                                                 <Pencil className="h-4 w-4" />
                                                 Edit
                                             </button>
-                                            <button type="button" onClick={() => handleDeletePost(post._id)} className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-rose-600 transition hover:bg-rose-50">
+                                            <button type="button" onClick={() => handleDeletePost(post._id)} className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-rose-600 transition hover:bg-rose-50">
                                                 <Trash2 className="h-4 w-4" />
                                                 Delete
                                             </button>
@@ -576,7 +568,7 @@ export default function HRDashboard() {
                         </div>
                     ) : (
                         groupedPosts.map((post) => (
-                            <article key={post._id} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                            <article key={post._id} className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                                 <div className="flex items-center justify-between gap-4">
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Applications / Applicants</p>
@@ -597,7 +589,7 @@ export default function HRDashboard() {
                                             const isExpanded = expandedApplicationId === application._id;
 
                                             return (
-                                                <div key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                                <div key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
                                                     <div className="flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
                                                         <div className="space-y-3">
                                                             <h3 className="text-lg font-black tracking-tight text-slate-900">{application.internName}</h3>
@@ -635,20 +627,20 @@ export default function HRDashboard() {
                                                                 <button
                                                                     type="button"
                                                                     onClick={() => setExpandedApplicationId((current) => (current === application._id ? '' : application._id))}
-                                                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700"
+                                                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
                                                                 >
                                                                     <Eye className="h-4 w-4" />
                                                                     View
                                                                 </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-emerald-500">
+                                                                <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10b981_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(16,185,129,0.22)] transition hover:brightness-105">
                                                                     <UserCheck className="h-4 w-4" />
                                                                     Accept
                                                                 </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-600 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white transition hover:bg-rose-500">
+                                                                <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#e11d48_0%,#f43f5e_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(244,63,94,0.22)] transition hover:brightness-105">
                                                                     <UserX className="h-4 w-4" />
                                                                     Reject
                                                                 </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:text-teal-700">
+                                                                <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
                                                                     <Send className="h-4 w-4" />
                                                                     Send Offer
                                                                 </button>
@@ -667,7 +659,7 @@ export default function HRDashboard() {
             )}
 
             {activeTab === 'responses' && (
-                <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <section className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                     <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Messages / Responses</p>
                     <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Review sent responses and hiring messages</h2>
 
@@ -678,7 +670,7 @@ export default function HRDashboard() {
                             </div>
                         ) : (
                             responseItems.map((application) => (
-                                <article key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-5">
+                                <article key={application._id} className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm">
                                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                         <div>
                                             <h3 className="text-lg font-black tracking-tight text-slate-900">{application.internName}</h3>
@@ -704,7 +696,7 @@ export default function HRDashboard() {
 
             {responseModal.open && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 px-4">
-                    <div className="w-full max-w-2xl rounded-[2rem] bg-white p-6 shadow-2xl sm:p-8">
+                    <div className="w-full max-w-2xl rounded-[2rem] bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-2xl sm:p-8">
                         <div className="flex items-start justify-between gap-4">
                             <div>
                                 <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Applicant Response</p>
@@ -712,7 +704,7 @@ export default function HRDashboard() {
                                     {responseModal.status === 'rejected' ? 'Send rejection response' : 'Send hiring response'}
                                 </h2>
                             </div>
-                            <button type="button" onClick={() => setResponseModal({ open: false, application: null, status: 'accepted', hrResponseMessage: '', offerLetterUrl: '' })} className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-slate-500">
+                            <button type="button" onClick={() => setResponseModal({ open: false, application: null, status: 'accepted', hrResponseMessage: '', offerLetterUrl: '' })} className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm font-black uppercase tracking-[0.12em] text-slate-500">
                                 Close
                             </button>
                         </div>
@@ -724,7 +716,7 @@ export default function HRDashboard() {
                                     rows={6}
                                     value={responseModal.hrResponseMessage}
                                     onChange={(event) => setResponseModal((current) => ({ ...current, hrResponseMessage: event.target.value }))}
-                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                 />
                             </label>
 
@@ -734,11 +726,11 @@ export default function HRDashboard() {
                                     type="text"
                                     value={responseModal.offerLetterUrl}
                                     onChange={(event) => setResponseModal((current) => ({ ...current, offerLetterUrl: event.target.value }))}
-                                    className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
                                 />
                             </label>
 
-                            <button type="button" onClick={submitResponse} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900">
+                            <button type="button" onClick={submitResponse} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(20,184,166,0.22)] transition hover:brightness-105">
                                 <Send className="h-4 w-4" />
                                 Save Response
                             </button>

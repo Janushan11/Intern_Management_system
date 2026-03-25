@@ -82,6 +82,18 @@ const UserManagement = () => {
         setSelectedUser(null);
     };
 
+    const handleDeleteUser = async (user) => {
+        try {
+            await actions.deleteUser(user.id);
+            showToast(`Node ${user.name} decommissioned from registry`, 'warning', 'User removed');
+            if (selectedUser?.id === user.id) {
+                setSelectedUser(null);
+            }
+        } catch (error) {
+            showToast(error?.response?.data?.message || 'Unable to remove this user from the registry.', 'error', 'Delete failed');
+        }
+    };
+
     // Filter Logic
     const filteredUsers = users.filter(user => {
         const matchesSearch = user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -267,8 +279,7 @@ const UserManagement = () => {
                                                 <button
                                                     onClick={(e) => {
                                                         e.stopPropagation();
-                                                        actions.deleteUser(user.id);
-                                                        showToast(`Node ${user.name} decommissioned from registry`, 'warning', 'User removed');
+                                                        handleDeleteUser(user);
                                                     }}
                                                     className="w-10 h-10 rounded-xl hover:bg-rose-50 text-slate-200 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100 flex items-center justify-center group/btn shadow-sm hover:shadow-md"
                                                     title="Terminate Node"
@@ -382,9 +393,7 @@ const UserManagement = () => {
                                         <div className="flex flex-col gap-4">
                                             <button
                                                 onClick={() => {
-                                                    actions.deleteUser(selectedUser.id);
-                                                    setSelectedUser(null);
-                                                    showToast(`Account for ${selectedUser.name} has been terminated`, 'warning', 'User removed');
+                                                    handleDeleteUser(selectedUser);
                                                 }}
                                                 className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl border border-rose-100 transition-all flex items-center gap-5 group/btn"
                                             >

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getBlogs, updateBlog, deleteBlog } from '../services/api';
+import API, { getBlogs, updateBlog, deleteBlog } from '../services/api';
 import { useEngagement } from '../components/common/GlobalEngagement';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -10,12 +10,15 @@ const Blogs = () => {
     const [loading, setLoading] = useState(true);
     const [blogs, setBlogs] = useState([]);
 
+    const resolveBlogId = (blog) => blog?.raw?._id || blog?._id || blog?.id || '';
+
     const fetchBlogsSnapshot = async () => {
         try {
             const { data } = await getBlogs({ scope: 'all' });
             // Map status to Janushan's UI labels
             const mapped = data.map(b => ({
                 id: b._id,
+                _id: b._id,
                 title: b.title,
                 author: b.author?.name || 'Unknown',
                 date: new Date(b.createdAt).toLocaleDateString(),
@@ -56,12 +59,39 @@ const Blogs = () => {
     const handleDelete = async (blogId) => {
         if (!confirm('Permanent extraction requested. Proceed?')) return;
         try {
+            console.log('[AdminBlogs] delete attempt via helper', {
+                blogId,
+                url: `/api/blogs/${blogId}`,
+            });
             await deleteBlog(blogId);
+            setBlogs((prevBlogs) => prevBlogs.filter((blog) => resolveBlogId(blog) !== blogId));
             showToast('Article purged from system', 'warning', 'Blog deleted');
             fetchBlogsSnapshot();
             setSelectedBlog(null);
         } catch (err) {
-            showToast('Failed to delete article', 'error', 'Delete failed');
+            try {
+                console.warn('[AdminBlogs] helper delete failed, retrying with axios', {
+                    blogId,
+                    helperError: err?.response?.data || err?.message,
+                    url: `/api/blogs/${blogId}`,
+                });
+                await API.delete(`/blogs/${blogId}`);
+                setBlogs((prevBlogs) => prevBlogs.filter((blog) => resolveBlogId(blog) !== blogId));
+                showToast('Article purged from system', 'warning', 'Blog deleted');
+                fetchBlogsSnapshot();
+                setSelectedBlog(null);
+            } catch (fallbackError) {
+                const message =
+                    fallbackError.response?.data?.message ||
+                    err.response?.data?.message ||
+                    'Failed to delete article';
+                console.error('[AdminBlogs] delete failed', {
+                    blogId,
+                    helperError: err?.response?.data || err?.message,
+                    fallbackError: fallbackError?.response?.data || fallbackError?.message,
+                });
+                showToast(message, 'error', 'Delete failed');
+            }
         }
     };
 
@@ -105,7 +135,7 @@ const Blogs = () => {
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                             {blogs.filter(b => activeTab === 'All' || b.status === activeTab).map((blog) => (
-                                <tr key={blog.id} className="group hover:bg-[#F1F7F6]/20 transition-all">
+                                <tr key={resolveBlogId(blog)} className="group hover:bg-[#F1F7F6]/20 transition-all">
                                     <td className="px-8 py-6">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-300 shadow-inner group-hover:bg-white group-hover:text-teal-500 transition-all">
@@ -152,7 +182,7 @@ const Blogs = () => {
                                                 <button
                                                     onClick={(event) => {
                                                         event.stopPropagation();
-                                                        handleDelete(blog.id);
+                                                        handleDelete(resolveBlogId(blog));
                                                     }}
                                                     className="inline-flex h-12 min-w-[120px] items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-white px-4 text-[10px] font-black uppercase tracking-[0.16em] text-rose-600 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 hover:shadow-lg"
                                                 >
@@ -220,14 +250,14 @@ const Blogs = () => {
                                         </h4>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <button
-                                                onClick={() => handleModeration(selectedBlog.id, 'Published')}
+                                                onClick={() => handleModeration(resolveBlogId(selectedBlog), 'Published')}
                                                 className={`min-h-[124px] rounded-3xl border-2 px-6 py-7 transition-all flex flex-col items-center justify-center gap-3 group/opt font-black shadow-sm ${selectedBlog.status === 'Published' ? 'bg-teal-500 border-teal-500 text-white shadow-xl shadow-teal-500/25' : 'bg-white border-slate-200 text-slate-700 hover:-translate-y-0.5 hover:border-teal-300 hover:bg-teal-50 hover:text-teal-700 hover:shadow-xl'}`}
                                             >
                                                 <span className={`material-symbols-outlined text-[28px] ${selectedBlog.status === 'Published' ? 'text-white' : 'group-hover/opt:text-teal-600'}`}>verified</span>
                                                 <span className="text-[11px] font-black uppercase tracking-[0.18em]">Approve Post</span>
                                             </button>
                                             <button
-                                                onClick={() => handleModeration(selectedBlog.id, 'Reported')}
+                                                onClick={() => handleModeration(resolveBlogId(selectedBlog), 'Reported')}
                                                 className={`min-h-[124px] rounded-3xl border-2 px-6 py-7 transition-all flex flex-col items-center justify-center gap-3 group/opt font-black shadow-sm ${selectedBlog.status === 'Reported' ? 'bg-rose-500 border-rose-500 text-white shadow-xl shadow-rose-500/25' : 'bg-white border-slate-200 text-slate-700 hover:-translate-y-0.5 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 hover:shadow-xl'}`}
                                             >
                                                 <span className={`material-symbols-outlined text-[28px] ${selectedBlog.status === 'Reported' ? 'text-white' : 'group-hover/opt:text-rose-600'}`}>cancel</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { deleteBlog, getAdminDashboard, getBlogs, updateBlog } from '../services/api';
+import { deleteAdminUser, deleteBlog, getAdminDashboard, getAdminUsers, getBlogs, updateBlog } from '../services/api';
 
 const getStoredAdminProfile = () => {
     const stored = localStorage.getItem('userInfo');
@@ -43,23 +43,26 @@ export const useDashboardData = () => {
     const [blogs, setBlogs] = useState([]);
     const [notifications, setNotifications] = useState([]);
     const [issues, setIssues] = useState([]);
-    const [users] = useState([]);
+    const [users, setUsers] = useState([]);
     const [profile, setProfile] = useState(getStoredAdminProfile);
 
     const hydrate = async () => {
         setLoading(true);
         try {
-            const [{ data: dashboardData }, { data: allBlogs }] = await Promise.all([
+            const [{ data: dashboardData }, { data: allBlogs }, { data: adminUsers }] = await Promise.all([
                 getAdminDashboard(),
                 getBlogs({ scope: 'all' }),
+                getAdminUsers(),
             ]);
 
             const liveBlogs = Array.isArray(allBlogs) ? allBlogs : [];
+            const liveUsers = Array.isArray(adminUsers) ? adminUsers : [];
             const pendingBlogs = liveBlogs.filter((blog) => blog.status === 'pending');
             const rejectedBlogs = liveBlogs.filter((blog) => blog.status === 'rejected');
 
             setSummary(dashboardData.summary || {});
             setBlogs(liveBlogs);
+            setUsers(liveUsers);
             setNotifications(
                 pendingBlogs.map((blog) => ({
                     id: blog._id,
@@ -139,7 +142,10 @@ export const useDashboardData = () => {
     const updateProfile = (nextProfile) => setProfile((current) => ({ ...current, ...nextProfile }));
     const markNotificationsRead = () =>
         setNotifications((current) => current.map((notification) => ({ ...notification, unread: false })));
-    const deleteUser = () => {};
+    const deleteUser = async (id) => {
+        await deleteAdminUser(id);
+        await hydrate();
+    };
 
     return {
         loading,
