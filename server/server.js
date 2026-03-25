@@ -1,6 +1,6 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const dotenv = require('dotenv');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const authRoutes = require('./routes/authRoutes');
@@ -18,8 +18,6 @@ const User = require('./models/User');
 const Internship = require('./models/Internship');
 const Feedback = require('./models/Feedback');
 const Blog = require('./models/Blog');
-
-dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;

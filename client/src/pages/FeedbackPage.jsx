@@ -1,28 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Star } from 'lucide-react';
+import { Star, MessageSquare, Sparkles, UserRound, Quote, Loader2, Send, ArrowRight, CheckCircle2, Heart } from 'lucide-react';
 import { submitFeedback, getFeedback } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 import { ROLES } from '../utils/authRoles';
 
 const StarRating = ({ value, onChange }) => (
-    <div className="flex gap-2">
+    <div className="flex gap-3">
         {[1, 2, 3, 4, 5].map((star) => (
             <button
                 key={star}
                 type="button"
                 onClick={() => onChange(star)}
                 aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                className="transition-transform hover:scale-110"
+                className="group transition-all hover:scale-125"
             >
-                <Star
-                    className={`h-8 w-8 transition-colors ${
-                        star <= value
-                            ? 'fill-[#F4B400] text-[#F4B400]'
-                            : 'fill-transparent text-slate-400 hover:text-[#F4B400]'
-                    }`}
-                />
+                <div className={`p-2 rounded-xl transition-all ${star <= value ? 'bg-amber-50 shadow-sm' : 'hover:bg-slate-50'}`}>
+                    <Star
+                        className={`h-8 w-8 transition-all ${
+                            star <= value
+                                ? 'fill-[#F4B400] text-[#F4B400] drop-shadow-[0_0_8px_rgba(244,180,0,0.3)]'
+                                : 'fill-transparent text-slate-200 group-hover:text-amber-200'
+                        }`}
+                    />
+                </div>
             </button>
         ))}
     </div>
@@ -80,126 +82,237 @@ const FeedbackPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-page-bg pt-24 pb-12 px-4">
-            <div className="max-w-5xl mx-auto space-y-8">
-                <div>
-                    <h1 className="text-3xl font-bold text-nav-navy tracking-tight">Platform Feedback</h1>
-                    <p className="text-text-secondary mt-2 font-medium">
-                        Read public feedback shared by the Skill Nest community and contribute your own after signing in.
-                    </p>
+        <div className="min-h-screen bg-[#F8FAFC] pt-32 pb-24 px-6 sm:px-10">
+            <div className="max-w-7xl mx-auto space-y-16">
+                {/* Hero Header */}
+                <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr] items-end">
+                    <div className="space-y-6">
+                        <div className="flex items-center gap-3">
+                            <div className="h-2 w-10 bg-teal-500 rounded-full" />
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">Community Intelligence</p>
+                        </div>
+                        <h1 className="text-5xl sm:text-7xl font-black tracking-tighter text-slate-900 font-manrope leading-[0.9]">
+                            Platform <span className="text-teal-600">Feedback</span>
+                        </h1>
+                        <p className="text-sm font-medium text-slate-500 max-w-2xl leading-relaxed">
+                            A transparent ecosystem registry of intern experiences, technical feedback, and professional growth testimonials within the Skill Nest infrastructure.
+                        </p>
+                    </div>
+
+                    {!user && (
+                        <div className="bg-amber-50 border border-amber-100 rounded-[2.5rem] p-8 space-y-4 shadow-sm relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 p-8 text-amber-100/50 pointer-events-none group-hover:rotate-12 transition-transform">
+                                <Sparkles size={60} />
+                            </div>
+                            <div className="relative z-10">
+                                <h3 className="text-xs font-black uppercase tracking-widest text-amber-900 mb-2">Restricted Access</h3>
+                                <p className="text-[11px] font-bold text-amber-900/70 leading-relaxed max-w-[200px]">
+                                    Identity validation required to synchronize your feedback node.
+                                </p>
+                                <Link to="/login" className="inline-flex items-center gap-2 mt-4 text-[10px] font-black uppercase tracking-widest text-amber-900 underline underline-offset-4 hover:text-slate-900 transition-colors">
+                                    Initialize Login <ArrowRight className="w-3 h-3" />
+                                </Link>
+                            </div>
+                        </div>
+                    )}
                 </div>
 
-                {!user && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm font-semibold text-amber-900">
-                        You can view feedback, but only signed-in users can submit feedback.
-                        <Link to="/login" className="ml-2 font-black underline underline-offset-4">Sign in</Link>
-                    </div>
-                )}
-
-                {user?.role === ROLES.INTERN ? (
-                    <form onSubmit={handleSubmit} className="bg-card-white border border-border-gray rounded-3xl p-8 space-y-8 shadow-sm">
-                        <div>
-                            <label className="block text-nav-navy text-sm font-bold mb-3.5">Overall Rating *</label>
-                            <StarRating value={form.rating} onChange={(v) => setForm({ ...form, rating: v })} />
-                        </div>
-                        <div>
-                            <label className="block text-nav-navy text-sm font-bold mb-2.5">Internship Experience *</label>
-                            <textarea
-                                id="feedback-content"
-                                value={form.content}
-                                onChange={(e) => setForm({ ...form, content: e.target.value })}
-                                required
-                                rows={4}
-                                placeholder="Describe your overall internship experience..."
-                                className="w-full bg-white border border-border-gray text-nav-navy placeholder-text-muted rounded-xl px-5 py-4 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 transition-all resize-none font-medium leading-relaxed"
-                            />
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <label className="block text-nav-navy text-sm font-bold mb-2.5">Work Environment</label>
-                                <textarea
-                                    id="feedback-work"
-                                    value={form.workEnvironment}
-                                    onChange={(e) => setForm({ ...form, workEnvironment: e.target.value })}
-                                    rows={3}
-                                    placeholder="Comment on culture, support..."
-                                    className="w-full bg-white border border-border-gray text-nav-navy placeholder-text-muted rounded-xl px-5 py-4 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 transition-all resize-none font-medium"
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-nav-navy text-sm font-bold mb-2.5">Learning Journey</label>
-                                <textarea
-                                    id="feedback-learning"
-                                    value={form.learningJourney}
-                                    onChange={(e) => setForm({ ...form, learningJourney: e.target.value })}
-                                    rows={3}
-                                    placeholder="What did you learn?"
-                                    className="w-full bg-white border border-border-gray text-nav-navy placeholder-text-muted rounded-xl px-5 py-4 text-sm focus:outline-none focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 transition-all resize-none font-medium"
-                                />
-                            </div>
-                        </div>
-                        <button
-                            id="submit-feedback"
-                            type="submit"
-                            disabled={loading}
-                            className="w-full rounded-xl bg-[#14B8A6] py-4 text-sm font-bold tracking-wide text-white transition-all shadow-lg shadow-[#14B8A6]/20 hover:bg-[#0F172A] disabled:opacity-50"
-                        >
-                            {loading ? 'Submitting...' : 'Submit Feedback'}
-                        </button>
-                    </form>
-                ) : (
-                    <div className="bg-card-white border border-border-gray rounded-3xl p-8 shadow-sm">
-                        <h2 className="text-xl font-bold text-nav-navy">Feedback Submission</h2>
-                        <p className="mt-3 text-sm font-medium text-text-secondary">
-                            You can read feedback here, but only signed-in users can submit feedback.
-                        </p>
-                        <Link to="/login" className="inline-flex mt-5 rounded-xl bg-[#14B8A6] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-[#14B8A6]/20 transition hover:bg-[#0F172A]">
-                            Sign In
-                        </Link>
-                    </div>
-                )}
-
-                {!loadingFeedback && (
-                    <div className="pt-2">
-                        <h2 className="text-xl font-bold text-nav-navy mb-5 flex items-center gap-2">
-                            Public Feedback
-                            <span className="px-2 py-0.5 bg-brand-primary/10 text-brand-primary text-xs rounded-full font-bold">
-                                {feedbackEntries.length}
-                            </span>
-                        </h2>
-
-                        {feedbackEntries.length === 0 ? (
-                            <div className="bg-card-white border border-border-gray rounded-2xl p-6 text-sm font-medium text-text-muted">
-                                No public feedback is available yet.
-                            </div>
-                        ) : (
-                            <div className="grid gap-4 md:grid-cols-2">
-                                {feedbackEntries.map((fb) => (
-                                    <div key={fb._id} className="bg-card-white border border-border-gray rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-                                        <div className="flex items-start justify-between gap-3 mb-4">
-                                            <div>
-                                                <p className="text-nav-navy text-sm font-bold">{fb.userName || 'Skill Nest User'}</p>
-                                                <p className="text-[11px] font-bold uppercase tracking-wider text-brand-primary">{fb.role || 'Intern'}</p>
-                                            </div>
-                                            <span className="text-text-muted text-xs font-bold uppercase tracking-wider">
-                                                {new Date(fb.createdAt).toLocaleDateString()}
-                                            </span>
-                                        </div>
-                                        <div className="flex gap-1 mb-4">
-                                            {[1, 2, 3, 4, 5].map((s) => (
-                                                <Star
-                                                    key={s}
-                                                    className={`h-5 w-5 ${s <= fb.rating ? 'fill-[#F4B400] text-[#F4B400]' : 'fill-transparent text-slate-300'}`}
-                                                />
-                                            ))}
-                                        </div>
-                                        <p className="text-text-secondary text-sm font-medium leading-relaxed italic">"{fb.content}"</p>
+                <div className="grid gap-12 lg:grid-cols-[1fr_400px]">
+                    {/* Left Column: Form or Promo */}
+                    <div className="space-y-12">
+                        {user?.role === ROLES.INTERN ? (
+                            <form onSubmit={handleSubmit} className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_32px_120px_rgba(15,23,42,0.06)] space-y-12 relative overflow-hidden group">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-slate-50 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-teal-50 transition-colors" />
+                                
+                                <div className="relative z-10 space-y-12">
+                                    <div>
+                                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 mb-4">New Transmission</p>
+                                        <h2 className="text-3xl font-black tracking-tight text-slate-900 font-manrope uppercase">Compose Insight</h2>
                                     </div>
-                                ))}
+
+                                    <div className="space-y-6">
+                                        <div className="space-y-4">
+                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Architecture Efficiency</label>
+                                            <StarRating value={form.rating} onChange={(v) => setForm({ ...form, rating: v })} />
+                                        </div>
+
+                                        <div className="space-y-4">
+                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Overall Experience Payload</label>
+                                            <textarea
+                                                value={form.content}
+                                                onChange={(e) => setForm({ ...form, content: e.target.value })}
+                                                required
+                                                rows={4}
+                                                placeholder="Synchronizing experience data..."
+                                                className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[2rem] px-8 py-6 text-xs font-medium outline-none focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 transition-all shadow-inner leading-relaxed resize-none"
+                                            />
+                                        </div>
+
+                                        <div className="grid gap-6 md:grid-cols-2">
+                                            <div className="space-y-4">
+                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Environment Culture</label>
+                                                <textarea
+                                                    value={form.workEnvironment}
+                                                    onChange={(e) => setForm({ ...form, workEnvironment: e.target.value })}
+                                                    rows={3}
+                                                    placeholder="Operational dynamics..."
+                                                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
+                                                />
+                                            </div>
+                                            <div className="space-y-4">
+                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Knowledge Acquisition</label>
+                                                <textarea
+                                                    value={form.learningJourney}
+                                                    onChange={(e) => setForm({ ...form, learningJourney: e.target.value })}
+                                                    rows={3}
+                                                    placeholder="Skill delta recording..."
+                                                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        disabled={loading}
+                                        className="group inline-flex w-full items-center justify-center gap-3 rounded-[1.5rem] bg-[#0F172A] px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-teal-500 hover:text-slate-900 disabled:opacity-50 active:scale-95 shadow-xl shadow-slate-200"
+                                    >
+                                        {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+                                        {loading ? 'Transmitting...' : 'Initiate Transmission'}
+                                    </button>
+                                </div>
+                            </form>
+                        ) : (
+                            <div className="bg-slate-900 border border-slate-800 rounded-[3rem] p-12 text-white shadow-2xl relative overflow-hidden group">
+                                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(20,184,166,0.1),transparent_40%)]" />
+                                <div className="relative z-10 space-y-8">
+                                    <div className="h-16 w-16 items-center justify-center rounded-[1.5rem] bg-teal-500 text-slate-900 flex shadow-lg shadow-teal-500/20">
+                                        <MessageSquare className="w-8 h-8" />
+                                    </div>
+                                    <div className="space-y-4">
+                                        <h2 className="text-4xl font-black tracking-tighter leading-none font-manrope uppercase">Share your <br/><span className="text-teal-400">Internship Node.</span></h2>
+                                        <p className="text-sm font-medium leading-7 text-slate-400 max-w-md">
+                                            Contribute to the collective intelligence of the platform by providing verified feedback on your professional progression.
+                                        </p>
+                                    </div>
+                                    {!user && (
+                                        <Link to="/login" className="group inline-flex items-center gap-4 rounded-2xl bg-white px-8 py-4 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-teal-400 active:scale-95">
+                                            Login to Access <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                        </Link>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Public Feedback Grid */}
+                        {!loadingFeedback && (
+                            <div className="space-y-10 pt-12">
+                                <div className="flex items-center justify-between">
+                                    <h2 className="text-2xl font-black tracking-tight text-slate-900 font-manrope uppercase flex items-center gap-4">
+                                        Public Discourse
+                                        <span className="inline-flex items-center justify-center h-7 w-12 bg-teal-50 text-teal-600 rounded-full text-[10px] font-black tracking-widest">
+                                            {feedbackEntries.length}
+                                        </span>
+                                    </h2>
+                                </div>
+
+                                {feedbackEntries.length === 0 ? (
+                                    <div className="bg-white border border-slate-200 rounded-[2.5rem] p-16 text-center shadow-sm">
+                                        <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">No signals detected in the repository.</p>
+                                    </div>
+                                ) : (
+                                    <div className="grid gap-6 md:grid-cols-2">
+                                        {feedbackEntries.map((fb) => (
+                                            <article 
+                                                key={fb._id} 
+                                                className="group bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm hover:border-teal-200 hover:shadow-xl transition-all duration-500 relative overflow-hidden"
+                                            >
+                                                <div className="absolute top-0 right-0 p-8 text-slate-50 pointer-events-none transition-transform group-hover:scale-110">
+                                                    <Quote size={40} />
+                                                </div>
+                                                
+                                                <div className="relative z-10 space-y-6">
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-4">
+                                                            <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
+                                                                {(fb.userName || 'U').charAt(0)}
+                                                            </div>
+                                                            <div>
+                                                                <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Nexus Intern'}</h3>
+                                                                <p className="text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{fb.role || 'Validated'}</p>
+                                                            </div>
+                                                        </div>
+                                                        <div className="flex gap-1">
+                                                            {[1, 2, 3, 4, 5].map((s) => (
+                                                                <Star
+                                                                    key={s}
+                                                                    size={12}
+                                                                    className={`transition-colors ${s <= fb.rating ? 'fill-amber-400 text-amber-400' : 'fill-slate-100 text-slate-100'}`}
+                                                                />
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                    
+                                                    <div className="h-px w-full bg-slate-50" />
+                                                    
+                                                    <p className="text-sm font-medium leading-8 text-slate-600 italic">"{fb.content}"</p>
+                                                    
+                                                    <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-widest text-slate-400">
+                                                        <span>Transmission Date</span>
+                                                        <span>{new Date(fb.createdAt).toLocaleDateString()}</span>
+                                                    </div>
+                                                </div>
+                                            </article>
+                                        ))}
+                                    </div>
+                                )}
                             </div>
                         )}
                     </div>
-                )}
+
+                    {/* Right Column: Meta Info */}
+                    <aside className="space-y-8 lg:sticky lg:top-36">
+                        <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm group overflow-hidden relative">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-teal-50 rounded-full blur-2xl -mr-12 -mt-12 transition-colors group-hover:bg-teal-100" />
+                            <div className="relative z-10 space-y-8">
+                                <div className="flex items-center gap-4">
+                                    <div className="h-12 w-12 rounded-2xl bg-slate-50 text-slate-900 flex items-center justify-center group-hover:bg-[#0F172A] group-hover:text-white transition-all">
+                                        <CheckCircle2 className="h-6 w-6" />
+                                    </div>
+                                    <h2 className="text-xl font-black tracking-tight text-slate-900 font-manrope uppercase">Validation</h2>
+                                </div>
+
+                                <div className="space-y-6">
+                                    {[
+                                        { title: 'Data Sovereignty', desc: 'Interns maintain complete ownership of their qualitative input.' },
+                                        { title: 'Global Visibility', desc: 'Feedback and testimonials are synchronized across the public feed.' },
+                                        { title: 'Verified Profiles', desc: 'Ratings contribute to your architectural standing within the community.' }
+                                    ].map((item, idx) => (
+                                        <div key={idx} className="space-y-2 border-l-2 border-slate-100 pl-6 hover:border-teal-500 transition-colors">
+                                            <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-900">{item.title}</h3>
+                                            <p className="text-[11px] font-medium leading-relaxed text-slate-500">{item.desc}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </section>
+
+                        <section className="bg-teal-500 rounded-[2.5rem] p-10 text-[#0F172A] space-y-8 shadow-2xl shadow-teal-500/20 relative overflow-hidden group">
+                            <div className="absolute bottom-0 right-0 p-12 text-[#0F172A]/10 pointer-events-none group-hover:scale-125 transition-transform">
+                                <Heart size={100} />
+                            </div>
+                            <div className="relative z-10 space-y-6">
+                                <h2 className="text-3xl font-black tracking-tighter leading-none font-manrope uppercase italic">Grow with the Hub.</h2>
+                                <p className="text-[11px] font-black uppercase tracking-widest leading-relaxed opacity-80">
+                                    Your insights help us optimize the internship architecture for future participants.
+                                </p>
+                                <Link to="/register" className="inline-flex items-center gap-3 bg-[#0F172A] text-white rounded-2xl px-8 py-4 text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-colors">
+                                    Join Ecosystem <ArrowRight className="w-4 h-4" />
+                                </Link>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
             </div>
         </div>
     );

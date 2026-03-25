@@ -92,7 +92,6 @@ function App() {
                                         badge="Job Giver Workspace"
                                         navItems={[
                                             { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
-                                            { to: '/blogs', label: 'Blogs', icon: 'article', pageTitle: 'Public Blogs' },
                                         ]}
                                         quickActions={[{ to: '/contact', label: 'Support' }]}
                                     >

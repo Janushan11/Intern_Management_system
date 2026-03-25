@@ -13,6 +13,10 @@ import {
     Target,
     Users,
     UserRoundCheck,
+    ArrowRight,
+    Loader2,
+    CheckCircle2,
+    Quote
 } from 'lucide-react';
 import heroVideo from '../assets/Animated_Interview_GIF_Ready.mp4';
 
@@ -135,249 +139,250 @@ const getInitials = (name = 'User') =>
 
 export default function AboutPage() {
     return (
-        <div className="space-y-8">
-            <section className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+        <div className="space-y-12 bg-[#F8FAFC]">
+            <section className="relative overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)] mx-4 sm:mx-10 mt-8">
                 <video
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover grayscale opacity-40"
                     src={heroVideo}
                     autoPlay
                     loop
                     muted
                     playsInline
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.88)_0%,rgba(18,48,74,0.76)_52%,rgba(20,184,166,0.62)_100%)]" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(56,189,248,0.12),transparent_26%),radial-gradient(circle_at_82%_22%,rgba(45,212,191,0.18),transparent_24%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.92)_0%,rgba(18,48,74,0.85)_52%,rgba(20,184,166,0.7)_100%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(56,189,248,0.15),transparent_30%),radial-gradient(circle_at_82%_22%,rgba(45,212,191,0.2),transparent_28%)]" />
 
-                <div className="relative grid gap-10 px-8 py-12 sm:px-10 lg:grid-cols-[1.2fr_0.8fr] lg:px-14 lg:py-16">
-                    <div className="max-w-3xl">
-                        <p className="text-xs font-black uppercase tracking-[0.32em] text-teal-300">About Skill Nest</p>
-                        <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">
-                            About Skill Nest
-                        </h1>
-                        <p className="mt-5 text-sm font-medium leading-7 text-slate-200 sm:text-base">
-                            Skill Nest is an internship management platform connecting interns, supervisors, and companies through one modern workflow for discovery, growth, collaboration, and progress tracking.
+                <div className="relative grid gap-12 px-8 py-16 sm:px-12 lg:grid-cols-[1.3fr_0.7fr] lg:px-20 lg:py-24 items-center">
+                    <div className="max-w-3xl space-y-8">
+                        <div>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-300 mb-4 opacity-80">System Architecture & Vision</p>
+                            <h1 className="text-5xl sm:text-7xl font-black tracking-tighter leading-[0.9] font-manrope">
+                                About <span className="text-teal-400">Skill Nest</span>
+                            </h1>
+                        </div>
+                        <p className="max-w-2xl text-base font-medium leading-8 text-slate-200 opacity-90 border-l-2 border-teal-500/30 pl-6 italic">
+                            Skill Nest is an advanced internship management ecosystem designed to bridge the gap between academic learning and professional excellence through structured data flows, role-aware dashboards, and real-time collaboration.
                         </p>
 
-                        <div className="mt-8 flex flex-wrap gap-3">
+                        <div className="flex flex-wrap gap-4 pt-4">
                             <Link
                                 to="/internships"
-                                className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-900 transition hover:bg-teal-300"
+                                className="group inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-teal-400 hover:shadow-lg hover:shadow-teal-400/20 active:scale-95"
                             >
                                 <Briefcase className="h-4 w-4" />
-                                Explore Internships
+                                Explore Hub
                             </Link>
                             <Link
                                 to="/register"
-                                className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-white/15"
+                                className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-8 py-4 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-white/10 hover:border-white/40 active:scale-95"
                             >
                                 <Sparkles className="h-4 w-4" />
-                                Get Started
+                                Initialize Node
                             </Link>
                         </div>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                    <div className="grid gap-5">
                         {[
-                            {
-                                icon: Target,
-                                title: 'Focused Workflow',
-                                description: 'A cleaner student-to-company internship journey.',
-                            },
-                            {
-                                icon: UserRoundCheck,
-                                title: 'Supervisor Link',
-                                description: 'Mentoring and guidance built into the platform.',
-                            },
-                            {
-                                icon: Building2,
-                                title: 'Company Ready',
-                                description: 'Better internship posting and engagement flow.',
-                            },
+                            { icon: Target, title: 'Optimized Flow', desc: 'Removing friction from discovery to hiring.' },
+                            { icon: UserRoundCheck, title: 'Mentorship Link', desc: 'Direct verification by industry supervisors.' },
+                            { icon: Building2, title: 'Enterprise Ready', desc: 'Secure, scalable corporate internship nodes.' },
                         ].map((item) => (
-                            <div
-                                key={item.title}
-                                className="rounded-[1.75rem] border border-white/10 bg-white/10 p-5 backdrop-blur-md shadow-[0_18px_40px_rgba(15,23,42,0.16)]"
-                            >
-                                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-teal-200">
-                                    <item.icon className="h-5 w-5" />
+                            <div key={item.title} className="group rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-2xl transition-all hover:bg-white/10 hover:-translate-y-1">
+                                <div className="flex items-center gap-5">
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-teal-400/20 text-teal-300 group-hover:bg-teal-400 group-hover:text-slate-900 transition-colors">
+                                        <item.icon className="h-5 w-5" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-xs font-black uppercase tracking-widest text-white">{item.title}</h2>
+                                        <p className="mt-1 text-[11px] font-medium leading-relaxed text-slate-300 opacity-80">{item.desc}</p>
+                                    </div>
                                 </div>
-                                <h2 className="mt-4 text-base font-black uppercase tracking-wide">{item.title}</h2>
-                                <p className="mt-2 text-sm leading-6 text-slate-200/85">{item.description}</p>
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            <section className="grid gap-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[0.95fr_1.05fr]">
-                <div className="relative overflow-hidden rounded-[1.75rem] bg-slate-100 min-h-[320px]">
-                    <img
-                        src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
-                        alt="Students collaborating"
-                        className="h-full w-full object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />
+            <section className="px-6 sm:px-10 max-w-7xl mx-auto space-y-24 pt-12">
+                {/* Visual Section */}
+                <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] items-center">
+                    <div className="relative group">
+                        <div className="absolute -inset-4 bg-teal-500/10 rounded-[3rem] blur-2xl group-hover:bg-teal-500/20 transition-all duration-700" />
+                        <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-100 aspect-video shadow-2xl">
+                            <img
+                                src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1200&q=80"
+                                alt="Students collaborating"
+                                className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent" />
+                        </div>
+                    </div>
+
+                    <div className="space-y-6">
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Our Philosophy</p>
+                        <h2 className="text-4xl font-black tracking-tight text-slate-900 leading-tight font-manrope">
+                            A platform designed for the <br/><span className="text-teal-600 underline decoration-teal-500/30 underline-offset-8">real-world journey.</span>
+                        </h2>
+                        <div className="space-y-4 text-sm font-medium leading-8 text-slate-600 max-w-xl">
+                            <p>
+                                Skill Nest is not just a portal; it's a integrated infrastructure where interns discover potential, build verified profiles, and collaborate with mentors in a structured, professional environment.
+                            </p>
+                            <p className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm italic text-slate-500 border-l-4 border-l-teal-500">
+                                "Our goal was to eliminate the scattered communication that often plagues internships, centralizing everything from CV building to daily diary tracking into one cohesive node."
+                            </p>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="flex flex-col justify-center">
-                    <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Who We Are</p>
-                    <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">A platform designed around the real internship journey</h2>
-                    <p className="mt-5 text-sm font-medium leading-7 text-slate-600">
-                        Skill Nest helps students discover internships, apply with confidence, manage skills, create better CVs, maintain internship diaries, and stay connected with supervisors and companies through one structured experience.
-                    </p>
-                    <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
-                        Instead of scattered tools and disconnected communication, Skill Nest brings internship discovery, preparation, feedback, and growth into one modern internship management workspace.
-                    </p>
-                </div>
-            </section>
+                {/* Features Grid */}
+                <div className="space-y-12">
+                    <div className="text-center space-y-4">
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Module Infrastructure</p>
+                        <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Comprehensive Toolset</h2>
+                    </div>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Our Mission</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Simplify internships and strengthen student growth</h2>
-                <p className="mt-5 max-w-4xl text-sm font-medium leading-7 text-slate-600">
-                    Our mission is to simplify internship workflows, improve communication between interns, supervisors, and companies, and support student career growth through tools that are practical, role-aware, and easy to use.
-                </p>
-                <div className="mt-6 rounded-[1.5rem] bg-[linear-gradient(135deg,#ecfeff_0%,#f8fafc_100%)] p-5">
-                    <p className="text-sm font-semibold leading-7 text-slate-700">
-                        Skill Nest is built to reduce friction from discovery to progress tracking so students can focus more on learning, readiness, and real-world experience.
-                    </p>
-                </div>
-            </section>
-
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">What We Offer</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Platform features that support the full internship lifecycle</h2>
-
-                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-                    {offerings.map((item) => (
-                        <article
-                            key={item.title}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-200 hover:bg-white"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F172A] text-white">
-                                <item.icon className="h-5 w-5" />
-                            </div>
-                            <h3 className="mt-4 text-lg font-black tracking-tight text-slate-900">{item.title}</h3>
-                            <p className="mt-3 text-sm leading-7 text-slate-600">{item.description}</p>
-                        </article>
-                    ))}
-                </div>
-            </section>
-
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">How Skill Nest Works</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">A simple path from access to progress</h2>
-
-                <div className="mt-8 grid grid-cols-1 gap-5 xl:grid-cols-4">
-                    {journeySteps.map((item) => (
-                        <article
-                            key={item.step}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F172A] text-sm font-black text-white">
-                                {item.step}
-                            </div>
-                            <h3 className="mt-4 text-lg font-black tracking-tight text-slate-900">{item.title}</h3>
-                            <p className="mt-3 text-sm leading-7 text-slate-600">{item.description}</p>
-                        </article>
-                    ))}
+                    <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+                        {offerings.map((item) => (
+                            <article
+                                key={item.title}
+                                className="group relative bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-[0_16px_40px_rgba(15,23,42,0.04)] transition-all duration-500 hover:-translate-y-2 hover:border-teal-200 hover:shadow-[0_24px_55px_rgba(15,23,42,0.1)] overflow-hidden"
+                            >
+                                <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-full blur-2xl -mr-12 -mt-12 group-hover:bg-teal-50 transition-colors" />
+                                <div className="relative z-10 space-y-6">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-xl group-hover:bg-teal-500 group-hover:text-slate-900 transition-all duration-500 group-hover:rotate-12">
+                                        <item.icon className="h-6 w-6" />
+                                    </div>
+                                    <div className="space-y-3">
+                                        <h3 className="text-xl font-black tracking-tight text-slate-900 leading-none font-manrope">{item.title}</h3>
+                                        <p className="text-xs font-medium leading-relaxed text-slate-500 group-hover:text-slate-600 transition-colors">{item.description}</p>
+                                    </div>
+                                    <div className="pt-2">
+                                        <div className="h-1 w-8 bg-slate-100 rounded-full group-hover:w-full group-hover:bg-teal-500 transition-all duration-500" />
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
                 </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Platform Highlights</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Skill Nest at a glance</h2>
+            {/* Pipeline Section */}
+            <section className="bg-slate-900 py-32 relative overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(20,184,166,0.1),transparent_70%)] opacity-50" />
+                <div className="max-w-7xl mx-auto px-10 relative z-10">
+                    <div className="flex flex-col lg:flex-row gap-16 items-center">
+                        <div className="lg:w-1/3 text-white space-y-6">
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Execution Pipeline</p>
+                            <h2 className="text-5xl font-black tracking-tighter leading-none font-manrope">How we <br/><span className="text-teal-400">process</span> growth.</h2>
+                            <p className="text-sm font-medium leading-7 text-slate-400 opacity-80">
+                                Our platform follows a structured progression logic, ensuring every stage of the internship journey is documented, verified, and optimized for professional success.
+                            </p>
+                        </div>
+                        <div className="lg:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            {journeySteps.map((item) => (
+                                <article key={item.step} className="bg-white/5 border border-white/10 rounded-[2.5rem] p-8 backdrop-blur-md transition-all hover:bg-white/10 group">
+                                    <div className="flex items-center justify-between mb-8">
+                                        <div className="text-3xl font-black text-teal-500/30 group-hover:text-teal-400 transition-colors font-manrope">{item.step}</div>
+                                        <div className="h-px grow mx-6 bg-white/5" />
+                                        <div className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                                    </div>
+                                    <h3 className="text-xl font-black tracking-tight text-white mb-3 font-manrope uppercase">{item.title}</h3>
+                                    <p className="text-xs font-medium leading-relaxed text-slate-400 group-hover:text-slate-300 transition-colors">{item.description}</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            </section>
 
-                <div className="mt-8 grid grid-cols-2 gap-5 xl:grid-cols-4">
+            {/* Metrics & Reasoning */}
+            <section className="px-6 sm:px-10 max-w-7xl mx-auto space-y-24 py-12">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
                     {stats.map((item) => (
-                        <article
-                            key={item.label}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 text-center shadow-sm"
-                        >
-                            <p className="text-4xl font-black tracking-tight text-slate-900">{item.value}</p>
-                            <p className="mt-3 text-sm font-bold uppercase tracking-[0.12em] text-teal-700">{item.label}</p>
+                        <article key={item.label} className="bg-white border border-slate-200 rounded-[2rem] p-8 text-center shadow-sm group hover:border-teal-200 transition-all">
+                            <p className="text-5xl font-black tracking-tighter text-slate-900 group-hover:text-teal-600 transition-colors font-manrope font-black">{item.value}</p>
+                            <div className="h-0.5 w-8 bg-slate-100 mx-auto my-4 group-hover:w-12 group-hover:bg-teal-500 transition-all" />
+                            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{item.label}</p>
                         </article>
                     ))}
                 </div>
-            </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Why Choose Skill Nest</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Why this platform stands out</h2>
-
-                <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                     {reasons.map((item) => (
-                        <article
-                            key={item.title}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-                                <item.icon className="h-5 w-5" />
+                        <article key={item.title} className="bg-white border border-slate-200 rounded-[2.5rem] p-10 shadow-sm relative group overflow-hidden">
+                            <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-teal-50/50 rounded-full blur-2xl group-hover:bg-teal-50 transition-all" />
+                            <div className="relative z-10 space-y-6 text-center lg:text-left">
+                                <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-slate-50 text-slate-900 mx-auto lg:ml-0 group-hover:bg-[#0F172A] group-hover:text-white transition-all duration-500 group-hover:scale-110">
+                                    <item.icon className="h-6 w-6" />
+                                </div>
+                                <h3 className="text-2xl font-black tracking-tight text-slate-900 leading-none font-manrope">{item.title}</h3>
+                                <p className="text-sm font-medium leading-7 text-slate-600">{item.description}</p>
                             </div>
-                            <h3 className="mt-4 text-xl font-black tracking-tight text-slate-900">{item.title}</h3>
-                            <p className="mt-3 text-sm leading-7 text-slate-600">{item.description}</p>
                         </article>
                     ))}
                 </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Testimonials</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">What users say about the platform</h2>
+            {/* Testimonials */}
+            <section className="px-6 sm:px-10 max-w-7xl mx-auto py-24">
+                <div className="bg-white border border-slate-200 rounded-[3rem] p-10 sm:p-16 shadow-[0_32px_120px_rgba(15,23,42,0.06)] relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-12 text-slate-100 pointer-events-none">
+                        <Quote size={120} />
+                    </div>
+                    
+                    <div className="relative z-10 space-y-12">
+                        <div className="space-y-4">
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">User Intelligence</p>
+                            <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope">Ecosystem Feedback.</h2>
+                        </div>
 
-                <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-3">
-                    {testimonials.map((item) => (
-                        <article
-                            key={item.name}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                        >
-                            <div className="flex items-center gap-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white">
-                                    {getInitials(item.name)}
-                                </div>
-                                <div>
-                                    <h3 className="text-sm font-black uppercase tracking-[0.12em] text-slate-900">{item.name}</h3>
-                                    <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">{item.role}</p>
-                                </div>
-                            </div>
-
-                            <div className="mt-4 flex items-center gap-1 text-amber-400">
-                                {Array.from({ length: 5 }).map((_, index) => (
-                                    <Star key={`${item.name}-${index}`} className="h-4 w-4 fill-current" />
-                                ))}
-                            </div>
-
-                            <p className="mt-4 text-sm leading-7 text-slate-600">"{item.review}"</p>
-                        </article>
-                    ))}
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                            {testimonials.map((item) => (
+                                <article key={item.name} className="space-y-6 p-8 rounded-[2rem] bg-slate-50/50 border border-slate-100 hover:bg-white hover:shadow-xl transition-all duration-500">
+                                    <div className="flex items-center gap-4">
+                                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xl text-[13px] font-black uppercase">
+                                            {getInitials(item.name)}
+                                        </div>
+                                        <div>
+                                            <h3 className="text-sm font-black uppercase tracking-[0.1em] text-slate-900">{item.name}</h3>
+                                            <p className="mt-1 text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{item.role}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex gap-1 text-amber-400">
+                                        {[...Array(5)].map((_, i) => <Star key={i} size={14} className="fill-current" />)}
+                                    </div>
+                                    <p className="text-sm font-medium leading-7 text-slate-600 italic">"{item.review}"</p>
+                                </article>
+                            ))}
+                        </div>
+                    </div>
                 </div>
             </section>
 
-            <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_52%,#14b8a6_100%)] p-6 text-white shadow-[0_24px_80px_rgba(15,23,42,0.14)] sm:p-8">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="max-w-3xl">
-                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200">Start Today</p>
-                        <h2 className="mt-2 text-3xl font-black tracking-tight">Start your internship journey with Skill Nest today</h2>
-                        <p className="mt-4 text-sm font-medium leading-7 text-slate-200">
-                            Explore opportunities, build your profile, connect with mentors, and move through a more organized internship experience.
-                        </p>
-                    </div>
+            {/* Footer Call to Action */}
+            <section className="px-6 sm:px-10 pb-24">
+                <section className="overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] p-12 text-white shadow-[0_24px_80px_rgba(15,23,42,0.14)] relative">
+                    <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,1)_0%,rgba(18,48,74,0.9)_52%,rgba(20,184,166,0.8)_100%)] opacity-90" />
+                    <div className="relative z-10 flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="max-w-2xl space-y-4">
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Join the Ecosystem</p>
+                            <h2 className="text-4xl font-black tracking-tight leading-none font-manrope">Start your professional <br/>journey today.</h2>
+                            <p className="text-sm font-medium leading-7 text-slate-300 opacity-80">
+                                Initialize your account node to access tailored internships, skill assessment modules, and verified supervisor connections.
+                            </p>
+                        </div>
 
-                    <div className="flex flex-wrap gap-3">
-                        <Link
-                            to="/register"
-                            className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-900 transition hover:bg-teal-300"
-                        >
-                            Register Now
-                        </Link>
-                        <Link
-                            to="/internships"
-                            className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-white/15"
-                        >
-                            Browse Internships
-                        </Link>
+                        <div className="flex flex-wrap gap-4">
+                            <Link to="/register" className="group inline-flex items-center gap-3 rounded-2xl bg-teal-500 px-10 py-5 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-white active:scale-95 shadow-lg shadow-teal-500/20">
+                                Register Node <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                            </Link>
+                            <Link to="/internships" className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-white/10 active:scale-95">
+                                Browse Hub
+                            </Link>
+                        </div>
                     </div>
-                </div>
+                </section>
             </section>
         </div>
     );

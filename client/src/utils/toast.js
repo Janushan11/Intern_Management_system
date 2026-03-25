@@ -62,6 +62,12 @@ export const updateToast = (toastId, variant, message, title, options = {}) =>
         ...options,
     });
 
+export const updateToastToSuccess = (toastId, message, title = 'Success', options) =>
+    updateToast(toastId, 'success', message, title, options);
+
+export const updateToastToError = (toastId, message, title = 'Error', options) =>
+    updateToast(toastId, 'error', message, title, options);
+
 export const dismissToast = (toastId) => toast.dismiss(toastId);
 
 export const notifyByType = (message, type = 'default', title, options) => {
@@ -83,6 +89,8 @@ export const appToast = {
     warning: notifyWarning,
     loading: notifyLoading,
     update: updateToast,
+    updateSuccess: updateToastToSuccess,
+    updateError: updateToastToError,
     dismiss: dismissToast,
     show: notifyByType,
 };

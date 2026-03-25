@@ -9,6 +9,11 @@ import {
     Phone,
     UserRoundCheck,
     Users,
+    ArrowRight,
+    Loader2,
+    Send,
+    HelpCircle,
+    CheckCircle2
 } from 'lucide-react';
 import { submitContactForm } from '../services/api';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
@@ -163,196 +168,231 @@ export default function ContactPage() {
         errors[field] ? <p className="mt-2 text-xs font-bold text-rose-500">{errors[field]}</p> : null;
 
     return (
-        <div className="space-y-8">
-            <section className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+        <div className="space-y-12 bg-[#F8FAFC] pb-20">
+            {/* Hero Section */}
+            <section className="relative overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] text-white shadow-[0_24px_80px_rgba(15,23,42,0.18)] mx-4 sm:mx-10 mt-8">
                 <img
                     src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1600&q=80"
                     alt="Professional team discussion"
-                    className="absolute inset-0 h-full w-full object-cover"
+                    className="absolute inset-0 h-full w-full object-cover opacity-30 grayscale"
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.88)_0%,rgba(18,48,74,0.76)_52%,rgba(20,184,166,0.62)_100%)]" />
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(56,189,248,0.12),transparent_26%),radial-gradient(circle_at_82%_22%,rgba(45,212,191,0.18),transparent_24%)]" />
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,0.95)_0%,rgba(18,48,74,0.85)_52%,rgba(20,184,166,0.7)_100%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(56,189,248,0.15),transparent_30%),radial-gradient(circle_at_82%_22%,rgba(45,212,191,0.2),transparent_28%)]" />
 
-                <div className="relative px-8 py-14 sm:px-10 lg:px-14 lg:py-16">
-                    <p className="text-xs font-black uppercase tracking-[0.32em] text-teal-300">Contact Skill Nest</p>
-                    <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Contact Us</h1>
-                    <p className="mt-5 max-w-3xl text-sm font-medium leading-7 text-slate-200 sm:text-base">
-                        We’d love to hear from you. Reach out for support, inquiries, feedback, or partnership opportunities related to Skill Nest.
+                <div className="relative px-8 py-20 sm:px-12 lg:px-20 lg:py-24 max-w-4xl">
+                    <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-300 mb-4 opacity-80">Connectivity Node</p>
+                    <h1 className="text-5xl sm:text-7xl font-black tracking-tighter leading-[0.9] font-manrope">Contact <span className="text-teal-400">Hub</span></h1>
+                    <p className="mt-8 text-base font-medium leading-8 text-slate-200 opacity-90 border-l-2 border-teal-500/30 pl-6 italic max-w-2xl">
+                        Our specialized support infrastructure is designed to facilitate seamless communication between interns, supervisors, and enterprise partners.
                     </p>
                 </div>
             </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-sm font-medium leading-7 text-slate-600">
-                    Skill Nest welcomes messages from interns, supervisors, HR and job givers, and public users who need help with the platform, internship workflows, technical support, or partnership discussions.
-                </p>
-            </section>
+            <div className="max-w-7xl mx-auto px-6 sm:px-10 space-y-24">
+                {/* Secondary Header / Description */}
+                <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 sm:p-10 shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-teal-50 rounded-full blur-3xl -mr-16 -mt-16 opacity-50 group-hover:bg-teal-100 transition-colors" />
+                    <p className="text-sm font-medium leading-8 text-slate-600 relative z-10 max-w-5xl">
+                        Skill Nest implements a centralized communication protocol for all ecosystem participants. Whether you are an intern seeking guidance, a supervisor monitoring progress, or a corporate partner managing postings, our team is synchronized to assist with technical, operational, and strategic inquiries.
+                    </p>
+                </section>
 
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Contact Info</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Reach the Skill Nest team</h2>
+                {/* Contact Info Cards */}
+                <section className="space-y-12">
+                    <div className="text-center space-y-4">
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Access Points</p>
+                        <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Operational Channels</h2>
+                    </div>
 
-                <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
-                    {contactInfo.map((item) => (
-                        <article
-                            key={item.title}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                        >
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0F172A] text-white">
-                                <item.icon className="h-5 w-5" />
-                            </div>
-                            <h3 className="mt-4 text-lg font-black tracking-tight text-slate-900">{item.title}</h3>
-                            <p className="mt-3 text-sm leading-7 text-slate-600">{item.value}</p>
-                        </article>
-                    ))}
-                </div>
-            </section>
-
-            <section className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-                <div className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                    <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Contact Form</p>
-                    <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Send us a message</h2>
-
-                    <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                            <div>
-                                <label className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Full Name</label>
-                                <input
-                                    type="text"
-                                    name="fullName"
-                                    value={formData.fullName}
-                                    onChange={handleChange}
-                                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                    placeholder="Your full name"
-                                />
-                                {renderError('fullName')}
-                            </div>
-
-                            <div>
-                                <label className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Email</label>
-                                <input
-                                    type="email"
-                                    name="email"
-                                    value={formData.email}
-                                    onChange={handleChange}
-                                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                    placeholder="you@example.com"
-                                />
-                                {renderError('email')}
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                            <div>
-                                <label className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Phone Number</label>
-                                <input
-                                    type="text"
-                                    name="phone"
-                                    value={formData.phone}
-                                    onChange={handleChange}
-                                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                    placeholder="+94 ..."
-                                />
-                                {renderError('phone')}
-                            </div>
-
-                            <div>
-                                <label className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Subject</label>
-                                <input
-                                    type="text"
-                                    name="subject"
-                                    value={formData.subject}
-                                    onChange={handleChange}
-                                    className="mt-2 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                    placeholder="How can we help?"
-                                />
-                                {renderError('subject')}
-                            </div>
-                        </div>
-
-                        <div>
-                            <label className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">Message</label>
-                            <textarea
-                                rows={6}
-                                name="message"
-                                value={formData.message}
-                                onChange={handleChange}
-                                className="mt-2 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
-                                placeholder="Write your question, support request, or message here..."
-                            />
-                            {renderError('message')}
-                        </div>
-
-                        <button
-                            type="submit"
-                            disabled={loading || hasErrors}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
-                        >
-                            {loading ? 'Sending...' : 'Submit Message'}
-                        </button>
-                    </form>
-                </div>
-
-                <div className="space-y-6">
-                    <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Support Categories</p>
-                        <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">Who we help</h2>
-
-                        <div className="mt-6 space-y-4">
-                            {supportCategories.map((item) => (
-                                <article
-                                    key={item.title}
-                                    className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4"
-                                >
-                                    <div className="flex items-start gap-4">
-                                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-teal-700">
-                                            <item.icon className="h-5 w-5" />
-                                        </div>
-                                        <div>
-                                            <h3 className="text-base font-black tracking-tight text-slate-900">{item.title}</h3>
-                                            <p className="mt-2 text-sm leading-6 text-slate-600">{item.description}</p>
-                                        </div>
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+                        {contactInfo.map((item) => (
+                            <article
+                                key={item.title}
+                                className="group relative bg-white border border-slate-200 rounded-[2rem] p-8 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:border-teal-200 hover:shadow-xl group"
+                            >
+                                <div className="space-y-6">
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0F172A] text-white shadow-xl group-hover:bg-teal-500 group-hover:text-slate-950 transition-all duration-500 group-hover:rotate-6">
+                                        <item.icon className="h-6 w-6" />
                                     </div>
-                                </article>
-                            ))}
+                                    <div className="space-y-2">
+                                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 leading-none">{item.title}</h3>
+                                        <p className="text-sm font-black text-slate-900 tracking-tight leading-relaxed font-manrope">{item.value}</p>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Main Interaction Section */}
+                <section className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] items-start">
+                    {/* Form Container */}
+                    <div className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_32px_120px_rgba(15,23,42,0.06)] relative overflow-hidden group">
+                        <div className="relative z-10 space-y-10">
+                            <div>
+                                <p className="text-[10px] font-black uppercase tracking-[0.35em] text-teal-600 mb-2">Transmission Protocol</p>
+                                <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Send Discourse</h2>
+                            </div>
+
+                            <form onSubmit={handleSubmit} className="space-y-6">
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Subject Name</label>
+                                        <input
+                                            type="text"
+                                            name="fullName"
+                                            value={formData.fullName}
+                                            onChange={handleChange}
+                                            className="w-full rounded-[1.5rem] border border-slate-100 bg-slate-50 px-6 py-4 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 shadow-inner"
+                                            placeholder="Identity recorded"
+                                        />
+                                        {renderError('fullName')}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Email Address</label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                            className="w-full rounded-[1.5rem] border border-slate-100 bg-slate-50 px-6 py-4 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 shadow-inner"
+                                            placeholder="network@node.com"
+                                        />
+                                        {renderError('email')}
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                                    <div className="space-y-2">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Phone Sequence</label>
+                                        <input
+                                            type="text"
+                                            name="phone"
+                                            value={formData.phone}
+                                            onChange={handleChange}
+                                            className="w-full rounded-[1.5rem] border border-slate-100 bg-slate-50 px-6 py-4 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 shadow-inner"
+                                            placeholder="+94 ..."
+                                        />
+                                        {renderError('phone')}
+                                    </div>
+
+                                    <div className="space-y-2">
+                                        <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Topic Header</label>
+                                        <input
+                                            type="text"
+                                            name="subject"
+                                            value={formData.subject}
+                                            onChange={handleChange}
+                                            className="w-full rounded-[1.5rem] border border-slate-100 bg-slate-50 px-6 py-4 text-xs font-bold text-slate-900 outline-none transition-all placeholder:text-slate-300 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 shadow-inner"
+                                            placeholder="Help required?"
+                                        />
+                                        {renderError('subject')}
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Discourse Payload</label>
+                                    <textarea
+                                        rows={5}
+                                        name="message"
+                                        value={formData.message}
+                                        onChange={handleChange}
+                                        className="w-full resize-none rounded-[2rem] border border-slate-100 bg-slate-50 px-8 py-6 text-xs font-medium text-slate-700 outline-none transition-all placeholder:text-slate-300 focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 shadow-inner leading-relaxed"
+                                        placeholder="Synchronizing data message..."
+                                    />
+                                    {renderError('message')}
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={loading || hasErrors}
+                                    className="group inline-flex w-full items-center justify-center gap-3 rounded-[1.5rem] bg-[#0F172A] px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-teal-500 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50 active:scale-95 shadow-xl shadow-slate-200"
+                                >
+                                    {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
+                                    {loading ? 'Transmitting...' : 'Initiate Transmission'}
+                                </button>
+                            </form>
                         </div>
-                    </section>
-                </div>
-            </section>
-
-            <section className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">FAQ / Quick Help</p>
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Common support questions</h2>
-
-                <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-2">
-                    {faqItems.map((item) => (
-                        <article
-                            key={item.question}
-                            className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 shadow-sm"
-                        >
-                            <h3 className="text-lg font-black tracking-tight text-slate-900">{item.question}</h3>
-                            <p className="mt-3 text-sm leading-7 text-slate-600">{item.answer}</p>
-                        </article>
-                    ))}
-                </div>
-            </section>
-
-            <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_52%,#14b8a6_100%)] p-6 text-white shadow-[0_24px_80px_rgba(15,23,42,0.14)] sm:p-8">
-                <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="max-w-3xl">
-                        <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200">Need Help?</p>
-                        <h2 className="mt-2 text-3xl font-black tracking-tight">Need help with your internship journey? Contact Skill Nest today.</h2>
-                        <p className="mt-4 text-sm font-medium leading-7 text-slate-200">
-                            Reach out for student support, supervisor coordination, internship posting questions, or general platform assistance.
-                        </p>
                     </div>
 
-                    <div className="inline-flex items-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-900">
-                        <Briefcase className="h-4 w-4" />
-                        Skill Nest Support
+                    {/* Meta Sidebar Info */}
+                    <div className="space-y-8 lg:sticky lg:top-36">
+                        <section className="bg-white border border-slate-200 rounded-[2.5rem] p-8 shadow-sm group">
+                            <div className="flex items-center gap-4 mb-8">
+                                <div className="h-12 w-12 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center">
+                                    <HelpCircle className="h-6 w-6" />
+                                </div>
+                                <h2 className="text-xl font-black tracking-tight text-slate-900 font-manrope uppercase">Role Support</h2>
+                            </div>
+
+                            <div className="space-y-4">
+                                {supportCategories.map((item) => (
+                                    <article
+                                        key={item.title}
+                                        className="group/item relative rounded-2xl border border-slate-100 bg-slate-50/50 p-5 transition-all hover:bg-white hover:border-teal-200 hover:shadow-md"
+                                    >
+                                        <div className="flex items-start gap-4">
+                                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-slate-400 group-hover/item:bg-teal-500 group-hover/item:text-slate-900 transition-all duration-300">
+                                                <item.icon className="h-5 w-5" />
+                                            </div>
+                                            <div>
+                                                <h3 className="text-sm font-black tracking-tight text-slate-900 font-manrope leading-tight">{item.title}</h3>
+                                                <p className="mt-2 text-[11px] font-medium leading-relaxed text-slate-500 opacity-80">{item.description}</p>
+                                            </div>
+                                        </div>
+                                    </article>
+                                ))}
+                            </div>
+                        </section>
                     </div>
-                </div>
-            </section>
+                </section>
+
+                {/* FAQ Section */}
+                <section className="space-y-12">
+                    <div className="text-center space-y-4">
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Knowledge Retrieval</p>
+                        <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Common Discourse</h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {faqItems.map((item) => (
+                            <article
+                                key={item.question}
+                                className="group bg-white border border-slate-200 rounded-[2rem] p-8 shadow-sm transition-all hover:border-teal-200 hover:shadow-md relative overflow-hidden"
+                            >
+                                <div className="absolute top-0 right-0 w-16 h-16 bg-slate-50 rounded-full blur-2xl -mr-8 -mt-8 group-hover:bg-teal-50 transition-colors" />
+                                <div className="relative z-10 space-y-4">
+                                    <h3 className="text-base font-black tracking-tight text-slate-900 font-manrope leading-snug">{item.question}</h3>
+                                    <div className="h-0.5 w-6 bg-slate-100 group-hover:w-full group-hover:bg-teal-500 transition-all duration-700" />
+                                    <p className="text-xs font-medium leading-relaxed text-slate-500 opacity-90">{item.answer}</p>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+
+                {/* Call to Action Card */}
+                <section className="pb-12">
+                    <div className="overflow-hidden rounded-[3rem] border border-slate-200 bg-[#0F172A] p-10 sm:p-12 text-white shadow-[0_24px_80px_rgba(15,23,42,0.12)] relative">
+                        <div className="absolute inset-0 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_52%,#14b8a6_100%)] opacity-80" />
+                        <div className="relative z-10 flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
+                            <div className="max-w-3xl space-y-4">
+                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Node Validation</p>
+                                <h2 className="text-3xl font-black tracking-tight font-manrope leading-tight uppercase">Ready to synchronize with <br/>Skill Nest?</h2>
+                                <p className="text-sm font-medium leading-7 text-slate-200 opacity-80 italic">
+                                    Our support cluster is standing by to ensure your internship node is operating at maximum efficiency.
+                                </p>
+                            </div>
+
+                            <div className="inline-flex items-center gap-4 rounded-[1.5rem] bg-teal-500 px-10 py-5 text-[11px] font-black uppercase tracking-widest text-[#0F172A] shadow-xl shadow-teal-500/10">
+                                <Briefcase className="h-4 w-4" />
+                                Support Synchronized
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
         </div>
     );
 }

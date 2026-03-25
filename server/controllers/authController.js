@@ -41,6 +41,9 @@ const validateRoleSpecificFields = (role, fields) => {
 };
 
 const buildAuthResponse = (user) => {
+    if (!process.env.JWT_SECRET) {
+        console.error('CRITICAL: JWT_SECRET is missing in process.env during buildAuthResponse');
+    }
     const token = jwt.sign(
         {
             id: user._id,
@@ -200,6 +203,7 @@ const loginUser = async (req, res) => {
 
         return res.status(200).json(buildAuthResponse(user));
     } catch (error) {
+        console.error('Login Error:', error);
         return res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
