@@ -76,13 +76,13 @@ const BlogCreatePage = () => {
                             className="group flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-teal-600 transition-colors"
                         >
                             <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-1" />
-                            Return to Feed
+                            Back to Blogs
                         </button>
                         <h1 className="text-4xl sm:text-6xl font-black tracking-tighter text-slate-900 font-manrope leading-[0.9]">
-                            {isEdit ? 'Refine' : 'Compose'} <span className="text-teal-600">{isEdit ? 'Entry' : 'Story'}</span>
+                            {isEdit ? 'Edit' : 'Write'} <span className="text-teal-600">{isEdit ? 'Post' : 'Post'}</span>
                         </h1>
                         <p className="text-sm font-medium text-slate-500 max-w-sm">
-                            {isEdit ? 'Updating your shared insights within the Skill Nest ecosystem.' : 'Share your professional growth and internship journey with the community.'}
+                            {isEdit ? 'Update your blog post.' : 'Share your internship story with the community.'}
                         </p>
                     </div>
 
@@ -93,7 +93,7 @@ const BlogCreatePage = () => {
                             </div>
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Word Count</p>
-                                <p className="text-sm font-black text-slate-900 font-manrope">{form.content.trim().split(/\s+/).filter(Boolean).length} Units</p>
+                                <p className="text-sm font-black text-slate-900 font-manrope">{form.content.trim().split(/\s+/).filter(Boolean).length} Words</p>
                             </div>
                         </div>
                     </div>
@@ -116,14 +116,14 @@ const BlogCreatePage = () => {
                                 <div className="space-y-4">
                                     <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-2">
                                         <Type className="w-3 h-3" />
-                                        Discourse Title
+                                        Post Title
                                     </label>
                                     <input
                                         type="text"
                                         value={form.title}
                                         onChange={(e) => setForm({ ...form, title: e.target.value })}
                                         required
-                                        placeholder="Identity your entry..."
+                                        placeholder="Write your title..."
                                         className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-8 py-6 text-xl font-black font-manrope outline-none focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 transition-all shadow-inner"
                                     />
                                 </div>
@@ -132,14 +132,14 @@ const BlogCreatePage = () => {
                                 <div className="space-y-4">
                                     <label className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 ml-2">
                                         <FileText className="w-3 h-3" />
-                                        Discourse Payload
+                                        Post Content
                                     </label>
                                     <textarea
                                         value={form.content}
                                         onChange={(e) => setForm({ ...form, content: e.target.value })}
                                         required
                                         rows={15}
-                                        placeholder="Synchronizing insights..."
+                                        placeholder="Write your post here..."
                                         className="w-full bg-slate-50 border border-slate-100 text-slate-700 placeholder:text-slate-300 rounded-[2.5rem] px-8 py-8 text-sm font-medium leading-loose outline-none focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 transition-all shadow-inner resize-none"
                                     />
                                 </div>
@@ -154,14 +154,14 @@ const BlogCreatePage = () => {
                                 className="flex-1 group inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-[#0F172A] px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-teal-500 hover:text-slate-900 disabled:opacity-50 active:scale-95 shadow-xl shadow-slate-200"
                             >
                                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : (isEdit ? <Save className="w-4 h-4" /> : <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />)}
-                                {loading ? 'Transmitting...' : (isEdit ? 'Commit Changes' : 'Execute Submission')}
+                                {loading ? 'Saving...' : (isEdit ? 'Save Changes' : 'Submit Post')}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => navigate('/blogs')}
                                 className="rounded-[1.5rem] border border-slate-200 bg-white px-10 py-5 text-[11px] font-black uppercase tracking-widest text-slate-400 transition-all hover:bg-slate-50 hover:text-slate-900 active:scale-95"
                             >
-                                Abort
+                                Cancel
                             </button>
                         </div>
                     </form>
@@ -175,9 +175,9 @@ const BlogCreatePage = () => {
                                         <CheckCircle2 className="w-6 h-6" />
                                     </div>
                                     <div className="space-y-2">
-                                        <h3 className="text-sm font-black uppercase tracking-widest text-teal-400 font-manrope">Approval Logic</h3>
+                                        <h3 className="text-sm font-black uppercase tracking-widest text-teal-400 font-manrope">Review Process</h3>
                                         <p className="text-[11px] font-medium leading-relaxed text-slate-400">
-                                            New entries are queued for administrative review to ensure content quality and maintain ecosystem standards.
+                                            New posts are checked by admins before they are published.
                                         </p>
                                     </div>
                                 </div>

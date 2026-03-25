@@ -240,6 +240,16 @@ const likeBlog = async (req, res) => {
         }
 
         await blog.save();
+        await logActivity(req, {
+            user: req.user,
+            action: 'LIKE_BLOG',
+            module: 'blogs',
+            description: `${req.user.name} liked the blog: ${blog.title}.`,
+            targetType: 'blog',
+            targetId: blog._id,
+            targetLabel: blog.title,
+            status: 'success',
+        });
         const populated = await Blog.findById(blog._id).populate(populateAuthor);
         return res.json(populated);
     } catch (error) {
@@ -267,6 +277,16 @@ const commentBlog = async (req, res) => {
         });
 
         await blog.save();
+        await logActivity(req, {
+            user: req.user,
+            action: 'ADD_COMMENT',
+            module: 'blogs',
+            description: `${req.user.name} commented on the blog: ${blog.title}.`,
+            targetType: 'blog',
+            targetId: blog._id,
+            targetLabel: blog.title,
+            status: 'success',
+        });
         const populated = await Blog.findById(blog._id).populate(populateAuthor);
         return res.json(populated);
     } catch (error) {

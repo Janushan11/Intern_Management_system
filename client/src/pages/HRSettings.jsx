@@ -23,7 +23,7 @@ const emptyForm = {
 const quickActions = [
     { label: 'Workspace', icon: 'dashboard', to: '/hr' },
     { label: 'HR Profile', icon: 'person', active: true },
-    { label: 'Logout / Terminate Session', icon: 'logout', intent: 'danger' },
+    { label: 'Log Out', icon: 'logout', intent: 'danger' },
 ];
 
 const HRSettings = () => {
@@ -55,7 +55,7 @@ const HRSettings = () => {
                     linkedin: data.socialLinks?.linkedin || '',
                 });
             } catch (error) {
-                notifyError('Unable to load the HR profile right now.', 'Profile load failed');
+                notifyError('Could not load the HR profile right now.', 'Profile problem');
             } finally {
                 setLoading(false);
             }
@@ -119,9 +119,9 @@ const HRSettings = () => {
                 jobTitle: data.jobTitle,
             });
 
-            notifySuccess('HR profile details were updated successfully.', 'Profile saved');
+            notifySuccess('HR profile updated.', 'Profile saved');
         } catch (error) {
-            notifyError(error.response?.data?.message || 'Unable to save the HR profile right now.', 'Save failed');
+            notifyError(error.response?.data?.message || 'Could not save the HR profile right now.', 'Save problem');
         } finally {
             setSaving(false);
         }
@@ -132,7 +132,7 @@ const HRSettings = () => {
         if (!file) return;
 
         if (!file.type.startsWith('image/')) {
-            notifyError('Please choose an image file for the HR profile photo.', 'Invalid file');
+            notifyError('Please choose an image for the HR profile photo.', 'Invalid file');
             event.target.value = '';
             return;
         }
@@ -146,7 +146,7 @@ const HRSettings = () => {
             updateUser({ profilePicture: data.profilePicture });
             updateToastToSuccess(toastId, 'HR profile photo updated.', 'Photo saved');
         } catch (error) {
-            updateToastToError(toastId, error.response?.data?.message || 'Unable to upload HR profile photo right now.', 'Upload failed');
+            updateToastToError(toastId, error.response?.data?.message || 'Could not upload the HR profile photo right now.', 'Upload problem');
         } finally {
             event.target.value = '';
         }
@@ -169,7 +169,7 @@ const HRSettings = () => {
         <div className="w-full animate-in fade-in duration-700">
             <div className="mb-10">
                 <h1 className="text-5xl font-black leading-none tracking-tighter text-slate-900 uppercase">HR Profile</h1>
-                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Human resource profile details and account management</p>
+                <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">HR profile details and account settings</p>
             </div>
 
             <form onSubmit={handleSave} className="rounded-[40px] border border-slate-100 bg-white p-8 shadow-sm">
@@ -201,20 +201,20 @@ const HRSettings = () => {
                     <div className="space-y-8">
                         <div id="hr-account-details">
                             <h2 className="text-xl font-black uppercase tracking-tight text-slate-900">HR Account Details</h2>
-                            <p className="mt-2 text-sm font-semibold text-slate-500">Update the HR profile information used across the HR dashboard and company features.</p>
+                            <p className="mt-2 text-sm font-semibold text-slate-500">Update the HR profile information used across the HR dashboard and company pages.</p>
                         </div>
 
                         <div className="grid gap-5 md:grid-cols-2">
                             <Field label="Full Name" name="name" value={form.name} onChange={handleChange} placeholder="Enter HR name" />
-                            <Field label="Email Address" name="email" value={form.email} onChange={handleChange} placeholder="Email address" readOnly />
+                            <Field label="Email" name="email" value={form.email} onChange={handleChange} placeholder="Email address" readOnly />
                             <Field label="Phone Number" name="phone" value={form.phone} onChange={handleChange} placeholder="Add contact number" />
                             <Field label="Location" name="location" value={form.location} onChange={handleChange} placeholder="Add work location" />
                             <Field label="Company Name" name="organization" value={form.organization} onChange={handleChange} placeholder="Add company name" />
                             <Field label="Department" name="department" value={form.department} onChange={handleChange} placeholder="Add department" />
-                            <Field label="HR Division" name="hrDepartment" value={form.hrDepartment} onChange={handleChange} placeholder="Talent acquisition / people operations" />
-                            <Field label="Job Title / Position" name="jobTitle" value={form.jobTitle} onChange={handleChange} placeholder="HR manager / HR executive" />
-                            <Field label="Professional Headline" name="headline" value={form.headline} onChange={handleChange} placeholder="Hiring and people operations headline" className="md:col-span-2" />
-                            <TextAreaField label="About / Bio" name="bio" value={form.bio} onChange={handleChange} placeholder="Add a short HR bio or responsibility summary" className="md:col-span-2" />
+                            <Field label="HR Team" name="hrDepartment" value={form.hrDepartment} onChange={handleChange} placeholder="Recruitment / people team" />
+                            <Field label="Job Title" name="jobTitle" value={form.jobTitle} onChange={handleChange} placeholder="HR manager / HR executive" />
+                            <Field label="Headline" name="headline" value={form.headline} onChange={handleChange} placeholder="Short headline for your HR profile" className="md:col-span-2" />
+                            <TextAreaField label="About / Bio" name="bio" value={form.bio} onChange={handleChange} placeholder="Add a short bio or summary" className="md:col-span-2" />
                             <TextAreaField label="Company Address" name="companyAddress" value={form.companyAddress} onChange={handleChange} placeholder="Add company office address" className="md:col-span-2" rows={4} />
                             <Field label="Industry Type" name="industryType" value={form.industryType} onChange={handleChange} placeholder="Technology / Finance / Healthcare" />
                             <Field label="LinkedIn Profile (Optional)" name="linkedin" value={form.linkedin} onChange={handleChange} placeholder="https://www.linkedin.com/in/hr-profile" />
@@ -223,14 +223,14 @@ const HRSettings = () => {
                         <div className="flex flex-wrap items-center justify-between gap-4 rounded-[28px] border border-slate-100 bg-slate-50 px-6 py-5">
                             <div>
                                 <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">Connected Setting</p>
-                                <p className="mt-2 text-sm font-semibold text-slate-700">This page saves HR profile data using the same real profile flow as the admin settings page.</p>
+                                <p className="mt-2 text-sm font-semibold text-slate-700">This page saves HR profile data using the same profile flow as the admin settings page.</p>
                             </div>
                             <button
                                 type="submit"
                                 disabled={saving}
                                 className="inline-flex min-w-[210px] items-center justify-center rounded-2xl bg-teal-500 px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-lg shadow-teal-500/20 transition-all hover:bg-teal-600 disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {saving ? 'Saving...' : 'Update HR Profile'}
+                                {saving ? 'Saving...' : 'Save HR Profile'}
                             </button>
                         </div>
                     </div>
@@ -276,7 +276,7 @@ const HRSettings = () => {
                         <div className="mt-6 rounded-[24px] border border-slate-200 bg-white px-5 py-5 shadow-sm">
                             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-teal-700">Workspace Status</p>
                             <p className="mt-3 text-sm font-semibold leading-6 text-slate-600">
-                                Your HR account settings are connected to the same profile service used across hiring dashboard features and company-facing workflows.
+                                Your HR account settings are linked to the same profile service used across hiring pages and company tools.
                             </p>
                         </div>
                     </aside>

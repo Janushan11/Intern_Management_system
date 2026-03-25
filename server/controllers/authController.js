@@ -254,16 +254,37 @@ const loginUser = async (req, res) => {
     }
 };
 
+const logoutUser = async (req, res) => {
+    try {
+        if (req.user) {
+            await logActivity(req, {
+                user: req.user,
+                action: 'LOGOUT',
+                module: 'auth',
+                description: `${req.user.name} logged out.`,
+                status: 'success',
+            });
+        }
+        return res.status(200).json({ message: 'Logged out successfully' });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not log out', error: error.message });
+    }
+};
+
 const getCurrentUser = async (req, res) => {
     try {
-        return res.status(200).json(sanitizeUser(req.user));
+        if (!req.user) {
+            return res.status(401).json({ message: 'Not authenticated' });
+        }
+        return res.json(sanitizeUser(req.user));
     } catch (error) {
-        return res.status(500).json({ message: 'Could not load current user', error: error.message });
+        return res.status(500).json({ message: 'Failed to retrieve user', error: error.message });
     }
 };
 
 module.exports = {
     registerUser,
     loginUser,
+    logoutUser,
     getCurrentUser,
 };

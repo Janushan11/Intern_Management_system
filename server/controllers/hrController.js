@@ -269,6 +269,21 @@ const respondToApplication = async (req, res) => {
         application.respondedAt = new Date();
         await application.save();
 
+        await logActivity(req, {
+            user: req.user,
+            action: 'RESPOND_APPLICATION',
+            module: 'internships',
+            description: `${req.user.name} responded to ${application.internName}'s application for "${application.jobTitle || 'internship'}" with status: ${status}.`,
+            targetType: 'internship_application',
+            targetId: application._id,
+            targetLabel: application.internName,
+            status: 'success',
+            metadata: {
+                applicationStatus: status,
+                internId: application.internId,
+            },
+        });
+
         const populated = await InternshipApplication.findById(application._id).populate('internshipId');
         return res.json(populated);
     } catch (error) {

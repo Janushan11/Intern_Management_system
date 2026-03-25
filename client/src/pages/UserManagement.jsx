@@ -8,7 +8,6 @@ const UserManagement = () => {
     const { users, actions } = useDashboardData();
     const { showToast } = useEngagement();
     const [activeTab, setActiveTab] = useState('All Users');
-    const [selectedUser, setSelectedUser] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [roleFilter, setRoleFilter] = useState('All Roles');
     const [statusFilter, setStatusFilter] = useState('Status');
@@ -27,6 +26,23 @@ const UserManagement = () => {
 
     const tabs = ['All Users', 'Interns', 'Companies', 'Supervisors', 'Admins'];
 
+    const isCompanyUser = (user) => ['Company', 'HR'].includes(user.role);
+    const matchesUserTab = (user, tab) => {
+        if (tab === 'All Users') return true;
+        if (tab === 'Interns') return user.role === 'Intern';
+        if (tab === 'Companies') return isCompanyUser(user);
+        if (tab === 'Supervisors') return user.role === 'Supervisor';
+        if (tab === 'Admins') return user.role === 'Admin';
+        return false;
+    };
+
+    const matchesRoleSelection = (user, role) => {
+        if (role === 'All Roles') return true;
+        if (role === 'Interns') return user.role === 'Intern';
+        if (role === 'Companies' || role === 'Company') return isCompanyUser(user);
+        return user.role === role;
+    };
+
     // Validation Logic
     const validateForm = () => {
         const errors = {};
@@ -42,23 +58,42 @@ const UserManagement = () => {
         return Object.keys(errors).length === 0;
     };
 
-    const handleSaveUser = (e) => {
+    const handleSaveUser = async (e) => {
         e.preventDefault();
         if (!validateForm()) {
             showToast('Please fix the errors in the form', 'error');
             return;
         }
 
-        if (editingUser) {
-            showToast(`User ${formData.name} updated successfully`, 'success');
-        } else {
-            showToast(`New user ${formData.name} registered and verified`, 'success');
-        }
+        const roleMap = {
+            'Intern': 'intern',
+            'Company': 'hr',
+            'Supervisor': 'supervisor',
+            'Admin': 'admin'
+        };
 
-        setIsModalOpen(false);
-        setEditingUser(null);
-        setFormData({ name: '', email: '', role: 'Intern', org: '', status: 'Active' });
-        setFormErrors({});
+        const submissionData = {
+            ...formData,
+            role: roleMap[formData.role] || formData.role.toLowerCase()
+        };
+
+        try {
+            if (editingUser) {
+                await actions.updateUser(editingUser.id, submissionData);
+                showToast(`User ${formData.name} updated successfully`, 'success');
+            } else {
+                if (!submissionData.password) submissionData.password = 'SkillNest123!';
+                await actions.createUser(submissionData);
+                showToast(`New user ${formData.name} provisioned successfully`, 'success');
+            }
+
+            setIsModalOpen(false);
+            setEditingUser(null);
+            setFormData({ name: '', email: '', role: 'Intern', org: '', status: 'Active' });
+            setFormErrors({});
+        } catch (error) {
+            showToast(error.response?.data?.message || 'Failed to save user', 'error');
+        }
     };
 
     const openCreateModal = () => {
@@ -79,16 +114,12 @@ const UserManagement = () => {
         });
         setFormErrors({});
         setIsModalOpen(true);
-        setSelectedUser(null);
     };
 
     const handleDeleteUser = async (user) => {
         try {
             await actions.deleteUser(user.id);
             showToast(`Node ${user.name} decommissioned from registry`, 'warning', 'User removed');
-            if (selectedUser?.id === user.id) {
-                setSelectedUser(null);
-            }
         } catch (error) {
             showToast(error?.response?.data?.message || 'Unable to remove this user from the registry.', 'error', 'Delete failed');
         }
@@ -98,8 +129,8 @@ const UserManagement = () => {
     const filteredUsers = users.filter(user => {
         const matchesSearch = user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             user.email.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesTab = activeTab === 'All Users' || user.role + 's' === activeTab || (activeTab === 'Interns' && user.role === 'Intern');
-        const matchesRole = roleFilter === 'All Roles' || user.role === roleFilter || (roleFilter === 'Interns' && user.role === 'Intern');
+        const matchesTab = matchesUserTab(user, activeTab);
+        const matchesRole = matchesRoleSelection(user, roleFilter);
         const matchesStatus = statusFilter === 'Status' || user.status === statusFilter;
 
         return matchesSearch && matchesTab && matchesRole && matchesStatus;
@@ -108,7 +139,7 @@ const UserManagement = () => {
     const metrics = [
         { label: 'TOTAL USERS', value: users.length, trend: '+12% this month', icon: 'group', color: 'text-teal-500', bg: 'bg-teal-50' },
         { label: 'ACTIVE INTERNS', value: users.filter(u => u.role === 'Intern').length, trend: '65% capacity', icon: 'school', color: 'text-emerald-500', bg: 'bg-emerald-50' },
-        { label: 'COMPANIES', value: users.filter(u => u.role === 'Company').length, trend: '14 new this week', icon: 'domain', color: 'text-blue-500', bg: 'bg-blue-50' },
+        { label: 'COMPANIES', value: users.filter(isCompanyUser).length, trend: '14 new this week', icon: 'domain', color: 'text-blue-500', bg: 'bg-blue-50' },
         { label: 'SUPERVISORS', value: users.filter(u => u.role === 'Supervisor').length, trend: '92% Verified', icon: 'badge', color: 'text-orange-500', bg: 'bg-orange-50' },
     ];
 
@@ -116,8 +147,8 @@ const UserManagement = () => {
         <div className="w-full animate-in fade-in duration-700">
             {/* LARGE COMMAND HEADER */}
             <div className="mb-10">
-                <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-[0.8] animate-in slide-in-from-left duration-700">USER REGISTRY</h1>
-                <p className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] ml-1">Centralized Identification and Permission Governance</p>
+                <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-[0.8] animate-in slide-in-from-left duration-700">USERS</h1>
+                <p className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] ml-1">Manage users and access</p>
             </div>
 
             {/* Premium Metrics Grid */}
@@ -184,19 +215,19 @@ const UserManagement = () => {
                     <button
                         onClick={() => {
                             generateUserReportPDF(filteredUsers);
-                            showToast('User record report generated successfully', 'success');
+                            showToast('User report downloaded successfully', 'success');
                         }}
                         className="flex items-center gap-2 text-slate-400 hover:text-teal-600 font-black text-[10px] uppercase tracking-widest transition-all px-2 group"
                     >
                         <span className="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">cloud_download</span>
-                        Export System Records
+                        Download User List
                     </button>
                     <button
                         onClick={openCreateModal}
                         className="flex items-center gap-2 bg-[#0D9488] hover:bg-[#0F766E] text-white font-black px-6 py-3 rounded-2xl text-[10px] uppercase tracking-[0.15em] shadow-[0_10px_20px_-5px_rgba(13,148,136,0.3)] transition-all hover:scale-[1.02] active:scale-95 group"
                     >
                         <span className="material-symbols-outlined text-[18px] group-hover:rotate-90 transition-transform">add</span>
-                        Provision New User
+                        Add New User
                     </button>
                 </div>
             </div>
@@ -226,16 +257,16 @@ const UserManagement = () => {
                         <table className="w-full text-left">
                             <thead className="bg-[#F8FAFC] text-slate-400 text-[10px] font-black tracking-[0.2em] border-b border-slate-50 uppercase">
                                 <tr>
-                                    <th className="px-8 py-5">IDENTIFICATION PROFILE</th>
-                                    <th className="px-8 py-5">GOVERNANCE ROLE</th>
-                                    <th className="px-8 py-5">ORGANIZATION HUB</th>
-                                    <th className="px-8 py-5">TIMESTAMP</th>
-                                    <th className="px-8 py-5 text-right">SYSTEM ACTION</th>
+                                    <th className="px-8 py-5">USER DETAILS</th>
+                                    <th className="px-8 py-5">ROLE</th>
+                                    <th className="px-8 py-5">ORGANIZATION</th>
+                                    <th className="px-8 py-5">DATE</th>
+                                    <th className="px-8 py-5 text-right">ACTIONS</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
                                 {filteredUsers.map((user) => (
-                                    <tr key={user.id} onClick={() => setSelectedUser(user)} className="group hover:bg-[#F1F7F6]/20 transition-all cursor-pointer border-b border-slate-50/50">
+                                    <tr key={user.id} className="group border-b border-slate-50/50 transition-all hover:bg-[#F1F7F6]/20">
                                         <td className="px-8 py-6">
                                             <div className="flex items-center gap-4">
                                                 <div className="relative flex-shrink-0">
@@ -271,8 +302,8 @@ const UserManagement = () => {
                                             <div className="flex justify-end gap-2">
                                                 <button
                                                     onClick={(e) => { e.stopPropagation(); openEditModal(user); }}
-                                                    className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-teal-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm hover:shadow-md"
-                                                    title="Modify Node"
+                                                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 shadow-sm transition-all hover:-translate-y-0.5 hover:border-teal-200 hover:bg-teal-50 hover:text-teal-600 hover:shadow-md group/btn"
+                                                    title="Edit user"
                                                 >
                                                     <span className="material-symbols-outlined text-[20px] group-hover/btn:rotate-12 transition-transform">edit_note</span>
                                                 </button>
@@ -281,8 +312,8 @@ const UserManagement = () => {
                                                         e.stopPropagation();
                                                         handleDeleteUser(user);
                                                     }}
-                                                    className="w-10 h-10 rounded-xl hover:bg-rose-50 text-slate-200 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100 flex items-center justify-center group/btn shadow-sm hover:shadow-md"
-                                                    title="Terminate Node"
+                                                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition-all hover:-translate-y-0.5 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 hover:shadow-md group/btn"
+                                                    title="Delete user"
                                                 >
                                                     <span className="material-symbols-outlined text-[18px]">delete_sweep</span>
                                                 </button>
@@ -297,8 +328,8 @@ const UserManagement = () => {
                             <div className="w-20 h-20 bg-slate-50 rounded-[30px] flex items-center justify-center mb-6 shadow-inner ring-1 ring-slate-100 animate-pulse">
                                 <span className="material-symbols-outlined text-[40px] text-slate-200">person_search</span>
                             </div>
-                            <h4 className="text-sm font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Registry Query Failed</h4>
-                            <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest max-w-[280px]">No nodes found matching the current filtration criteria in the system registry.</p>
+                            <h4 className="text-sm font-black text-slate-400 uppercase tracking-[0.2em] mb-2">No users found</h4>
+                            <p className="text-[10px] font-bold text-slate-300 uppercase tracking-widest max-w-[280px]">No users match your current search or filters.</p>
                         </div>
                     )}
                 </div>
@@ -315,113 +346,6 @@ const UserManagement = () => {
                     </div>
                 </div>
             </div>
-
-            {/* DETAIL DRAWER */}
-            <AnimatePresence>
-                {selectedUser && (
-                    <>
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[100]"
-                            onClick={() => setSelectedUser(null)}
-                        />
-                        <motion.div
-                            initial={{ x: '100%' }}
-                            animate={{ x: 0 }}
-                            exit={{ x: '100%' }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed top-0 right-0 w-[500px] h-full bg-white shadow-2xl z-[101] flex flex-col border-l border-slate-100"
-                        >
-                            <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-[#F8FAFC]">
-                                <div>
-                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">NODE INSIGHT</h2>
-                                    <p className="text-[10px] font-black text-teal-600 uppercase tracking-[0.2em]">Verified Registry Profile</p>
-                                </div>
-                                <button onClick={() => setSelectedUser(null)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-2xl transition-all shadow-sm border border-transparent hover:border-slate-100">
-                                    <span className="material-symbols-outlined">close</span>
-                                </button>
-                            </div>
-
-                            <div className="flex-1 overflow-y-auto custom-scrollbar p-10">
-                                <div className="flex flex-col items-center text-center mb-12 relative">
-                                    <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-48 bg-teal-500/5 blur-[60px] rounded-full -z-10"></div>
-                                    <div className="relative mb-6 group">
-                                        <div className="w-32 h-32 rounded-[40px] ring-[12px] ring-teal-50/50 overflow-hidden shadow-2xl shadow-teal-500/10">
-                                            <img src={selectedUser.avatar} alt={selectedUser.name} className="w-full h-full object-cover" />
-                                        </div>
-                                        <div className={`absolute -bottom-2 -right-2 w-10 h-10 border-[6px] border-white rounded-full ${selectedUser.status === 'Active' ? 'bg-teal-500' : 'bg-slate-300'} shadow-xl`}></div>
-                                    </div>
-                                    <h3 className="text-3xl font-black text-slate-900 mb-1 leading-none uppercase tracking-tighter">{selectedUser.name}</h3>
-                                    <p className="text-[11px] font-black text-slate-400 mb-8 uppercase tracking-[0.25em]">{selectedUser.role} · AUTHORITY NODE</p>
-                                    <div className="flex gap-4">
-                                        <span className="px-5 py-2 bg-teal-50 text-teal-600 text-[10px] font-black uppercase tracking-widest rounded-xl border border-teal-100 shadow-sm">VERIFIED IDENTITY</span>
-                                        <span className="px-5 py-2 bg-blue-50 text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-xl border border-blue-100 shadow-sm">ID: {selectedUser.id}</span>
-                                    </div>
-                                </div>
-
-                                <div className="space-y-12">
-                                    <div>
-                                        <h4 className="text-[11px] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
-                                            CREDENTIAL MAPPING
-                                            <div className="h-[2px] flex-1 bg-slate-50"></div>
-                                        </h4>
-                                        <div className="grid grid-cols-2 gap-6">
-                                            <div className="p-5 bg-slate-50/50 rounded-2xl border border-slate-100 group">
-                                                <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-slate-400 mb-3 shadow-sm group-hover:text-teal-500 transition-colors">
-                                                    <span className="material-symbols-outlined text-[18px]">mail</span>
-                                                </div>
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-tighter mb-0.5">Primary Email</p>
-                                                <p className="text-[13px] font-black text-slate-900 truncate">{selectedUser.email}</p>
-                                            </div>
-                                            <div className="p-5 bg-slate-50/50 rounded-2xl border border-slate-100 group">
-                                                <div className="w-9 h-9 bg-white rounded-xl flex items-center justify-center text-slate-400 mb-3 shadow-sm group-hover:text-teal-500 transition-colors">
-                                                    <span className="material-symbols-outlined text-[18px]">domain</span>
-                                                </div>
-                                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-tighter mb-0.5">Organization</p>
-                                                <p className="text-[13px] font-black text-slate-900 truncate">{selectedUser.org}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <h4 className="text-[11px] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
-                                            ACCOUNT GOVERNANCE
-                                            <div className="h-[2px] flex-1 bg-slate-50"></div>
-                                        </h4>
-                                        <div className="flex flex-col gap-4">
-                                            <button
-                                                onClick={() => {
-                                                    handleDeleteUser(selectedUser);
-                                                }}
-                                                className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl border border-rose-100 transition-all flex items-center gap-5 group/btn"
-                                            >
-                                                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                                                    <span className="material-symbols-outlined text-[20px]">delete_forever</span>
-                                                </div>
-                                                <div className="text-left">
-                                                    <p className="text-[11px] font-black uppercase tracking-widest leading-none mb-1">Termination</p>
-                                                    <p className="text-[9px] font-bold opacity-60 uppercase">Permanently remove node access</p>
-                                                </div>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="p-10 bg-slate-50 border-t border-slate-100 flex gap-4">
-                                <button
-                                    onClick={() => openEditModal(selectedUser)}
-                                    className="flex-1 py-4 bg-white hover:bg-slate-100 text-slate-900 text-xs font-black rounded-2xl border border-slate-100 shadow-sm transition-all uppercase tracking-widest"
-                                >
-                                    Modify Profiling
-                                </button>
-                            </div>
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence>
 
             {/* CREATE / EDIT MODAL */}
             <AnimatePresence>

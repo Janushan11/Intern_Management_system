@@ -21,7 +21,14 @@ const userSchema = new mongoose.Schema(
         role: {
             type: String,
             required: true,
-            enum: ['admin', 'hr', 'supervisor', 'intern'],
+            trim: true,
+            lowercase: true,
+            // Removed enum to support dynamic custom roles
+        },
+        roleId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Role',
+            default: null,
         },
         isActive: {
             type: Boolean,

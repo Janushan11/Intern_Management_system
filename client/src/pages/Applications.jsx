@@ -337,7 +337,7 @@ const Applications = () => {
                                                 className={`col-span-2 p-5 rounded-3xl border-2 transition-all flex items-center justify-center gap-4 group/opt ${selectedApp.status === 'Hired' ? 'bg-slate-900 border-slate-900 text-white shadow-xl' : 'bg-white border-slate-100 hover:border-slate-900 text-slate-400 hover:text-slate-900'}`}
                                             >
                                                 <span className="material-symbols-outlined text-[24px]">task_alt</span>
-                                                <span className="text-[11px] font-black uppercase tracking-widest tracking-[0.2em]">Authorize Placement</span>
+                                                <span className="text-[11px] font-black uppercase tracking-widest tracking-[0.2em]">Mark as Hired</span>
                                             </button>
                                         </div>
                                     </div>
@@ -350,10 +350,10 @@ const Applications = () => {
                                     className="flex-1 py-4 bg-white border border-rose-100 text-rose-500 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-50 transition-all flex items-center justify-center gap-2"
                                 >
                                     <span className="material-symbols-outlined text-[18px]">cancel</span>
-                                    Terminate
+                                    Reject
                                 </button>
                                 <button className="flex-[2] py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
-                                    Send Transmission
+                                    Send Message
                                 </button>
                             </div>
                         </motion.div>

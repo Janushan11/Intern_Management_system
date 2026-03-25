@@ -28,6 +28,7 @@ import InternshipPosts from './pages/InternshipPosts'
 import Login from './pages/Login'
 import ProfilePage from './pages/ProfilePage'
 import Register from './pages/Register'
+import RoleManagement from './pages/RoleManagement'
 import Settings from './pages/Settings'
 import SkillAssessmentPage from './pages/SkillAssessmentPage'
 import SupervisorDashboard from './pages/SupervisorDashboard'
@@ -60,6 +61,7 @@ function App() {
                             <Route path="/admin/internships" element={<AdminLayout><AdminInternships /></AdminLayout>} />
                             <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
                             <Route path="/admin/logs" element={<AdminLayout><AdminLogs /></AdminLayout>} />
+                            <Route path="/admin/roles" element={<AdminLayout><RoleManagement /></AdminLayout>} />
                             <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
                             <Route path="/admin/applications" element={<Navigate to="/admin" replace />} />
                             <Route path="/admin/reports" element={<Navigate to="/admin" replace />} />

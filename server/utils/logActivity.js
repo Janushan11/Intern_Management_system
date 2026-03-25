@@ -55,6 +55,7 @@ const logActivity = async (req, payload = {}) => {
     try {
         const actor = payload.user || req?.user || null;
 
+        // Create the new log
         await SystemLog.create({
             userId: actor?._id || payload.userId || null,
             userName: String(payload.userName || actor?.name || 'Unknown User').trim(),
@@ -70,6 +71,19 @@ const logActivity = async (req, payload = {}) => {
             ipAddress: String(payload.ipAddress || extractIpAddress(req) || '').trim(),
             userAgent: String(payload.userAgent || req?.headers?.['user-agent'] || '').trim(),
         });
+
+        // FIFO Rotation: Keep only the latest 10 logs
+        const logCount = await SystemLog.countDocuments();
+        if (logCount > 10) {
+            const oldestLogs = await SystemLog.find()
+                .sort({ createdAt: 1 })
+                .limit(logCount - 10);
+            
+            const idsToDelete = oldestLogs.map(log => log._id);
+            if (idsToDelete.length > 0) {
+                await SystemLog.deleteMany({ _id: { $in: idsToDelete } });
+            }
+        }
     } catch (error) {
         console.error('Activity log failed:', error.message);
     }

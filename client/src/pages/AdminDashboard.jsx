@@ -11,10 +11,10 @@ const AdminDashboard = () => {
                 <div className="mb-10 rounded-[36px] border border-white/70 bg-white/75 px-8 py-9 shadow-[0_20px_50px_rgba(15,23,42,0.06)] backdrop-blur-sm">
                     <div className="mb-5 h-1.5 w-20 rounded-full bg-gradient-to-r from-teal-500 to-emerald-300" />
                     <h2 className="text-[44px] font-black leading-none tracking-tighter text-slate-950 uppercase">Dashboard</h2>
-                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">Centralized System Analytics and Operational Intelligence</p>
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">Admin overview</p>
                 </div>
                 <div className="rounded-[36px] border border-slate-100 bg-white/80 p-16 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-400 shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
-                    Loading live admin dashboard...
+                    Loading dashboard...
                 </div>
             </div>
         );
@@ -26,13 +26,13 @@ const AdminDashboard = () => {
                 <div className="rounded-[36px] border border-white/70 bg-white/80 px-8 py-9 shadow-[0_20px_50px_rgba(15,23,42,0.06)] backdrop-blur-sm">
                     <div className="mb-5 h-1.5 w-20 rounded-full bg-gradient-to-r from-teal-500 to-emerald-300" />
                     <h2 className="text-[44px] font-black leading-none tracking-tighter text-slate-950 uppercase">Dashboard</h2>
-                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">Live administrative moderation and user overview</p>
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">Users, posts, and activity at a glance</p>
                 </div>
                 <div className="rounded-[36px] border border-slate-200/80 bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(30,41,59,0.96))] px-8 py-8 text-white shadow-[0_24px_60px_rgba(15,23,42,0.22)]">
-                    <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-300">Command Center</p>
-                    <h3 className="mt-4 text-2xl font-black uppercase tracking-tight">Moderation Pulse</h3>
+                    <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-300">Admin Panel</p>
+                    <h3 className="mt-4 text-2xl font-black uppercase tracking-tight">Quick Overview</h3>
                     <p className="mt-4 text-sm font-medium leading-7 text-slate-300">
-                        Review live platform activity, resolve pending approvals, and keep the admin workspace responsive and organized.
+                        Check activity, manage pending items, and keep the platform running smoothly.
                     </p>
                 </div>
             </div>
@@ -58,14 +58,14 @@ const AdminDashboard = () => {
             <div className="mb-12 overflow-hidden rounded-[36px] border border-slate-200/70 bg-white/90 shadow-[0_18px_45px_rgba(15,23,42,0.06)] ring-1 ring-white/60">
                 <div className="flex flex-col gap-5 border-b border-slate-100 bg-[linear-gradient(180deg,rgba(248,250,252,0.95),rgba(255,255,255,0.7))] px-8 py-7 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">Moderation Queue</p>
-                        <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-950">Pending Blog Approvals ({pendingApprovals.length})</h4>
+                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">Blog Review</p>
+                        <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-950">Blogs Waiting for Approval ({pendingApprovals.length})</h4>
                     </div>
                     <button
                         onClick={() => generateDashboardPDF(stats, pendingApprovals, issues)}
                         className="inline-flex items-center justify-center rounded-2xl bg-teal-500 px-6 py-3 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_16px_28px_rgba(20,184,166,0.24)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-600 active:translate-y-0"
                     >
-                        Export Summary
+                        Download Summary
                     </button>
                 </div>
                 <div className="overflow-x-auto">
@@ -127,8 +127,8 @@ const AdminDashboard = () => {
                             <div className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-teal-50 shadow-inner ring-1 ring-teal-100">
                                 <span className="material-symbols-outlined text-[40px] text-teal-400">task_alt</span>
                             </div>
-                            <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">No pending blog approvals right now</p>
-                            <p className="max-w-md text-sm font-medium leading-7 text-slate-400">The moderation queue is clear. New blog submissions will appear here automatically when they require review.</p>
+                            <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">No blogs waiting right now</p>
+                            <p className="max-w-md text-sm font-medium leading-7 text-slate-400">New blog posts will appear here when they need approval.</p>
                         </div>
                     )}
                 </div>
@@ -138,9 +138,9 @@ const AdminDashboard = () => {
                 <div className="min-h-[320px] rounded-[36px] border border-slate-200/70 bg-white/90 p-8 shadow-[0_18px_45px_rgba(15,23,42,0.06)] transition-all duration-300 hover:shadow-[0_26px_55px_rgba(15,23,42,0.08)]">
                     <div className="mb-8 flex items-center justify-between">
                         <div>
-                            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">Activity Feed</p>
-                            <h4 className="mb-1 text-2xl font-black uppercase tracking-tighter leading-none text-slate-950">Live Alerts</h4>
-                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 opacity-60">Real moderation notifications only</p>
+                            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">Recent Activity</p>
+                            <h4 className="mb-1 text-2xl font-black uppercase tracking-tighter leading-none text-slate-950">Alerts</h4>
+                            <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 opacity-60">Latest admin alerts</p>
                         </div>
                         <span className="rounded-full bg-orange-50 px-4 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-orange-600 ring-1 ring-orange-100 shadow-sm">{notifications.length} Pending</span>
                     </div>
@@ -162,8 +162,8 @@ const AdminDashboard = () => {
                         )) : (
                             <div className="flex h-full flex-col items-center justify-center rounded-[28px] border border-dashed border-slate-200 bg-slate-50/70 px-6 py-16 text-center">
                                 <span className="material-symbols-outlined mb-4 text-[48px] text-slate-300">notifications_off</span>
-                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">No live alerts</p>
-                                <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">The platform is quiet right now. Fresh moderation alerts will appear here as soon as activity requires attention.</p>
+                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">No alerts</p>
+                                <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">New alerts will appear here when something needs attention.</p>
                             </div>
                         )}
                     </div>
@@ -172,9 +172,9 @@ const AdminDashboard = () => {
                 <div className="relative overflow-hidden rounded-[36px] border border-slate-800 bg-[linear-gradient(140deg,rgba(15,23,42,1),rgba(30,41,59,0.98))] p-8 shadow-[0_28px_60px_rgba(15,23,42,0.28)] transition-all duration-300 hover:shadow-[0_34px_70px_rgba(15,23,42,0.34)]">
                     <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-rose-500/10 blur-3xl" />
                     <div className="relative z-10 flex h-full flex-col">
-                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-rose-300">Exception Monitor</p>
+                        <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-rose-300">Rejected Items</p>
                         <h4 className="mb-2 text-2xl font-black uppercase tracking-tighter leading-none text-white">Rejected Content</h4>
-                        <p className="mb-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Real moderation outcomes only</p>
+                        <p className="mb-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">Latest rejected items</p>
                         <div className="flex-1 space-y-4">
                             {issues.length > 0 ? issues.map((issue) => (
                                 <div key={issue.id} className="rounded-[26px] border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">
@@ -187,8 +187,8 @@ const AdminDashboard = () => {
                             )) : (
                                 <div className="flex h-full flex-col items-center justify-center rounded-[28px] border border-white/10 bg-white/5 p-8 text-center">
                                     <span className="material-symbols-outlined mb-4 text-[42px] text-slate-500">verified</span>
-                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">No rejected moderation items right now</p>
-                                    <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">Rejected or flagged content will appear here with clear context whenever moderation action is needed.</p>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">No rejected items right now</p>
+                                    <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">Rejected or flagged content will appear here when needed.</p>
                                 </div>
                             )}
                         </div>

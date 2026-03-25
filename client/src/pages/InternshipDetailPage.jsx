@@ -169,7 +169,7 @@ export default function InternshipDetailPage() {
         }
 
         if (user.role !== ROLES.INTERN) {
-            notifyError('Only intern accounts can apply for internships.', 'Unauthorized');
+            notifyError('Only intern accounts can apply for internships.', 'Access denied');
             return;
         }
 

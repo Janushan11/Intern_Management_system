@@ -23,42 +23,42 @@ import heroVideo from '../assets/Animated_Interview_GIF_Ready.mp4';
 const offerings = [
     {
         title: 'Internship Listings',
-        description: 'Browse and discover internship opportunities from trusted organizations across multiple fields.',
+        description: 'Browse internship opportunities from trusted organizations in different fields.',
         icon: Briefcase,
     },
     {
         title: 'Skill Management',
-        description: 'Track growth areas, improve readiness, and build a stronger profile before applying.',
+        description: 'Track your growth, improve your skills, and build a better profile before you apply.',
         icon: ChartNoAxesCombined,
     },
     {
         title: 'CV Builder',
-        description: 'Create polished internship-ready CVs with structured content and better presentation.',
+        description: 'Create clear CVs for internships with helpful sections and easy formatting.',
         icon: FileText,
     },
     {
         title: 'Internship Diary',
-        description: 'Maintain progress notes, daily records, and reflective updates during your internship journey.',
+        description: 'Keep daily notes and progress updates during your internship.',
         icon: NotebookPen,
     },
     {
         title: 'Feedback System',
-        description: 'Share experiences, collect insights, and improve communication between all platform users.',
+        description: 'Share your experience and help improve communication for everyone.',
         icon: MessageSquare,
     },
     {
         title: 'Blog System',
-        description: 'Publish ideas, learning experiences, and internship stories in a collaborative platform space.',
+        description: 'Share ideas, lessons, and internship stories with others.',
         icon: Sparkles,
     },
     {
         title: 'Supervisor Support',
-        description: 'Coordinate with supervisors, track mentoring, and maintain structured guidance throughout placements.',
+        description: 'Stay in touch with supervisors and get support during your internship.',
         icon: UserRoundCheck,
     },
     {
         title: 'Company Internship Posting',
-        description: 'Enable HR and job givers to post opportunities and connect with suitable intern candidates.',
+        description: 'Let HR teams post internships and connect with the right students.',
         icon: Building2,
     },
 ];
@@ -66,23 +66,23 @@ const offerings = [
 const journeySteps = [
     {
         step: '01',
-        title: 'Register / Login',
-        description: 'Students, supervisors, and job givers enter the platform with role-based access and guided navigation.',
+        title: 'Sign Up / Log In',
+        description: 'Students, supervisors, and HR users join the platform and see the right tools for their role.',
     },
     {
         step: '02',
-        title: 'Explore or Post Internships',
-        description: 'Interns browse opportunities while HR and companies publish structured internship openings.',
+        title: 'Find or Post Internships',
+        description: 'Students browse internships while HR teams post new openings.',
     },
     {
         step: '03',
         title: 'Apply and Connect',
-        description: 'Users apply, build their profile, and stay connected with supervisors and platform support channels.',
+        description: 'Users apply, build their profile, and stay connected with supervisors and support.',
     },
     {
         step: '04',
         title: 'Track Progress and Feedback',
-        description: 'Diary updates, skill growth, blogs, and feedback help monitor learning and improve internship outcomes.',
+        description: 'Diaries, skill updates, blogs, and feedback help users follow progress and improve.',
     },
 ];
 
@@ -155,13 +155,13 @@ export default function AboutPage() {
                 <div className="relative grid gap-12 px-8 py-16 sm:px-12 lg:grid-cols-[1.3fr_0.7fr] lg:px-20 lg:py-24 items-center">
                     <div className="max-w-3xl space-y-8">
                         <div>
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-300 mb-4 opacity-80">System Architecture & Vision</p>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-300 mb-4 opacity-80">About the Platform</p>
                             <h1 className="text-5xl sm:text-7xl font-black tracking-tighter leading-[0.9] font-manrope">
                                 About <span className="text-teal-400">Skill Nest</span>
                             </h1>
                         </div>
                         <p className="max-w-2xl text-base font-medium leading-8 text-slate-200 opacity-90 border-l-2 border-teal-500/30 pl-6 italic">
-                            Skill Nest is an advanced internship management ecosystem designed to bridge the gap between academic learning and professional excellence through structured data flows, role-aware dashboards, and real-time collaboration.
+                            Skill Nest is an internship management platform that helps students, supervisors, and HR teams work together in one place.
                         </p>
 
                         <div className="flex flex-wrap gap-4 pt-4">
@@ -170,23 +170,23 @@ export default function AboutPage() {
                                 className="group inline-flex items-center gap-3 rounded-2xl bg-white px-8 py-4 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-teal-400 hover:shadow-lg hover:shadow-teal-400/20 active:scale-95"
                             >
                                 <Briefcase className="h-4 w-4" />
-                                Explore Hub
+                                View Internships
                             </Link>
                             <Link
                                 to="/register"
                                 className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-8 py-4 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-white/10 hover:border-white/40 active:scale-95"
                             >
                                 <Sparkles className="h-4 w-4" />
-                                Initialize Node
+                                Create Account
                             </Link>
                         </div>
                     </div>
 
                     <div className="grid gap-5">
                         {[
-                            { icon: Target, title: 'Optimized Flow', desc: 'Removing friction from discovery to hiring.' },
-                            { icon: UserRoundCheck, title: 'Mentorship Link', desc: 'Direct verification by industry supervisors.' },
-                            { icon: Building2, title: 'Enterprise Ready', desc: 'Secure, scalable corporate internship nodes.' },
+                            { icon: Target, title: 'Easy Process', desc: 'Make the path from search to hiring easier.' },
+                            { icon: UserRoundCheck, title: 'Supervisor Support', desc: 'Stay connected with supervisors during the process.' },
+                            { icon: Building2, title: 'Company Ready', desc: 'A clear system for companies to manage internships.' },
                         ].map((item) => (
                             <div key={item.title} className="group rounded-[2rem] border border-white/10 bg-white/5 p-6 backdrop-blur-xl shadow-2xl transition-all hover:bg-white/10 hover:-translate-y-1">
                                 <div className="flex items-center gap-5">
@@ -220,16 +220,16 @@ export default function AboutPage() {
                     </div>
 
                     <div className="space-y-6 xl:max-w-2xl">
-                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Our Philosophy</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Why We Built It</p>
                         <h2 className="text-4xl font-black tracking-tight text-slate-900 leading-tight font-manrope">
-                            A platform designed for the <br/><span className="text-teal-600 underline decoration-teal-500/30 underline-offset-8">real-world journey.</span>
+                            A platform built for the <br/><span className="text-teal-600 underline decoration-teal-500/30 underline-offset-8">real internship journey.</span>
                         </h2>
                         <div className="max-w-2xl space-y-4 text-sm font-medium leading-8 text-slate-600 xl:text-[15px]">
                             <p>
-                                Skill Nest is not just a portal; it's a integrated infrastructure where interns discover potential, build verified profiles, and collaborate with mentors in a structured, professional environment.
+                                Skill Nest helps students find internships, build their profile, and work with mentors in one clear system.
                             </p>
                             <p className="p-5 bg-white border border-slate-100 rounded-2xl shadow-sm italic text-slate-500 border-l-4 border-l-teal-500">
-                                "Our goal was to eliminate the scattered communication that often plagues internships, centralizing everything from CV building to daily diary tracking into one cohesive node."
+                                "Our goal is to reduce scattered communication by keeping CV building, diaries, and support in one place."
                             </p>
                         </div>
                     </div>
@@ -238,8 +238,8 @@ export default function AboutPage() {
                 {/* Features Grid */}
                 <div className="space-y-12">
                     <div className="space-y-4 text-center">
-                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Module Infrastructure</p>
-                        <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Comprehensive Toolset</h2>
+                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 opacity-80">Main Features</p>
+                        <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope uppercase">Tools You Can Use</h2>
                     </div>
 
                     <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4 2xl:gap-10">
@@ -273,10 +273,10 @@ export default function AboutPage() {
                 <div className="max-w-7xl mx-auto px-10 relative z-10">
                     <div className="flex flex-col lg:flex-row gap-16 items-center">
                         <div className="lg:w-1/3 text-white space-y-6">
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Execution Pipeline</p>
-                            <h2 className="text-5xl font-black tracking-tighter leading-none font-manrope">How we <br/><span className="text-teal-400">process</span> growth.</h2>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">How It Works</p>
+                            <h2 className="text-5xl font-black tracking-tighter leading-none font-manrope">How we <br/><span className="text-teal-400">support</span> progress.</h2>
                             <p className="text-sm font-medium leading-7 text-slate-400 opacity-80">
-                                Our platform follows a structured progression logic, ensuring every stage of the internship journey is documented, verified, and optimized for professional success.
+                                The platform follows a simple step-by-step flow so each part of the internship journey is easier to follow.
                             </p>
                         </div>
                         <div className="lg:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -333,8 +333,8 @@ export default function AboutPage() {
                     
                     <div className="relative z-10 space-y-12">
                         <div className="space-y-4">
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">User Intelligence</p>
-                            <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope">Ecosystem Feedback.</h2>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">User Feedback</p>
+                            <h2 className="text-4xl font-black tracking-tight text-slate-900 font-manrope">What Users Say</h2>
                         </div>
 
                         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -366,19 +366,19 @@ export default function AboutPage() {
                     <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(15,23,42,1)_0%,rgba(18,48,74,0.9)_52%,rgba(20,184,166,0.8)_100%)] opacity-90" />
                     <div className="relative z-10 flex flex-col gap-10 lg:flex-row lg:items-center lg:justify-between">
                         <div className="max-w-2xl space-y-4">
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Join the Ecosystem</p>
-                            <h2 className="text-4xl font-black tracking-tight leading-none font-manrope">Start your professional <br/>journey today.</h2>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-400">Join Skill Nest</p>
+                            <h2 className="text-4xl font-black tracking-tight leading-none font-manrope">Start your internship <br/>journey today.</h2>
                             <p className="text-sm font-medium leading-7 text-slate-300 opacity-80">
-                                Initialize your account node to access tailored internships, skill assessment modules, and verified supervisor connections.
+                                Create your account to explore internships, use student tools, and connect with supervisors.
                             </p>
                         </div>
 
                         <div className="flex flex-wrap gap-4">
                             <Link to="/register" className="group inline-flex items-center gap-3 rounded-2xl bg-teal-500 px-10 py-5 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-white active:scale-95 shadow-lg shadow-teal-500/20">
-                                Register Node <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                                Create Account <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </Link>
                             <Link to="/internships" className="inline-flex items-center gap-3 rounded-2xl border border-white/20 bg-white/5 px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-white/10 active:scale-95">
-                                Browse Hub
+                                Browse Internships
                             </Link>
                         </div>
                     </div>

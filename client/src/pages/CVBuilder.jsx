@@ -33,6 +33,7 @@ import {
 } from '../utils/cvBuilderConfig';
 import {
     buildDraftPayload,
+    clearAutosavedDraft,
     deleteNamedDraft,
     downloadJsonBackup,
     downloadTextSummary,
@@ -58,16 +59,17 @@ import {
 const CVBuilder = () => {
     const { showToast } = useEngagement();
     const restoredDraft = loadAutosavedDraft();
-    const restoredState = restoredDraft ? normalizeImportedDraft(restoredDraft) : null;
 
     // --- State Management ---
-    const [formData, setFormData] = useState(() => restoredState?.formData || createInitialCVData());
-    const [builderSettings, setBuilderSettings] = useState(() => restoredState?.settings || createInitialBuilderSettings());
-    const [draftName, setDraftName] = useState(() => restoredDraft?.meta?.name || 'My Professional CV');
-    const [activeDraftId, setActiveDraftId] = useState(() => restoredDraft?.meta?.draftId || null);
+    const [formData, setFormData] = useState(() => createInitialCVData());
+    const [builderSettings, setBuilderSettings] = useState(() => createInitialBuilderSettings());
+    const [draftName, setDraftName] = useState('My Professional CV');
+    const [activeDraftId, setActiveDraftId] = useState(null);
     const [namedDrafts, setNamedDrafts] = useState(() => listNamedDrafts());
-    const [saveStatus, setSaveStatus] = useState(restoredDraft ? 'Draft restored' : 'Local autosave ready');
-    const [lastSavedAt, setLastSavedAt] = useState(restoredDraft?.savedAt || null);
+    const [availableAutosave, setAvailableAutosave] = useState(() => restoredDraft);
+    const [sessionStarted, setSessionStarted] = useState(() => !restoredDraft);
+    const [saveStatus, setSaveStatus] = useState(restoredDraft ? 'Saved draft ready' : 'Local autosave ready');
+    const [lastSavedAt, setLastSavedAt] = useState(null);
 
     const [activeSection, setActiveSection] = useState('personal');
     const [showCustomizationPanel, setShowCustomizationPanel] = useState(false);
@@ -83,11 +85,55 @@ const CVBuilder = () => {
     const onePageGuidance = getOnePageGuidance(formData, builderSettings);
     const visibleOrderedSections = getVisibleOrderedSections(formData, builderSettings);
 
+    const startFreshCvSession = () => {
+        setFormData(createInitialCVData());
+        setBuilderSettings(createInitialBuilderSettings());
+        setDraftName('My Professional CV');
+        setActiveDraftId(null);
+        setFormErrors({});
+        setAvailableAutosave(null);
+        setLastSavedAt(null);
+        setSaveStatus('New CV started');
+        setSessionStarted(true);
+        clearAutosavedDraft();
+    };
+
+    const ensureDraftSessionStarted = () => {
+        if (sessionStarted) return;
+
+        setSessionStarted(true);
+        setAvailableAutosave(null);
+        setActiveDraftId(null);
+        setLastSavedAt(null);
+        setSaveStatus('New CV started');
+        clearAutosavedDraft();
+    };
+
+    const handleAutosaveOpen = () => {
+        if (!availableAutosave) {
+            showToast('No saved draft was found.', 'error');
+            return;
+        }
+
+        const normalized = normalizeImportedDraft(availableAutosave);
+        setFormData(mergeWithInitialCVData(normalized.formData));
+        setBuilderSettings(mergeWithInitialBuilderSettings(normalized.settings));
+        setDraftName(availableAutosave.meta?.name || 'My Professional CV');
+        setActiveDraftId(availableAutosave.meta?.draftId || null);
+        setFormErrors({});
+        setLastSavedAt(availableAutosave.savedAt || null);
+        setSaveStatus(`Opened "${availableAutosave.meta?.name || 'Saved Draft'}"`);
+        setSessionStarted(true);
+        showToast('Saved draft opened.', 'success');
+    };
+
     const updateBuilderSetting = (key, value) => {
+        ensureDraftSessionStarted();
         setBuilderSettings((prev) => ({ ...prev, [key]: value }));
     };
 
     const updateSectionVisibility = (sectionId, value) => {
+        ensureDraftSessionStarted();
         setBuilderSettings((prev) => ({
             ...prev,
             sectionVisibility: {
@@ -168,6 +214,7 @@ const CVBuilder = () => {
     };
 
     const updatePersonal = (field, value) => {
+        ensureDraftSessionStarted();
         setFormData((prev) => {
             const nextData = {
                 ...prev,
@@ -183,6 +230,7 @@ const CVBuilder = () => {
     };
 
     const updateSkills = (field, value) => {
+        ensureDraftSessionStarted();
         setFormData((prev) => {
             const nextData = {
                 ...prev,
@@ -199,6 +247,7 @@ const CVBuilder = () => {
     };
 
     const updateArrayField = (section, id, field, value) => {
+        ensureDraftSessionStarted();
         setFormData((prev) => {
             const nextSection = prev[section].map((item) => {
                 if (item.id !== id) return item;
@@ -227,6 +276,7 @@ const CVBuilder = () => {
     };
 
     const addArrayItem = (section, template) => {
+        ensureDraftSessionStarted();
         setFormData(prev => {
             const nextData = {
                 ...prev,
@@ -239,6 +289,7 @@ const CVBuilder = () => {
     };
 
     const duplicateArrayItem = (section, id) => {
+        ensureDraftSessionStarted();
         setFormData((prev) => {
             const itemToDuplicate = prev[section].find((item) => item.id === id);
             if (!itemToDuplicate) return prev;
@@ -260,6 +311,7 @@ const CVBuilder = () => {
     };
 
     const removeArrayItem = (section, id) => {
+        ensureDraftSessionStarted();
         setFormData(prev => {
             const nextData = {
                 ...prev,
@@ -277,11 +329,23 @@ const CVBuilder = () => {
     };
 
     const handleDraftSave = () => {
+        ensureDraftSessionStarted();
         const record = saveNamedDraft(draftName, buildDraftPayload(formData, builderSettings, { draftId: activeDraftId, name: draftName }));
         setActiveDraftId(record.id);
         setNamedDrafts(listNamedDrafts());
         setSaveStatus(`Saved as "${record.name}"`);
         showToast(`Saved draft: ${record.name}`, 'success');
+    };
+
+    const handleSaveAsNew = () => {
+        ensureDraftSessionStarted();
+        const nextName = `${draftName} (Copy)`;
+        const record = saveNamedDraft(nextName, buildDraftPayload(formData, builderSettings, { draftId: null, name: nextName }));
+        setActiveDraftId(record.id);
+        setDraftName(record.name);
+        setNamedDrafts(listNamedDrafts());
+        setSaveStatus(`New copy: "${record.name}"`);
+        showToast(`Created new copy: ${record.name}`, 'success');
     };
 
     const handleDraftLoad = (draftId) => {
@@ -298,7 +362,10 @@ const CVBuilder = () => {
         setActiveDraftId(draftId);
         setNamedDrafts(listNamedDrafts());
         setFormErrors({});
+        setAvailableAutosave(null);
+        setLastSavedAt(payload.savedAt || null);
         setSaveStatus(`Loaded draft "${payload.meta?.name || 'CV'}"`);
+        setSessionStarted(true);
         showToast('Draft loaded successfully.', 'success');
     };
 
@@ -339,6 +406,9 @@ const CVBuilder = () => {
             setDraftName(parsed.meta?.name || file.name.replace(/\.json$/i, ''));
             setActiveDraftId(parsed.meta?.draftId || null);
             setFormErrors({});
+            setAvailableAutosave(null);
+            setLastSavedAt(parsed.savedAt || null);
+            setSessionStarted(true);
             showToast('JSON draft imported successfully.', 'success');
         } catch (error) {
             showToast('Could not import that JSON file.', 'error');
@@ -362,6 +432,10 @@ const CVBuilder = () => {
     };
 
     useEffect(() => {
+        if (!sessionStarted) {
+            return undefined;
+        }
+
         const payload = buildDraftPayload(formData, builderSettings, { draftId: activeDraftId, name: draftName });
         setSaveStatus('Saving draft...');
         const timer = window.setTimeout(() => {
@@ -371,7 +445,7 @@ const CVBuilder = () => {
         }, 700);
 
         return () => window.clearTimeout(timer);
-    }, [formData, builderSettings, activeDraftId, draftName]);
+    }, [formData, builderSettings, activeDraftId, draftName, sessionStarted]);
 
     const handleProfilePhotoChange = (e) => {
         const file = e.target.files?.[0];
@@ -517,25 +591,32 @@ const CVBuilder = () => {
             return;
         }
 
-        showToast('Generating your CV...', 'info');
+        showToast('Processing images and layout...', 'info');
         const exportData = await buildExportPayload();
+        
+        showToast('Generating PDF document...', 'info');
         setTimeout(() => {
-            generateCVPDF(exportData, {
-                themeColor,
-                template: builderSettings.selectedTemplate,
-                fontFamily: builderSettings.fontFamily,
-                headingFontSize: builderSettings.headingFontSize,
-                bodyFontSize: builderSettings.bodyFontSize,
-                pageSize: builderSettings.pageSize,
-                sectionOrder: builderSettings.sectionOrder,
-                sectionVisibility: builderSettings.sectionVisibility,
-                exportMode: builderSettings.exportMode,
-                photoShape: builderSettings.photoShape,
-                cvMode: builderSettings.cvMode,
-                fileName: sanitizeFilename(builderSettings.exportFileName || formData.personal.fullName || draftName),
-            });
-            showToast('CV Downloaded Successfully', 'success');
-        }, 1500);
+            try {
+                generateCVPDF(exportData, {
+                    themeColor,
+                    template: builderSettings.selectedTemplate,
+                    fontFamily: builderSettings.fontFamily,
+                    headingFontSize: builderSettings.headingFontSize,
+                    bodyFontSize: builderSettings.bodyFontSize,
+                    pageSize: builderSettings.pageSize,
+                    sectionOrder: builderSettings.sectionOrder,
+                    sectionVisibility: builderSettings.sectionVisibility,
+                    exportMode: builderSettings.exportMode,
+                    photoShape: builderSettings.photoShape,
+                    cvMode: builderSettings.cvMode,
+                    fileName: sanitizeFilename(builderSettings.exportFileName || formData.personal.fullName || draftName),
+                });
+                showToast('CV Downloaded Successfully', 'success');
+            } catch (err) {
+                console.error('PDF Generation Error:', err);
+                showToast('Failed to generate PDF. Please check your data.', 'error');
+            }
+        }, 1200);
     };
 
     // --- UI Sections ---
@@ -679,6 +760,28 @@ const CVBuilder = () => {
                             <p className="text-sm font-black text-slate-900">{saveStatus}</p>
                             <p className="text-xs font-semibold text-slate-500">{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString() : 'Not yet'}</p>
                         </div>
+                        {availableAutosave && !sessionStarted && (
+                            <div className="mt-4 rounded-[20px] border border-teal-100 bg-teal-50/70 p-4">
+                                <p className="text-xs font-black text-slate-900">A saved draft is ready.</p>
+                                <p className="mt-1 text-xs font-medium text-slate-500">
+                                    Open it when you want, or start a new CV instead.
+                                </p>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <button
+                                        onClick={handleAutosaveOpen}
+                                        className="px-3 py-2 rounded-xl bg-white border border-teal-200 text-xs font-black uppercase tracking-wide text-teal-700"
+                                    >
+                                        Open Saved Draft
+                                    </button>
+                                    <button
+                                        onClick={startFreshCvSession}
+                                        className="px-3 py-2 rounded-xl bg-slate-900 text-xs font-black uppercase tracking-wide text-white"
+                                    >
+                                        Start New CV
+                                    </button>
+                                </div>
+                            </div>
+                        )}
                     </div>
                 </div>
 
@@ -690,12 +793,33 @@ const CVBuilder = () => {
                         </div>
                         <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">{namedDrafts.length} saved</span>
                     </div>
-                    <input
-                        value={draftName}
-                        onChange={(e) => setDraftName(e.target.value)}
-                        className="w-full bg-slate-50 border-2 border-transparent rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-slate-300"
-                        placeholder="Software Engineer CV"
-                    />
+                    <div className="flex gap-2">
+                        <input
+                            value={draftName}
+                            onChange={(e) => {
+                                ensureDraftSessionStarted();
+                                setDraftName(e.target.value);
+                            }}
+                            className="flex-1 bg-slate-50 border-2 border-transparent rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-slate-300"
+                            placeholder="Software Engineer CV"
+                        />
+                        <button 
+                            onClick={handleDraftSave}
+                            className="px-4 py-3 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center gap-2"
+                            title="Save changes to this draft"
+                        >
+                            <span className="material-symbols-outlined text-[16px]">save</span>
+                            Save
+                        </button>
+                        <button 
+                            onClick={handleSaveAsNew}
+                            className="px-4 py-3 bg-white border-2 border-slate-100 text-slate-600 rounded-2xl text-xs font-black uppercase tracking-widest hover:border-slate-300 transition-all flex items-center gap-2"
+                            title="Save as a new draft copy"
+                        >
+                            <span className="material-symbols-outlined text-[16px]">library_add</span>
+                            New Copy
+                        </button>
+                    </div>
                     <div className="mt-4 space-y-3 max-h-40 overflow-y-auto custom-scrollbar">
                         {namedDrafts.length === 0 ? (
                             <p className="text-sm font-medium text-slate-400">No named drafts yet. Save one to switch between CV versions.</p>
@@ -1449,7 +1573,7 @@ const CVBuilder = () => {
                                             className="w-full py-6 border-4 border-dashed border-slate-50 rounded-[40px] text-slate-300 hover:text-[#14B8A6] hover:border-teal-100 hover:bg-teal-50/20 transition-all font-bold text-[1rem] uppercase tracking-widest flex items-center justify-center gap-4 group focus:outline-none"
                                         >
                                             <span className="material-symbols-outlined text-[24px] group-hover:rotate-180 transition-transform duration-500 text-teal-500">rocket_launch</span>
-                                            Initialize Project Node
+                                            Add Project
                                         </button>
                                     </div>
                                 )}

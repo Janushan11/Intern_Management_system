@@ -160,6 +160,112 @@ const deleteAdminUser = async (req, res) => {
     }
 };
 
+const createAdminUser = async (req, res) => {
+    try {
+        const { name, email, password, role, ...otherFields } = req.body;
+
+        if (!name || !email || !password || !role) {
+            return res.status(400).json({ message: 'Name, email, password, and role are required' });
+        }
+
+        const normalizedEmail = email.toLowerCase().trim();
+        const existing = await User.findOne({ email: normalizedEmail });
+
+        if (existing) {
+            return res.status(409).json({ message: 'An account already exists for this email address' });
+        }
+
+        const bcrypt = require('bcryptjs');
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const newUser = await User.create({
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashedPassword,
+            role: role.toLowerCase().trim(),
+            ...otherFields,
+        });
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'CREATE_USER',
+            module: 'admin',
+            description: `${req.user.name} provisioned a new ${newUser.role} account for ${newUser.name}.`,
+            targetType: 'user',
+            targetId: newUser._id,
+            targetLabel: newUser.email,
+            status: 'success',
+            metadata: {
+                createdRole: newUser.role,
+            },
+        });
+
+        return res.status(201).json({
+            message: 'User provisioned successfully',
+            user: sanitizeAdminUser(newUser),
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not provision new user', error: error.message });
+    }
+};
+
+const updateAdminUser = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const { password, ...updateData } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ message: 'Invalid user id' });
+        }
+
+        const user = await User.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Prevent admin from changing their own role or status here to avoid lockout
+        if (String(req.user._id) === String(id)) {
+            delete updateData.role;
+            delete updateData.isActive;
+        }
+
+        if (password) {
+            const bcrypt = require('bcryptjs');
+            user.password = await bcrypt.hash(password, 10);
+        }
+
+        // Apply other updates
+        Object.keys(updateData).forEach((key) => {
+            if (updateData[key] !== undefined) {
+                user[key] = updateData[key];
+            }
+        });
+
+        await user.save();
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'UPDATE_USER',
+            module: 'admin',
+            description: `${req.user.name} updated the profile of user ${user.name}.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.email,
+            status: 'success',
+            metadata: {
+                updatedFields: Object.keys(updateData),
+            },
+        });
+
+        return res.status(200).json({
+            message: 'User updated successfully',
+            user: sanitizeAdminUser(user),
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not update user', error: error.message });
+    }
+};
+
 const getAdminInternships = async (req, res) => {
     try {
         const requestedStatus = String(req.query.status || 'pending').trim().toLowerCase();
@@ -411,4 +517,6 @@ module.exports = {
     getAdminLogStats,
     approveInternship,
     rejectInternship,
+    createAdminUser,
+    updateAdminUser,
 };

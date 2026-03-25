@@ -217,6 +217,17 @@ const uploadCvDocument = async (req, res) => {
         user.cvFileName = cvFileName || user.cvFileName;
         await user.save();
 
+        await logActivity(req, {
+            user,
+            action: 'UPLOAD_CV',
+            module: 'profile',
+            description: `${user.name} uploaded a CV document.`,
+            targetType: 'user',
+            targetId: user._id,
+            targetLabel: user.cvFileName,
+            status: 'success',
+        });
+
         return res.status(200).json({ cvPath: user.cvPath, cvFileName: user.cvFileName });
     } catch (error) {
         return res.status(500).json({ message: 'Failed to upload CV', error: error.message });

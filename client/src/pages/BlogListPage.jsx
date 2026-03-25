@@ -126,7 +126,7 @@ const BlogListPage = () => {
                                 <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50/80 px-5 py-4">
                                     <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Archive Scope</p>
                                     <p className="mt-2 text-sm font-black uppercase tracking-[0.1em] text-slate-900">
-                                        {tab === 'mine' ? 'Personal Contributions' : 'All Community Posts'}
+                                        {tab === 'mine' ? 'My Posts' : 'All Blog Posts'}
                                     </p>
                                 </div>
                                 <div className="rounded-[1.75rem] border border-teal-100 bg-teal-50/70 px-5 py-4">
@@ -179,14 +179,14 @@ const BlogListPage = () => {
                             className={`px-8 py-3 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.15em] transition-all duration-300 ${tab === 'all' 
                                 ? 'bg-slate-900 text-white shadow-lg shadow-slate-200' 
                                 : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}>
-                            All Community Posts
+                            All Blog Posts
                         </button>
                         {user?.role === ROLES.INTERN && (
                             <button onClick={() => setTab('mine')}
                                 className={`px-8 py-3 rounded-[1.5rem] text-[10px] font-black uppercase tracking-[0.15em] transition-all duration-300 ${tab === 'mine' 
                                     ? 'bg-slate-900 text-white shadow-lg shadow-slate-200' 
                                     : 'text-slate-500 hover:bg-slate-50 hover:text-slate-900'}`}>
-                                My Contributions
+                                My Posts
                             </button>
                         )}
                     </div>

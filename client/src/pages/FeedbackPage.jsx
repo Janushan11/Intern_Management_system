@@ -56,26 +56,26 @@ const FeedbackPage = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!user) {
-            notifyWarning('Please sign in with an intern account to submit feedback.', 'Login required');
+            notifyWarning('Please log in with an intern account to send feedback.', 'Login needed');
             navigate('/login', { state: { from: '/feedback' } });
             return;
         }
         if (user.role !== ROLES.INTERN) {
-            notifyWarning('Feedback submissions are limited to intern accounts.', 'Intern access only');
+            notifyWarning('Only intern accounts can send feedback.', 'Interns only');
             return;
         }
         if (form.rating === 0) {
-            notifyWarning('Please select a rating before submitting feedback.', 'Rating required');
+            notifyWarning('Please choose a rating before you send feedback.', 'Rating needed');
             return;
         }
         setLoading(true);
         try {
             await submitFeedback(form);
-            notifySuccess('Your feedback has been submitted successfully.', 'Feedback received');
+            notifySuccess('Your feedback was sent successfully.', 'Feedback sent');
             setForm({ rating: 0, content: '', workEnvironment: '', learningJourney: '' });
             fetchFeedback();
         } catch (err) {
-            notifyError(err.response?.data?.message || 'Submission failed', 'Feedback failed');
+            notifyError(err.response?.data?.message || 'Could not send feedback', 'Feedback problem');
         } finally {
             setLoading(false);
         }
@@ -89,7 +89,7 @@ const FeedbackPage = () => {
                     <div className="rounded-[2.75rem] border border-slate-200 bg-white/70 p-8 shadow-sm backdrop-blur-sm sm:p-10 2xl:p-12">
                         <div className="flex items-center gap-3">
                             <div className="h-2 w-10 bg-teal-500 rounded-full" />
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">Community Intelligence</p>
+                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-teal-600">Community Feedback</p>
                         </div>
                         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_260px] lg:items-end 2xl:grid-cols-[minmax(0,1.3fr)_300px]">
                             <div>
@@ -97,21 +97,21 @@ const FeedbackPage = () => {
                                     Platform <span className="text-teal-600">Feedback</span>
                                 </h1>
                                 <p className="mt-5 max-w-3xl text-sm font-medium leading-relaxed text-slate-500 2xl:max-w-4xl">
-                                    A transparent ecosystem registry of intern experiences, technical feedback, and professional growth testimonials within the Skill Nest infrastructure.
+                                    Read feedback from interns and share your own experience with Skill Nest.
                                 </p>
                             </div>
 
                             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                                 <div className="rounded-[1.75rem] border border-slate-200 bg-slate-50/80 px-5 py-4">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Public Discourse</p>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">Public Feedback</p>
                                     <p className="mt-2 text-sm font-black uppercase tracking-[0.1em] text-slate-900">
-                                        {feedbackEntries.length} {feedbackEntries.length === 1 ? 'Signal' : 'Signals'}
+                                        {feedbackEntries.length} {feedbackEntries.length === 1 ? 'Post' : 'Posts'}
                                     </p>
                                 </div>
                                 <div className="rounded-[1.75rem] border border-teal-100 bg-teal-50/70 px-5 py-4">
-                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-teal-600">Submission Access</p>
+                                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-teal-600">Who Can Send</p>
                                     <p className="mt-2 text-sm font-black uppercase tracking-[0.1em] text-slate-900">
-                                        {user?.role === ROLES.INTERN ? 'Intern Enabled' : 'Login Required'}
+                                        {user?.role === ROLES.INTERN ? 'Interns Can Send' : 'Login Needed'}
                                     </p>
                                 </div>
                             </div>
@@ -124,12 +124,12 @@ const FeedbackPage = () => {
                                 <Sparkles size={60} />
                             </div>
                             <div className="relative z-10">
-                                <h3 className="text-xs font-black uppercase tracking-widest text-amber-900 mb-2">Restricted Access</h3>
+                                <h3 className="text-xs font-black uppercase tracking-widest text-amber-900 mb-2">Login Needed</h3>
                                 <p className="text-[11px] font-bold text-amber-900/70 leading-relaxed max-w-[200px]">
-                                    Identity validation required to synchronize your feedback node.
+                                    Please log in before sending feedback.
                                 </p>
                                 <Link to="/login" className="inline-flex items-center gap-2 mt-4 text-[10px] font-black uppercase tracking-widest text-amber-900 underline underline-offset-4 hover:text-slate-900 transition-colors">
-                                    Initialize Login <ArrowRight className="w-3 h-3" />
+                                    Log In <ArrowRight className="w-3 h-3" />
                                 </Link>
                             </div>
                         </div>
@@ -145,46 +145,46 @@ const FeedbackPage = () => {
                                 
                                 <div className="relative z-10 space-y-12">
                                     <div>
-                                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 mb-4">New Transmission</p>
-                                        <h2 className="text-3xl font-black tracking-tight text-slate-900 font-manrope uppercase">Compose Insight</h2>
+                                        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 mb-4">New Feedback</p>
+                                        <h2 className="text-3xl font-black tracking-tight text-slate-900 font-manrope uppercase">Share Your Feedback</h2>
                                     </div>
 
                                     <div className="space-y-6">
                                         <div className="space-y-4">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Architecture Efficiency</label>
+                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Overall Rating</label>
                                             <StarRating value={form.rating} onChange={(v) => setForm({ ...form, rating: v })} />
                                         </div>
 
                                         <div className="space-y-4">
-                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Overall Experience Payload</label>
+                                            <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Overall Experience</label>
                                             <textarea
                                                 value={form.content}
                                                 onChange={(e) => setForm({ ...form, content: e.target.value })}
                                                 required
                                                 rows={4}
-                                                placeholder="Synchronizing experience data..."
+                                                placeholder="Share your overall experience..."
                                                 className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[2rem] px-8 py-6 text-xs font-medium outline-none focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-500/5 transition-all shadow-inner leading-relaxed resize-none"
                                             />
                                         </div>
 
                                         <div className="grid gap-6 md:grid-cols-2">
                                             <div className="space-y-4">
-                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Environment Culture</label>
+                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Work Environment</label>
                                                 <textarea
                                                     value={form.workEnvironment}
                                                     onChange={(e) => setForm({ ...form, workEnvironment: e.target.value })}
                                                     rows={3}
-                                                    placeholder="Operational dynamics..."
+                                                    placeholder="How was the work environment?"
                                                     className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
                                                 />
                                             </div>
                                             <div className="space-y-4">
-                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Knowledge Acquisition</label>
+                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">What You Learned</label>
                                                 <textarea
                                                     value={form.learningJourney}
                                                     onChange={(e) => setForm({ ...form, learningJourney: e.target.value })}
                                                     rows={3}
-                                                    placeholder="Skill delta recording..."
+                                                    placeholder="What did you learn?"
                                                     className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
                                                 />
                                             </div>
@@ -197,7 +197,7 @@ const FeedbackPage = () => {
                                         className="group inline-flex w-full items-center justify-center gap-3 rounded-[1.5rem] bg-[#0F172A] px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-teal-500 hover:text-slate-900 disabled:opacity-50 active:scale-95 shadow-xl shadow-slate-200"
                                     >
                                         {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-                                        {loading ? 'Transmitting...' : 'Initiate Transmission'}
+                                        {loading ? 'Sending...' : 'Send Feedback'}
                                     </button>
                                 </div>
                             </form>
@@ -209,14 +209,14 @@ const FeedbackPage = () => {
                                         <MessageSquare className="w-8 h-8" />
                                     </div>
                                     <div className="space-y-4">
-                                        <h2 className="text-4xl font-black tracking-tighter leading-none font-manrope uppercase">Share your <br/><span className="text-teal-400">Internship Node.</span></h2>
+                                        <h2 className="text-4xl font-black tracking-tighter leading-none font-manrope uppercase">Share your <br/><span className="text-teal-400">internship story.</span></h2>
                                         <p className="text-sm font-medium leading-7 text-slate-400 max-w-md">
-                                            Contribute to the collective intelligence of the platform by providing verified feedback on your professional progression.
+                                            Help other students by sharing your real internship experience.
                                         </p>
                                     </div>
                                     {!user && (
                                         <Link to="/login" className="group inline-flex items-center gap-4 rounded-2xl bg-white px-8 py-4 text-[11px] font-black uppercase tracking-widest text-slate-900 transition-all hover:bg-teal-400 active:scale-95">
-                                            Login to Access <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                                            Log In to Continue <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                                         </Link>
                                     )}
                                 </div>
@@ -228,7 +228,7 @@ const FeedbackPage = () => {
                             <div className="space-y-10 pt-8">
                                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                                     <h2 className="text-2xl font-black tracking-tight text-slate-900 font-manrope uppercase flex items-center gap-4">
-                                        Public Discourse
+                                        Public Feedback
                                         <span className="inline-flex items-center justify-center h-7 w-12 bg-teal-50 text-teal-600 rounded-full text-[10px] font-black tracking-widest">
                                             {feedbackEntries.length}
                                         </span>
@@ -237,7 +237,7 @@ const FeedbackPage = () => {
                                     <div className="hidden xl:flex items-center gap-3 rounded-2xl border border-slate-200/50 bg-white/70 px-5 py-3 shadow-sm">
                                         <Quote className="h-4 w-4 text-slate-300" />
                                         <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                                            Verified community feed
+                                            Real community posts
                                         </span>
                                     </div>
                                 </div>
@@ -249,7 +249,7 @@ const FeedbackPage = () => {
                                             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[2rem] border border-slate-100 bg-slate-50">
                                                 <MessageSquare className="h-8 w-8 text-slate-300" />
                                             </div>
-                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">No signals detected in the repository.</p>
+                                            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-300">No feedback yet.</p>
                                         </div>
                                     </div>
                                 ) : (
@@ -270,8 +270,8 @@ const FeedbackPage = () => {
                                                                 {(fb.userName || 'U').charAt(0)}
                                                             </div>
                                                             <div>
-                                                                <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Nexus Intern'}</h3>
-                                                                <p className="text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{fb.role || 'Validated'}</p>
+                                                                <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Skill Nest User'}</h3>
+                                                                <p className="text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{fb.role || 'User'}</p>
                                                             </div>
                                                         </div>
                                                         <div className="flex gap-1">
@@ -290,7 +290,7 @@ const FeedbackPage = () => {
                                                     <p className="text-sm font-medium leading-8 text-slate-600 italic">"{fb.content}"</p>
                                                     
                                                     <div className="flex items-center justify-between text-[9px] font-black uppercase tracking-widest text-slate-400">
-                                                        <span>Transmission Date</span>
+                                                        <span>Posted On</span>
                                                         <span>{new Date(fb.createdAt).toLocaleDateString()}</span>
                                                     </div>
                                                 </div>
@@ -311,14 +311,14 @@ const FeedbackPage = () => {
                                     <div className="h-12 w-12 rounded-2xl bg-slate-50 text-slate-900 flex items-center justify-center group-hover:bg-[#0F172A] group-hover:text-white transition-all">
                                         <CheckCircle2 className="h-6 w-6" />
                                     </div>
-                                    <h2 className="text-xl font-black tracking-tight text-slate-900 font-manrope uppercase">Validation</h2>
+                                    <h2 className="text-xl font-black tracking-tight text-slate-900 font-manrope uppercase">About Feedback</h2>
                                 </div>
 
                                 <div className="space-y-6">
                                     {[
-                                        { title: 'Data Sovereignty', desc: 'Interns maintain complete ownership of their qualitative input.' },
-                                        { title: 'Global Visibility', desc: 'Feedback and testimonials are synchronized across the public feed.' },
-                                        { title: 'Verified Profiles', desc: 'Ratings contribute to your architectural standing within the community.' }
+                                        { title: 'Your Voice Matters', desc: 'Interns can share their own real experience.' },
+                                        { title: 'Visible to Others', desc: 'Feedback is shown in the public feed.' },
+                                        { title: 'Helpful Ratings', desc: 'Ratings help others understand the experience better.' }
                                     ].map((item, idx) => (
                                         <div key={idx} className="space-y-2 border-l-2 border-slate-100 pl-6 hover:border-teal-500 transition-colors">
                                             <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-900">{item.title}</h3>
@@ -334,12 +334,12 @@ const FeedbackPage = () => {
                                 <Heart size={100} />
                             </div>
                             <div className="relative z-10 space-y-6">
-                                <h2 className="text-3xl font-black tracking-tighter leading-none font-manrope uppercase italic">Grow with the Hub.</h2>
+                                <h2 className="text-3xl font-black tracking-tighter leading-none font-manrope uppercase italic">Grow with Skill Nest.</h2>
                                 <p className="text-[11px] font-black uppercase tracking-widest leading-relaxed opacity-80">
-                                    Your insights help us optimize the internship architecture for future participants.
+                                    Your feedback helps us improve the internship experience for future users.
                                 </p>
                                 <Link to="/register" className="inline-flex items-center gap-3 bg-[#0F172A] text-white rounded-2xl px-8 py-4 text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-colors">
-                                    Join Ecosystem <ArrowRight className="w-4 h-4" />
+                                    Join Skill Nest <ArrowRight className="w-4 h-4" />
                                 </Link>
                             </div>
                         </section>

@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Internship = require('../models/Internship');
 const InternshipComment = require('../models/InternshipComment');
+const { logActivity } = require('../utils/logActivity');
 
 const buildCommentPayload = (comment) => ({
     _id: comment._id,
@@ -124,6 +125,18 @@ const createInternship = async (req, res) => {
         }
 
         const internship = await Internship.create(payload);
+        
+        await logActivity(req, {
+            user: req.user,
+            action: 'CREATE_INTERNSHIP',
+            module: 'internships',
+            description: `${req.user.name} created a new internship listing: ${internship.title}.`,
+            targetType: 'internship',
+            targetId: internship._id,
+            targetLabel: internship.title,
+            status: 'success',
+        });
+
         return res.status(201).json(internship);
     } catch (error) {
         return res.status(400).json({ message: 'Failed to create internship', error: error.message });
@@ -153,6 +166,18 @@ const updateInternship = async (req, res) => {
 
         Object.assign(internship, payload);
         await internship.save();
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'UPDATE_INTERNSHIP',
+            module: 'internships',
+            description: `${req.user.name} updated the internship: ${internship.title}.`,
+            targetType: 'internship',
+            targetId: internship._id,
+            targetLabel: internship.title,
+            status: 'success',
+        });
+
         return res.json(internship);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to update internship' });
@@ -174,7 +199,21 @@ const deleteInternship = async (req, res) => {
             return res.status(403).json({ message: 'You do not have permission to delete this internship' });
         }
 
+        const deletedTitle = internship.title;
+        const deletedId = internship._id;
         await internship.deleteOne();
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'DELETE_INTERNSHIP',
+            module: 'internships',
+            description: `${req.user.name} deleted the internship: ${deletedTitle}.`,
+            targetType: 'internship',
+            targetId: deletedId,
+            targetLabel: deletedTitle,
+            status: 'success',
+        });
+
         return res.json({ message: 'Internship deleted successfully' });
     } catch (error) {
         return res.status(500).json({ message: 'Failed to delete internship' });
@@ -233,6 +272,17 @@ const addCommentToInternship = async (req, res) => {
             userId: req.user._id,
             userName: req.user.name,
             commentText,
+        });
+
+        await logActivity(req, {
+            user: req.user,
+            action: 'ADD_COMMENT',
+            module: 'internships',
+            description: `${req.user.name} commented on internship: ${internship.title || id}.`,
+            targetType: 'internship',
+            targetId: id,
+            targetLabel: internship.title || 'Internship',
+            status: 'success',
         });
 
         return res.status(201).json(buildCommentPayload(comment));

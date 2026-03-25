@@ -99,8 +99,8 @@ const Register = () => {
         setFieldErrors(nextErrors);
 
         if (Object.keys(nextErrors).length > 0) {
-            setError('Please review the highlighted fields and try again.');
-            notifyWarning('Please complete the required fields for the selected role.', 'Check your form');
+            setError('Please check the highlighted fields and try again.');
+            notifyWarning('Please fill in the required fields for your role.', 'Check your form');
             return;
         }
 
@@ -128,12 +128,12 @@ const Register = () => {
 
             const { data } = await apiRegister(payload);
             login(data);
-            notifySuccess('Your account has been created and signed in successfully.', 'Registration successful');
+            notifySuccess('Your account is ready and you are now signed in.', 'Account created');
             navigate(getDashboardRoute(data.role), { replace: true });
         } catch (err) {
-            const message = err.response?.data?.message || 'Registration failed';
+            const message = err.response?.data?.message || 'Could not create your account';
             setError(message);
-            notifyError(message, 'Registration failed');
+            notifyError(message, 'Sign-up problem');
         } finally {
             setLoading(false);
         }
@@ -209,12 +209,12 @@ const Register = () => {
                     </div>
 
                     <h1 className="text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.1] tracking-tight mb-6">
-                        Architect your <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-300">future identity.</span>
+                        Start your <br />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-300">next step here.</span>
                     </h1>
 
                     <p className="text-lg text-slate-300 font-medium leading-relaxed xl:max-w-lg max-w-2xl mx-auto xl:mx-0 mb-12">
-                        Join an elite ecosystem of interns and industry leaders. Manage your progress, showcase your impact, and curate your career path with precision.
+                        Join Skill Nest to find internships, show your skills, and manage your progress in one place.
                     </p>
                 </motion.div>
 
@@ -236,7 +236,7 @@ const Register = () => {
 
                         <header className="mb-8 text-center md:text-left text-white">
                             <h2 className="text-3xl font-black tracking-tight mb-2">Create Account</h2>
-                            <p className="text-slate-300 font-medium text-sm">Start your curated internship journey today.</p>
+                            <p className="text-slate-300 font-medium text-sm">Create your account to get started.</p>
                         </header>
 
                         {error && (
@@ -289,7 +289,7 @@ const Register = () => {
                                             }`}
                                         >
                                             <option value="" disabled style={{ color: '#0f172a', backgroundColor: '#ffffff' }}>
-                                                Select Role
+                                                Select a role
                                             </option>
                                             {PUBLIC_REGISTRATION_ROLE_OPTIONS.map((roleOption) => (
                                                 <option
@@ -312,7 +312,7 @@ const Register = () => {
                                     name: isInternRegistration ? 'university' : 'organization',
                                     label: isInternRegistration ? 'University / Institute' : 'Organization',
                                     icon: isInternRegistration ? 'school' : 'business',
-                                    placeholder: isInternRegistration ? 'University of Colombo' : 'Acme HR Division',
+                                    placeholder: isInternRegistration ? 'University of Colombo' : 'ABC Company',
                                     required: Boolean(formData.role),
                                 })}
 
@@ -336,7 +336,7 @@ const Register = () => {
                                     name: 'department',
                                     label: 'Department',
                                     icon: 'apartment',
-                                    placeholder: 'Engineering Department',
+                                    placeholder: 'Engineering',
                                     required: true,
                                 })}
 
@@ -344,7 +344,7 @@ const Register = () => {
                                     name: 'hrDepartment',
                                     label: 'HR Department',
                                     icon: 'groups',
-                                    placeholder: 'Talent Acquisition',
+                                    placeholder: 'Recruitment',
                                     required: true,
                                 })}
 
@@ -352,7 +352,7 @@ const Register = () => {
                                     name: 'areaOfSupervision',
                                     label: 'Area of Supervision',
                                     icon: 'visibility',
-                                    placeholder: 'Software Engineering Interns',
+                                    placeholder: 'Software interns',
                                     required: true,
                                 })}
 
@@ -376,7 +376,7 @@ const Register = () => {
                                     name: 'industryType',
                                     label: 'Industry Type',
                                     icon: 'factory',
-                                    placeholder: 'Information Technology',
+                                    placeholder: 'IT',
                                     required: true,
                                 })}
 
@@ -404,7 +404,7 @@ const Register = () => {
                                 disabled={loading}
                                 className="w-full py-4 bg-teal-500 text-slate-900 rounded-2xl text-[14px] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(20,184,166,0.2)] hover:bg-teal-400 hover:shadow-[0_0_30px_rgba(20,184,166,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 mt-6 disabled:opacity-70 border border-teal-400/50"
                             >
-                                {loading ? 'Processing...' : 'Establish Identity'}
+                                {loading ? 'Creating account...' : 'Create Account'}
                                 <span className="material-symbols-outlined text-[20px]">person_add</span>
                             </button>
                         </form>
@@ -419,7 +419,7 @@ const Register = () => {
                         </footer>
                     </div>
                     <p className="text-[10px] text-slate-500 font-bold tracking-widest text-center mt-6">
-                        © 2026 SKILL NEST INTERNSHIP MANAGEMENT. ALL RIGHTS RESERVED.
+                        © 2026 Skill Nest. All rights reserved.
                     </p>
                 </motion.div>
             </div>

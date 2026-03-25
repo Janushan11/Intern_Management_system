@@ -12,6 +12,8 @@ const feedbackRoutes = require('./routes/feedbackRoutes');
 const blogRoutes = require('./routes/blogRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
+const roleRoutes = require('./routes/roleRoutes');
+const seedRoles = require('./utils/seedRoles');
 const connectDB = require('./config/db');
 
 const app = express();
@@ -29,6 +31,8 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/hr', hrRoutes);
@@ -39,17 +43,19 @@ app.use('/api/feedback', feedbackRoutes);
 app.use('/api/blogs', blogRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/assessments', assessmentRoutes);
+app.use('/api/admin/roles', roleRoutes);
 
 app.get('/', (req, res) => {
     res.send('Server is running');
 });
 
 app.get('/api/health', (req, res) => {
-    res.status(200).json({ status: 'ok', version: 'blog-approval-debug-v1' });
+    res.status(200).json({ status: 'ok', version: 'admin-stabilized-v1' });
 });
 
 connectDB()
-    .then(() => {
+    .then(async () => {
+        await seedRoles();
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });

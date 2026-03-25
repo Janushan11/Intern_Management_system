@@ -12,7 +12,7 @@ const ProtectedRoute = ({ allowedRoles, guestOnly = false }) => {
     if (loading) {
         return (
             <div className="flex items-center justify-center h-screen bg-page-bg">
-                <div className="text-nav-navy animate-pulse font-bold text-xl">Verifying Session...</div>
+                <div className="text-nav-navy animate-pulse font-bold text-xl">Checking your session...</div>
             </div>
         );
     }
@@ -27,7 +27,7 @@ const ProtectedRoute = ({ allowedRoles, guestOnly = false }) => {
 
     if (!user) {
         if (!hasNotifiedRef.current) {
-            notifyWarning('Please sign in to continue.', 'Login required');
+            notifyWarning('Please log in to continue.', 'Login needed');
             hasNotifiedRef.current = true;
         }
         return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -35,7 +35,7 @@ const ProtectedRoute = ({ allowedRoles, guestOnly = false }) => {
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
         if (!hasNotifiedRef.current) {
-            notifyWarning('You do not have permission to view that page.', 'Unauthorized');
+            notifyWarning('You cannot open that page.', 'Access denied');
             hasNotifiedRef.current = true;
         }
         return <Navigate to={getDashboardRoute(user.role)} replace />;

@@ -1,5 +1,5 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
 export const generateDashboardPDF = (stats, pending, issues) => {
     const doc = new jsPDF();
@@ -21,7 +21,7 @@ export const generateDashboardPDF = (stats, pending, issues) => {
 
     const summaryData = stats.map(s => [s.label, s.value, s.trend]);
 
-    doc.autoTable({
+    autoTable(doc, {
         startY: 55,
         head: [['Metric', 'Current Value', 'Trend/Status']],
         body: summaryData,
@@ -35,7 +35,7 @@ export const generateDashboardPDF = (stats, pending, issues) => {
         doc.text('Pending Approvals', 14, doc.lastAutoTable.finalY + 15);
 
         const pendingData = pending.map(p => [p.id, p.title, p.company, p.date]);
-        doc.autoTable({
+        autoTable(doc, {
             startY: doc.lastAutoTable.finalY + 20,
             head: [['ID', 'Title', 'Company', 'Submitted']],
             body: pendingData,
@@ -59,15 +59,21 @@ export const generateUserReportPDF = (users) => {
     doc.text(`Total Records: ${users.length}`, 14, 30);
     doc.text(`Export Date: ${new Date().toLocaleDateString()}`, 14, 35);
 
-    const tableData = users.map(u => [u.id, u.name, u.role, u.email, u.status]);
+    if (users.length === 0) {
+        doc.setFontSize(12);
+        doc.setTextColor(75, 85, 99);
+        doc.text('No users found for the current filters.', 14, 48);
+    } else {
+        const tableData = users.map(u => [u.id, u.name, u.role, u.email, u.status]);
 
-    doc.autoTable({
-        startY: 45,
-        head: [['ID', 'Name', 'Role', 'Email', 'Status']],
-        body: tableData,
-        theme: 'striped',
-        headStyles: { fillStyle: [13, 148, 136] }
-    });
+        autoTable(doc, {
+            startY: 45,
+            head: [['ID', 'Name', 'Role', 'Email', 'Status']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillStyle: [13, 148, 136] }
+        });
+    }
 
     doc.save('SkillNest_User_Records.pdf');
 };

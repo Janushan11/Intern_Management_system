@@ -95,7 +95,7 @@ API.interceptors.response.use(
                 }, 300);
             }
         } else if (response?.status === 403) {
-            notifyError(response.data?.message || 'You do not have access to perform this action.', 'Unauthorized');
+            notifyError(response.data?.message || 'You cannot do that action.', 'Access denied');
         }
 
         return Promise.reject(error);
@@ -194,6 +194,8 @@ export const getMyApplications = () => API.get('/applications/my-applications');
 // Admin
 export const getAdminDashboard = () => API.get('/admin/dashboard');
 export const getAdminUsers = () => API.get('/admin/users');
+export const createAdminUser = (data) => API.post('/admin/users', data);
+export const updateAdminUser = (id, data) => API.put(`/admin/users/${id}`, data);
 export const deleteAdminUser = (id) => API.delete(`/admin/users/${id}`);
 export const getAdminLogs = (params = {}) => API.get('/admin/logs', { params });
 export const getAdminLogStats = () => API.get('/admin/logs/stats');
@@ -201,6 +203,11 @@ export const getAdminInternships = (status = 'pending') =>
     API.get('/admin/internships', {
         params: status ? { status } : {},
     });
+export const getAdminRoles = () => API.get('/admin/roles');
+export const getAdminPermissions = () => API.get('/admin/roles/permissions');
+export const createAdminRole = (data) => API.post('/admin/roles', data);
+export const updateAdminRole = (id, data) => API.put(`/admin/roles/${id}`, data);
+export const deleteAdminRole = (id) => API.delete(`/admin/roles/${id}`);
 export const approveAdminInternship = (id) => {
     console.debug('[AdminInternships] approve request', { id, url: `${API_BASE_URL}/admin/internships/${id}/approve` });
     return API.put(`/admin/internships/${id}/approve`);

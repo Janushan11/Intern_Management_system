@@ -143,7 +143,7 @@ const Header = () => {
                         </div>
                         <div className="flex flex-col">
                             <span className="text-xl font-black leading-none tracking-tight">SKILL NEST</span>
-                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-teal-400/80 mt-1 opacity-80">Internship Management System</span>
+                            <span className="text-[9px] font-black uppercase tracking-[0.2em] text-teal-400/80 mt-1 opacity-80">Internship Platform</span>
                         </div>
                     </Link>
 
@@ -175,15 +175,15 @@ const Header = () => {
                                     <div className="absolute right-0 top-14 w-[360px] rounded-2xl border border-white/10 bg-[#111B31] p-4 shadow-[0_20px_50px_rgba(0,0,0,0.35)]">
                                         <div className="flex items-center justify-between gap-3">
                                             <div>
-                                                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-300">Notifications</p>
-                                                <h3 className="mt-1 text-lg font-black text-white">Application Updates</h3>
+                                                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-300">Updates</p>
+                                                <h3 className="mt-1 text-lg font-black text-white">Application Messages</h3>
                                             </div>
                                             <button
                                                 type="button"
                                                 onClick={() => navigate('/profile')}
                                                 className="rounded-xl border border-white/10 px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-white/80 transition hover:border-teal-300 hover:text-teal-300"
                                             >
-                                                View Profile
+                                                Open Profile
                                             </button>
                                         </div>
 
@@ -250,10 +250,10 @@ const Header = () => {
                         ) : (
                             <div className="flex items-center gap-4">
                                 <Link to="/login" className="px-6 py-2.5 text-sm font-bold text-white/80 hover:text-white transition-all">
-                                    Login
+                                    Log In
                                 </Link>
                                 <Link to="/register" className="bg-white text-[#0F172A] px-6 py-2.5 rounded-xl text-sm font-black uppercase tracking-widest hover:bg-teal-400 transition-all shadow-lg shadow-black/20 active:scale-95">
-                                    Register
+                                    Sign Up
                                 </Link>
                             </div>
                         )}

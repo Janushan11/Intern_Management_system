@@ -19,6 +19,7 @@ import {
     updateHrPost,
 } from '../services/api';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
+import { useAuth } from '../context/AuthContext';
 
 const initialPostForm = {
     title: '',
@@ -36,6 +37,14 @@ const initialPostForm = {
     skills: '',
     companyOverview: '',
     status: 'pending',
+};
+
+const initialPostErrors = {
+    title: '',
+    companyName: '',
+    internshipType: '',
+    category: '',
+    description: '',
 };
 
 const tabs = [
@@ -73,11 +82,13 @@ const statusTone = (status) => {
 };
 
 export default function HRDashboard() {
+    const { user } = useAuth();
     const [activeTab, setActiveTab] = useState('overview');
     const [dashboardData, setDashboardData] = useState(null);
     const [posts, setPosts] = useState([]);
     const [applications, setApplications] = useState([]);
     const [postForm, setPostForm] = useState(initialPostForm);
+    const [postErrors, setPostErrors] = useState(initialPostErrors);
     const [editingPostId, setEditingPostId] = useState('');
     const [loading, setLoading] = useState(true);
     const [savingPost, setSavingPost] = useState(false);
@@ -120,17 +131,19 @@ export default function HRDashboard() {
     }, [dashboardData]);
 
     const companyName = useMemo(
-        () => posts.find((post) => post.companyName)?.companyName || 'Your Company Workspace',
-        [posts],
+        () => user?.organization || posts.find((post) => post.companyName)?.companyName || 'Your Company Workspace',
+        [posts, user?.organization],
     );
 
     const handlePostFormChange = (event) => {
         const { name, value } = event.target;
         setPostForm((current) => ({ ...current, [name]: value }));
+        setPostErrors((current) => ({ ...current, [name]: '' }));
     };
 
     const resetPostForm = () => {
         setPostForm(initialPostForm);
+        setPostErrors(initialPostErrors);
         setEditingPostId('');
     };
 
@@ -153,11 +166,29 @@ export default function HRDashboard() {
             companyOverview: post.companyOverview || '',
             status: post.status || 'pending',
         });
+        setPostErrors(initialPostErrors);
         setActiveTab('posts');
+    };
+
+    const validatePostForm = () => {
+        const nextErrors = {
+            title: postForm.title.trim() ? '' : 'Job title is required.',
+            companyName: postForm.companyName.trim() ? '' : 'Company name is required.',
+            internshipType: postForm.internshipType.trim() ? '' : 'Internship type is required.',
+            category: postForm.category.trim() ? '' : 'Category / field is required.',
+            description: postForm.description.trim() ? '' : 'Full job description is required.',
+        };
+
+        setPostErrors(nextErrors);
+        return !Object.values(nextErrors).some(Boolean);
     };
 
     const handleSavePost = async (event) => {
         event.preventDefault();
+        if (!validatePostForm()) {
+            notifyWarning('Please fill in the required fields before saving.', 'Required fields missing');
+            return;
+        }
         setSavingPost(true);
         try {
             if (editingPostId) {
@@ -256,6 +287,14 @@ export default function HRDashboard() {
                         <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
                             Each registered HR account manages only its own company internship posts, incoming applicants, and hiring decisions from this dashboard.
                         </p>
+                        <button
+                            type="button"
+                            onClick={() => setActiveTab('posts')}
+                            className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-6 py-3.5 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_32px_rgba(20,184,166,0.22)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(20,184,166,0.28)]"
+                        >
+                            <Plus className="h-4 w-4" />
+                            Create Post
+                        </button>
                     </div>
 
                     <div className="rounded-[1.75rem] border border-white/60 bg-white/70 p-5 backdrop-blur-md shadow-sm xl:min-w-[320px]">
@@ -443,8 +482,13 @@ export default function HRDashboard() {
                                         name={name}
                                         value={postForm[name]}
                                         onChange={handlePostFormChange}
-                                        className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
+                                        className={`rounded-2xl border bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:bg-white ${
+                                            postErrors[name]
+                                                ? 'border-rose-300 focus:border-rose-400'
+                                                : 'border-slate-200 focus:border-teal-400'
+                                        }`}
                                     />
+                                    {postErrors[name] ? <span className="text-xs font-bold text-rose-500">{postErrors[name]}</span> : null}
                                 </label>
                             ))}
 
@@ -454,12 +498,17 @@ export default function HRDashboard() {
                                     name="internshipType"
                                     value={postForm.internshipType}
                                     onChange={handlePostFormChange}
-                                    className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
+                                    className={`rounded-2xl border bg-white px-4 py-3 text-sm font-semibold text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:bg-white ${
+                                        postErrors.internshipType
+                                            ? 'border-rose-300 focus:border-rose-400'
+                                            : 'border-slate-200 focus:border-teal-400'
+                                    }`}
                                 >
                                     {['Full-Time', 'Part-Time', 'Hybrid', 'Remote', 'On-Site'].map((option) => (
                                         <option key={option} value={option}>{option}</option>
                                     ))}
                                 </select>
+                                {postErrors.internshipType ? <span className="text-xs font-bold text-rose-500">{postErrors.internshipType}</span> : null}
                             </label>
 
                             <div className="flex flex-col gap-2">
@@ -494,8 +543,13 @@ export default function HRDashboard() {
                                         name={name}
                                         value={postForm[name]}
                                         onChange={handlePostFormChange}
-                                        className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:border-teal-400 focus:bg-white"
+                                        className={`rounded-2xl border bg-white px-4 py-3 text-sm font-medium text-slate-700 shadow-inner shadow-slate-100 outline-none transition focus:bg-white ${
+                                            postErrors[name]
+                                                ? 'border-rose-300 focus:border-rose-400'
+                                                : 'border-slate-200 focus:border-teal-400'
+                                        }`}
                                     />
+                                    {postErrors[name] ? <span className="text-xs font-bold text-rose-500">{postErrors[name]}</span> : null}
                                 </label>
                             ))}
                         </div>

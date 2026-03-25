@@ -27,9 +27,9 @@ const LogoutModal = ({ isOpen, onClose, onConfirm }) => {
                                 <span className="material-symbols-outlined text-red-500 text-[40px] filled-icon">logout</span>
                             </div>
 
-                            <h3 className="text-xl font-black text-slate-900 mb-2 uppercase tracking-tight">Security Checkpoint</h3>
+                            <h3 className="text-xl font-black text-slate-900 mb-2 uppercase tracking-tight">Log Out</h3>
                             <p className="text-sm font-medium text-slate-500 mb-8 leading-relaxed">
-                                Are you sure you want to terminate your current administrative session and return to the headquarters?
+                                Are you sure you want to log out and go back to the home page?
                             </p>
 
                             <div className="grid grid-cols-2 gap-4">
@@ -37,13 +37,13 @@ const LogoutModal = ({ isOpen, onClose, onConfirm }) => {
                                     onClick={onClose}
                                     className="px-6 py-4 bg-slate-50 text-slate-400 text-[10px] font-black uppercase tracking-widest rounded-2xl hover:bg-slate-100 transition-all border border-slate-100"
                                 >
-                                    Stay Logged In
+                                    Stay Here
                                 </button>
                                 <button
                                     onClick={onConfirm}
                                     className="px-6 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:bg-red-700 transition-all shadow-lg shadow-red-100"
                                 >
-                                    Yes, Logout
+                                    Yes, Log Out
                                 </button>
                             </div>
                         </div>

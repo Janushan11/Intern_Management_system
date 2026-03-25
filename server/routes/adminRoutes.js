@@ -8,6 +8,8 @@ const {
     getAdminLogStats,
     approveInternship,
     rejectInternship,
+    createAdminUser,
+    updateAdminUser,
 } = require('../controllers/adminController');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 
@@ -15,6 +17,8 @@ const router = express.Router();
 
 router.get('/dashboard', verifyToken, requireRole('admin'), getAdminDashboard);
 router.get('/users', verifyToken, requireRole('admin'), getAdminUsers);
+router.post('/users', verifyToken, requireRole('admin'), createAdminUser);
+router.put('/users/:id', verifyToken, requireRole('admin'), updateAdminUser);
 router.delete('/users/:id', verifyToken, requireRole('admin'), deleteAdminUser);
 router.get('/logs', verifyToken, requireRole('admin'), getAdminLogs);
 router.get('/logs/stats', verifyToken, requireRole('admin'), getAdminLogStats);

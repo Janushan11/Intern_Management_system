@@ -9,18 +9,18 @@ import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 const publicHighlights = [
     {
         icon: 'domain',
-        title: 'Verified Internships',
-        description: 'Browse curated opportunities from trusted companies and growing teams.',
+        title: 'Trusted Internships',
+        description: 'Browse internship posts from trusted companies and teams.',
     },
     {
         icon: 'school',
         title: 'Skill Growth',
-        description: 'Build your profile, track progress, and prepare for competitive roles.',
+        description: 'Build your profile, track your progress, and get ready to apply.',
     },
     {
         icon: 'groups',
         title: 'Supervisor Support',
-        description: 'Stay connected with mentors, reviews, and structured feedback loops.',
+        description: 'Stay connected with supervisors, reviews, and feedback.',
     },
 ];
 
@@ -31,13 +31,13 @@ const flowSteps = [
         Icon: Briefcase,
     },
     {
-        title: 'Build a standout student profile',
-        description: 'Strengthen your presence with assessments, blogs, and CV updates that feel recruiter-ready.',
+        title: 'Build a strong student profile',
+        description: 'Improve your profile with assessments, blogs, and CV updates.',
         Icon: FileText,
     },
     {
-        title: 'Stay aligned with feedback and support',
-        description: 'Coordinate with supervisors and structured feedback channels as your journey progresses.',
+        title: 'Stay on track with support',
+        description: 'Keep in touch with supervisors and feedback as you move forward.',
         Icon: MessagesSquare,
     },
 ];
@@ -51,7 +51,7 @@ const resolveStipend = (post) =>
 const resolveCompany = (post) => post.companyName || post.company || post.organization || 'Company not specified';
 
 const resolveShortDescription = (post) =>
-    post.shortDescription || post.description || 'Explore this internship opportunity and review the full requirements in the detailed view.';
+    post.shortDescription || post.description || 'Open this internship to see the full details and requirements.';
 
 const getAvatarLabel = (name = 'User') =>
     name
@@ -141,8 +141,8 @@ const HomePage = () => {
                         </h1>
                         <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-200 sm:text-base">
                             {isIntern
-                                ? 'Access your internship tools, monitor progress, and move quickly between assessments, applications, and supervisor support.'
-                                : 'Discover internships, build readiness, and move from search to application with a cleaner workflow.'}
+                                ? 'Open your internship tools, track your progress, and move easily between applications, assessments, and support.'
+                                : 'Find internships, build your profile, and move from searching to applying more easily.'}
                         </p>
 
                         <div className="mt-8 flex flex-wrap gap-3">
@@ -186,9 +186,9 @@ const HomePage = () => {
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
                         <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Featured Internships</p>
-                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Explore highlighted opportunities</h2>
+                        <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">Featured internships</h2>
                         <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-slate-500">
-                            Start with a curated set of internship roles across technology, business, and growth-focused fields.
+                            Start with a small set of internship posts from different fields.
                         </p>
                     </div>
                     <Link
@@ -209,9 +209,9 @@ const HomePage = () => {
                             <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-white text-slate-400 shadow-sm">
                                 <Briefcase className="h-7 w-7" />
                             </div>
-                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No internship posts yet</h3>
+                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No internships yet</h3>
                             <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-slate-500">
-                                Only internships created in the system will appear here. Once HR publishes posts, they will show up on this homepage.
+                                Internship posts will appear here after HR adds them.
                             </p>
                         </div>
                     ) : (
@@ -268,7 +268,7 @@ const HomePage = () => {
                                                 to={`/internships/${post._id}`}
                                                 className="inline-flex w-full items-center justify-center rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition-all hover:bg-[#14B8A6] hover:text-slate-900"
                                             >
-                                                View More Details
+                                                View Details
                                             </Link>
                                         </div>
                                     </div>
@@ -286,13 +286,13 @@ const HomePage = () => {
                         <div className="relative">
                             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-black uppercase tracking-[0.26em] text-teal-200">
                                 <Sparkles className="h-3.5 w-3.5" />
-                                Platform Flow
+                                How It Works
                             </div>
                             <h2 className="mt-5 text-3xl font-black tracking-tight sm:text-[2.35rem]">
-                                How Skill Nest helps students move with clarity
+                                How Skill Nest helps students
                             </h2>
                             <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
-                                From discovery to profile building to supervisor guidance, the platform keeps each step structured and easier to act on.
+                                From finding internships to getting support, each step is kept simple and clear.
                             </p>
 
                             <div className="mt-8 grid grid-cols-3 gap-3">
@@ -311,9 +311,9 @@ const HomePage = () => {
                             </div>
 
                             <div className="mt-8 rounded-[1.5rem] border border-teal-300/20 bg-white/10 p-5 backdrop-blur-sm">
-                                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200">Ready Now</p>
+                                <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-200">Get Started</p>
                                 <p className="mt-2 text-lg font-black tracking-tight text-white">
-                                    Sign in or register to unlock the full student workflow.
+                                    Sign in or create an account to use all student tools.
                                 </p>
                                 <div className="mt-4 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.14em] text-teal-200">
                                     Start exploring
@@ -353,7 +353,7 @@ const HomePage = () => {
 
                                         <div className="inline-flex items-center gap-2 self-start rounded-full border border-teal-100 bg-teal-50 px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-teal-700">
                                             <BadgeCheck className="h-3.5 w-3.5" />
-                                            Guided
+                                            Easy Step
                                         </div>
                                     </div>
                                 </article>
@@ -369,7 +369,7 @@ const HomePage = () => {
                         <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Platform Feedback</p>
                         <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">What users say</h2>
                         <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-slate-500">
-                            Feedback from interns, supervisors, and HR users about the Skill Nest web experience.
+                            Feedback from interns, supervisors, and HR users.
                         </p>
                     </div>
                     <Link
@@ -390,9 +390,9 @@ const HomePage = () => {
                             <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] bg-white text-slate-400 shadow-sm">
                                 <Star className="h-7 w-7" />
                             </div>
-                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No feedback submitted yet</h3>
+                            <h3 className="mt-5 text-2xl font-black tracking-tight text-slate-900">No feedback yet</h3>
                             <p className="mt-3 max-w-xl text-sm font-medium leading-6 text-slate-500">
-                                This section now shows only real feedback submitted by your users.
+                                Feedback from users will appear here.
                             </p>
                         </div>
                     ) : (
@@ -437,7 +437,7 @@ const HomePage = () => {
 
                                     <div className="relative z-10 mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                                         <span className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">
-                                            Verified platform feedback
+                                            Real user feedback
                                         </span>
                                         <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-[0.14em] text-teal-700">
                                             Experience

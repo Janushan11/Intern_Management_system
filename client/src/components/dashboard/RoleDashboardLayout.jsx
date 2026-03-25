@@ -33,7 +33,7 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
         user?.role === 'hr'
             ? 'HR'
             : user?.role === 'admin'
-                ? 'Administrator'
+                ? 'Admin'
                 : user?.role === 'supervisor'
                     ? 'Supervisor'
                     : user?.role === 'intern'

@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { deleteAdminUser, deleteBlog, getAdminDashboard, getAdminUsers, getBlogs, updateBlog } from '../services/api';
+import { 
+    createAdminUser,
+    deleteAdminUser, 
+    deleteBlog, 
+    getAdminInternships,
+    getAdminDashboard, 
+    getAdminUsers, 
+    getBlogs, 
+    updateAdminUser,
+    updateBlog 
+} from '../services/api';
 
 const getStoredAdminProfile = () => {
     const stored = localStorage.getItem('userInfo');
@@ -49,40 +59,69 @@ export const useDashboardData = () => {
     const hydrate = async () => {
         setLoading(true);
         try {
-            const [{ data: dashboardData }, { data: allBlogs }, { data: adminUsers }] = await Promise.all([
+            const [{ data: dashboardData }, { data: allBlogs }, { data: adminUsers }, { data: adminInternships }] = await Promise.all([
                 getAdminDashboard(),
                 getBlogs({ scope: 'all' }),
                 getAdminUsers(),
+                getAdminInternships(),
             ]);
 
             const liveBlogs = Array.isArray(allBlogs) ? allBlogs : [];
             const liveUsers = Array.isArray(adminUsers) ? adminUsers : [];
+            const liveInternships = Array.isArray(adminInternships) ? adminInternships : [];
             const pendingBlogs = liveBlogs.filter((blog) => blog.status === 'pending');
             const rejectedBlogs = liveBlogs.filter((blog) => blog.status === 'rejected');
+            const pendingInternships = liveInternships.filter((internship) => internship.status === 'pending');
+            const rejectedInternships = liveInternships.filter((internship) => internship.status === 'rejected');
 
             setSummary(dashboardData.summary || {});
             setBlogs(liveBlogs);
             setUsers(liveUsers);
             setNotifications(
-                pendingBlogs.map((blog) => ({
-                    id: blog._id,
-                    title: 'Blog approval pending',
-                    desc: `${blog.author?.name || 'A user'} submitted "${blog.title}" for review.`,
-                    time: new Date(blog.createdAt).toLocaleDateString(),
-                    priority: 'High',
-                    category: 'Approval',
-                    icon: 'article',
-                    unread: true,
-                })),
+                [
+                    ...pendingInternships.map((internship) => ({
+                        id: `internship-${internship.id || internship._id}`,
+                        title: 'Internship approval pending',
+                        desc: `${internship.hr?.name || internship.companyName || 'An HR user'} submitted "${internship.title}" for review.`,
+                        time: new Date(internship.createdAt).toLocaleDateString(),
+                        priority: 'High',
+                        category: 'Approval',
+                        icon: 'business_center',
+                        unread: true,
+                        sortValue: new Date(internship.createdAt).getTime(),
+                    })),
+                    ...pendingBlogs.map((blog) => ({
+                        id: `blog-${blog._id}`,
+                        title: 'Blog approval pending',
+                        desc: `${blog.author?.name || 'A user'} submitted "${blog.title}" for review.`,
+                        time: new Date(blog.createdAt).toLocaleDateString(),
+                        priority: 'High',
+                        category: 'Approval',
+                        icon: 'article',
+                        unread: true,
+                        sortValue: new Date(blog.createdAt).getTime(),
+                    })),
+                ]
+                    .sort((a, b) => (b.sortValue || 0) - (a.sortValue || 0))
+                    .map(({ sortValue, ...notification }) => notification),
             );
             setIssues(
-                rejectedBlogs.map((blog) => ({
-                    id: blog._id,
-                    type: 'Rejected Blog Post',
-                    detail: blog.title,
-                    status: 'resolved',
-                    time: new Date(blog.updatedAt || blog.createdAt).toLocaleDateString(),
-                })),
+                [
+                    ...rejectedInternships.map((internship) => ({
+                        id: `internship-${internship.id || internship._id}`,
+                        type: 'Rejected Internship Post',
+                        detail: internship.title,
+                        status: 'resolved',
+                        time: new Date(internship.rejectedAt || internship.updatedAt || internship.createdAt).toLocaleDateString(),
+                    })),
+                    ...rejectedBlogs.map((blog) => ({
+                        id: `blog-${blog._id}`,
+                        type: 'Rejected Blog Post',
+                        detail: blog.title,
+                        status: 'resolved',
+                        time: new Date(blog.updatedAt || blog.createdAt).toLocaleDateString(),
+                    })),
+                ],
             );
         } finally {
             setLoading(false);
@@ -146,6 +185,14 @@ export const useDashboardData = () => {
         await deleteAdminUser(id);
         await hydrate();
     };
+    const createUser = async (data) => {
+        await createAdminUser(data);
+        await hydrate();
+    };
+    const updateUser = async (id, data) => {
+        await updateAdminUser(id, data);
+        await hydrate();
+    };
 
     return {
         loading,
@@ -164,6 +211,8 @@ export const useDashboardData = () => {
             updateProfile,
             markNotificationsRead,
             deleteUser,
+            createUser,
+            updateUser,
         },
     };
 };

@@ -9,11 +9,6 @@ export default defineConfig(({ mode }) => {
 
     return {
         plugins: [react(), tailwindcss()],
-        esbuild: false,
-        optimizeDeps: {
-            noDiscovery: true,
-            include: [],
-        },
         server: {
             host: '0.0.0.0',
             port: 3000,
