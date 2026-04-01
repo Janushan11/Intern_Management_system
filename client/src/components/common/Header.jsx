@@ -15,7 +15,7 @@ const PROTECTED_NAV = [
     { to: '/internships', label: 'Internships' },
     { to: '/skill-assessment', label: 'Assessment' },
     { to: '/daily-diary', label: 'Diary' },
-    { to: '/connect-supervisor', label: 'Supervisor' },
+    { to: '/Intern-connect-supervisor', label: 'Supervisor' },
     { to: '/feedback', label: 'Feedback' },
 ];
 

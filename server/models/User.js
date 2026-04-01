@@ -22,7 +22,7 @@ const userSchema = new mongoose.Schema(
         },
         role: {
             type: String,
-            enum: ['intern', 'admin'],
+            enum: ['intern', 'supervisor', 'admin'],
             default: 'intern',
         },
         university: {
@@ -34,6 +34,19 @@ const userSchema = new mongoose.Schema(
             default: '',
         },
         studentId: {
+            type: String,
+            default: '',
+        },
+        // Supervisor-specific fields
+        company: {
+            type: String,
+            default: '',
+        },
+        employeeId: {
+            type: String,
+            default: '',
+        },
+        jobTitle: {
             type: String,
             default: '',
         },

@@ -88,7 +88,7 @@ const SupervisorLogin = () => {
             
             // Redirect to supervisor dashboard
             setTimeout(() => {
-                navigate('/supervisor-dashboard');
+                navigate('/supervisor/diary-feed');
             }, 1000);
             
         } catch (error) {

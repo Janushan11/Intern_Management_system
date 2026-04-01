@@ -33,6 +33,8 @@ const Login = () => {
             login(data);
             if (data.role === 'admin') {
                 navigate('/admin');
+            } else if (data.role === 'supervisor') {
+                navigate('/supervisor/diary-feed');
             } else {
                 navigate('/');
             }

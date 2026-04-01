@@ -4,32 +4,52 @@ const API = axios.create({
     baseURL: 'http://localhost:5000/api',
 });
 
-// Automatically attach JWT token from localStorage to every request
+// Dynamic token - set by AuthContext, NOT from localStorage
+// This prevents session bleeding between tabs
+let currentToken = null;
+let currentUserEmail = null;
+let currentSessionType = 'none';
+
+// Function to set token from AuthContext
+export const setApiToken = (token, email, role) => {
+    currentToken = token;
+    currentUserEmail = email;
+    currentSessionType = role ? role.toUpperCase() : 'NONE';
+    console.log('API Token set:', currentSessionType, email);
+};
+
+// Automatically attach JWT token from AuthContext state
 API.interceptors.request.use((config) => {
-    // Prioritize userInfo (current AuthContext)
-    const userInfo = localStorage.getItem('userInfo');
-    const user = localStorage.getItem('user');
-    const token = localStorage.getItem('token');
-    
-    let tokenToSend = null;
-    
-    if (userInfo) {
-        const parsed = JSON.parse(userInfo);
-        tokenToSend = parsed?.token;
-        console.log('API Request - Using userInfo token for user:', parsed?.email);
-    } else if (user) {
-        const userData = JSON.parse(user);
-        tokenToSend = userData.token;
-        console.log('API Request - Using legacy user token for user:', userData?.email);
-    } else if (token) {
-        tokenToSend = token;
-        console.log('API Request - Using standalone token');
-    }
-    
-    if (tokenToSend) {
-        config.headers.Authorization = `Bearer ${tokenToSend}`;
+    // Use the token from AuthContext (set per-tab, not shared via localStorage)
+    if (currentToken) {
+        config.headers.Authorization = `Bearer ${currentToken}`;
+        console.log(`API Request - Using ${currentSessionType} token:`, currentUserEmail);
     } else {
-        console.log('API Request - No token found');
+        // Fallback to localStorage for backwards compatibility on initial load
+        const activeSession = localStorage.getItem('activeSession');
+        let tokenToSend = null;
+        
+        if (activeSession) {
+            const data = localStorage.getItem(activeSession);
+            if (data) {
+                const parsed = JSON.parse(data);
+                tokenToSend = parsed?.token;
+            }
+        }
+        
+        if (!tokenToSend) {
+            const internData = localStorage.getItem('userInfo_intern');
+            const supervisorData = localStorage.getItem('userInfo_supervisor');
+            if (internData) tokenToSend = JSON.parse(internData)?.token;
+            else if (supervisorData) tokenToSend = JSON.parse(supervisorData)?.token;
+        }
+        
+        if (tokenToSend) {
+            config.headers.Authorization = `Bearer ${tokenToSend}`;
+            console.log('API Request - Using fallback token');
+        } else {
+            console.log('API Request - No token found');
+        }
     }
     
     return config;
@@ -91,5 +111,22 @@ export const getMyAssessmentHistory = () => API.get('/assessments/my-history');
 // Applications
 export const applyForInternship = (data) => API.post('/applications', data);
 export const getMyApplications = () => API.get('/applications/my-applications');
+
+// Diary Submissions
+export const submitDiaryEntry = (data) => API.post('/diary/submit', data);
+export const getMySubmissions = () => API.get('/diary/my-submissions');
+export const getTodayStatus = () => API.get('/diary/today-status');
+export const getPendingSubmissions = () => API.get('/diary/pending');
+export const getAllSubmissions = () => API.get('/diary/submissions');
+export const respondToSubmission = (id, status, feedback) => API.put(`/diary/${id}/respond`, { status, feedback });
+export const getDiaryStats = () => API.get('/diary/stats');
+
+// Leave Requests
+export const submitLeaveRequest = (data) => API.post('/leaves/submit', data);
+export const getMyLeaveRequests = () => API.get('/leaves/my-requests');
+export const getPendingLeaveRequests = () => API.get('/leaves/pending');
+export const getAllLeaveRequests = () => API.get('/leaves/all');
+export const respondToLeaveRequest = (id, data) => API.put(`/leaves/respond/${id}`, data);
+export const getLeaveStats = () => API.get('/leaves/stats');
 
 export default API;

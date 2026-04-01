@@ -21,12 +21,14 @@ const contactRoutes = require('./routes/contactRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
 const connectionRoutes = require('./routes/connectionRoutes');
+const diaryRoutes = require('./routes/diaryRoutes');
+const leaveRoutes = require('./routes/leaveRoutes');
 
 const app = express();
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
@@ -39,6 +41,8 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/assessments', assessmentRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/connections', connectionRoutes);
+app.use('/api/diary', diaryRoutes);
+app.use('/api/leaves', leaveRoutes);
 
 // Basic Route
 app.get('/', (req, res) => {

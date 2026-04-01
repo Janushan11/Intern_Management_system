@@ -21,14 +21,16 @@ import ContactPage from './pages/ContactPage';
 import InternshipsPage from './pages/InternshipsPage';
 import InternshipDetailPage from './pages/InternshipDetailPage';
 import SkillAssessmentPage from './pages/SkillAssessmentPage';
-import ConnectSupervisor from './pages/ConnectSupervisor';
 import SupervisorRegistration from './pages/SupervisorRegistration';
 import SupervisorLogin from './pages/SupervisorLogin';
-import SupervisorDashboard from './pages/SupervisorDashboard';
-import SupervisorConnections from './pages/SupervisorConnections';
+import SupervisorConn from './pages/SupervisorConn';
 import DailyDiaryEntry from './pages/DailyDiaryEntry';
 import DailyDiaryPage from './pages/DailyDiaryPage';
+import DiaryFeed from './pages/DiaryFeed';
 import HomeDashboard from './pages/HomeDashboard';
+import ApplyLeave from './pages/ApplyLeave';
+import LeaveRequests from './pages/LeaveRequests';
+import InternSupConnection from './pages/InternSupConnection';
 import { EngagementProvider } from './components/common/GlobalEngagement'
 import ProtectedRoute from './components/common/ProtectedRoute'
 
@@ -56,7 +58,9 @@ function App() {
 
                         {/* Supervisor Interface (Protected) */}
                         <Route element={<ProtectedRoute allowedRoles={['supervisor']} />}>
-                            <Route path="/supervisor-dashboard" element={<SupervisorDashboard />} />
+                            <Route path="/supervisor-connection-requests" element={<SupervisorConn />} />
+                            <Route path="/supervisor/diary-feed" element={<DiaryFeed />} />
+                            <Route path="/supervisor/leave-requests" element={<LeaveRequests />} />
                         </Route>
 
                         {/* App Pages with Layout */}
@@ -78,10 +82,10 @@ function App() {
                                 <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
                                 <Route path="/cv-builder" element={<CVBuilder />} />
                                 <Route path="/profile" element={<ProfilePage />} />
-                                <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
-                                <Route path="/supervisor/connections" element={<SupervisorConnections />} />
                                 <Route path="/daily-diary-entry" element={<DailyDiaryEntry />} />
                                 <Route path="/daily-diary" element={<DailyDiaryPage />} />
+                                <Route path="/intern/apply-leave" element={<ApplyLeave />} />
+                                <Route path="/Intern-connect-supervisor" element={<InternSupConnection />} />
                             </Route>
                         </Route>
                     </Routes>

@@ -10,10 +10,10 @@ const generateToken = (id) =>
 // @access  Public
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password, university, phone, studentId, role } = req.body;
+        const { name, email, password, university, phone, studentId, role, company, employeeId, jobTitle, contactNumber } = req.body;
 
-        if (!name || !email || !password) {
-            return res.status(400).json({ message: 'Please fill all fields' });
+        if (!name || !email || !password || !role) {
+            return res.status(400).json({ message: 'Please fill all required fields' });
         }
 
         const existingUser = await User.findOne({ email });
@@ -21,7 +21,21 @@ const registerUser = async (req, res) => {
             return res.status(400).json({ message: 'Email already registered' });
         }
 
-        const user = await User.create({ name, email, password, university, phone, studentId, role });
+        // Create user object with role-specific fields
+        const userData = { name, email, password, role };
+        
+        if (role === 'intern') {
+            userData.university = university || '';
+            userData.phone = phone || '';
+            userData.studentId = studentId || '';
+        } else if (role === 'supervisor') {
+            userData.company = company || '';
+            userData.employeeId = employeeId || '';
+            userData.jobTitle = jobTitle || '';
+            userData.phone = contactNumber || '';
+        }
+
+        const user = await User.create(userData);
 
         res.status(201).json({
             _id: user._id,

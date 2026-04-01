@@ -32,6 +32,10 @@ const connectionSchema = new mongoose.Schema(
       enum: ['pending', 'accepted', 'declined'],
       default: 'pending',
     },
+    declineReason: {
+      type: String,
+      default: '',
+    },
     dateSent: {
       type: Date,
       default: Date.now,

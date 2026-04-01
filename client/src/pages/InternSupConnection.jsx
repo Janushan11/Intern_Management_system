@@ -301,7 +301,7 @@ export default function ConnectSupervisor() {
                 </Card>
                 <div className="flex items-center justify-center">
                     <Button 
-                        onClick={() => navigate('/intern-diary')} 
+                        onClick={() => navigate('/daily-diary-entry')} 
                         className="rounded-2xl px-8 bg-green-600 hover:bg-green-700 text-white"
                     >
                         Go to Diary Now
