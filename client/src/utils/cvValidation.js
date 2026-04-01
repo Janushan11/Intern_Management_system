@@ -247,7 +247,8 @@ const validatePersonal = (personal, errors) => {
   else if (!FULL_NAME_REGEX.test(personal.fullName))
     setError(errors, "personal.fullName", "Enter at least 3 characters using letters, spaces, and dots only.");
 
-  if (!personal.jobTitle) setError(errors, "personal.jobTitle", "Job title is required.");
+  // jobTitle made optional
+  // if (!personal.jobTitle) setError(errors, "personal.jobTitle", "Job title is required.");
 
   if (!personal.phone) setError(errors, "personal.phone", "Phone number is required.");
   else if (!isValidSriLankanPhone(personal.phone))
@@ -257,8 +258,7 @@ const validatePersonal = (personal, errors) => {
   else if (!isValidEmail(personal.email))
     setError(errors, "personal.email", "Enter a valid email address.");
 
-  if (!personal.location) setError(errors, "personal.location", "Location is required.");
-  else if (!LOCATION_REGEX.test(personal.location))
+  if (personal.location && !LOCATION_REGEX.test(personal.location))
     setError(errors, "personal.location", "Enter a valid Sri Lankan city or district.");
 
   if (personal.linkedin && !isValidLinkedInUrl(personal.linkedin))
@@ -276,10 +276,9 @@ const validatePersonal = (personal, errors) => {
   if (personal.dribbble && !isValidDribbbleUrl(personal.dribbble))
     setError(errors, "personal.dribbble", "Enter a valid Dribbble profile URL.");
 
-  if (!personal.summary) setError(errors, "personal.summary", "Professional summary is required.");
-  else if (personal.summary.length < 30)
+  if (personal.summary && personal.summary.length < 30)
     setError(errors, "personal.summary", "Summary should be at least 30 characters.");
-  else if (personal.summary.length > 500)
+  else if (personal.summary && personal.summary.length > 500)
     setError(errors, "personal.summary", "Summary should stay within 500 characters.");
 
   if (typeof personal.includePhoto !== "boolean")
@@ -353,10 +352,6 @@ const validateSkills = (skills, errors) => {
   const technical = splitEntries(skills.technical);
   const soft = splitEntries(skills.soft);
   const languages = splitEntries(skills.languages);
-
-  if (technical.length === 0) {
-    setError(errors, "skills.technical", "Add at least one technical skill.");
-  }
 
   const skillDuplicates = duplicateEntries([...technical, ...soft]);
   if (skillDuplicates.length > 0) {

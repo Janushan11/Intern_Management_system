@@ -1,11 +1,57 @@
+const User = require('../models/User');
+const InternshipApplication = require('../models/InternshipApplication');
+const Connection = require('../models/Connection');
+const DiarySubmission = require('../models/DiarySubmission');
+const LeaveRequest = require('../models/LeaveRequest');
+
+const resolveInternCompanyId = async (intern) => {
+    if (intern?.hiredCompanyId) {
+        return String(intern.hiredCompanyId).trim();
+    }
+
+    const latestAcceptedApplication = await InternshipApplication.findOne({
+        internId: intern?._id,
+        status: { $in: ['accepted', 'hired'] },
+    }).sort({ respondedAt: -1, updatedAt: -1, createdAt: -1 });
+
+    const derivedCompanyId = String(latestAcceptedApplication?.companyName || '').trim();
+
+    if (derivedCompanyId && intern) {
+        intern.hiredCompanyId = derivedCompanyId;
+        await intern.save();
+    }
+
+    return derivedCompanyId;
+};
+
 const getSupervisorDashboard = async (req, res) => {
     try {
+        const supervisorId = req.user._id;
+
+        const [totalActiveInterns, pendingDiariesCount, pendingLeavesCount] = await Promise.all([
+            Connection.countDocuments({ supervisorId, status: 'accepted' }),
+            DiarySubmission.countDocuments({ supervisorId, status: 'pending' }),
+            LeaveRequest.countDocuments({
+                $or: [{ supervisorId }, { supervisorEmail: req.user.email }],
+                status: 'pending',
+            }),
+        ]);
+
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+        const todayDiariesCount = await DiarySubmission.countDocuments({
+            supervisorId,
+            createdAt: { $gte: startOfToday },
+        });
+
         return res.status(200).json({
             role: 'supervisor',
             summary: {
-                assignedInterns: 4,
-                pendingReviews: 7,
-                completedCheckIns: 12,
+                totalActiveInterns,
+                pendingDiariesCount,
+                pendingLeavesCount,
+                todayDiariesCount,
+                assignedInterns: totalActiveInterns,
             },
             user: {
                 name: req.user.name,
@@ -17,6 +63,96 @@ const getSupervisorDashboard = async (req, res) => {
     }
 };
 
+const getSupervisors = async (req, res) => {
+    try {
+        const requestedInternId = String(req.query.internId || '').trim();
+        const requestedCompanyId = String(req.query.companyId || '').trim();
+        let companyId = requestedCompanyId;
+
+        if (requestedInternId) {
+            if (req.user.role === 'intern' && String(req.user._id) !== requestedInternId) {
+                return res.status(403).json({ message: 'You can only load supervisors for your own account' });
+            }
+
+            const intern = await User.findById(requestedInternId).select('hiredCompanyId');
+            if (!intern) {
+                return res.status(404).json({ message: 'Intern not found' });
+            }
+
+            companyId = await resolveInternCompanyId(intern);
+        } else if (req.user.role === 'intern') {
+            const intern = await User.findById(req.user._id).select('hiredCompanyId');
+            companyId = await resolveInternCompanyId(intern);
+        }
+
+        if (!companyId) {
+            return res.json([]);
+        }
+
+        const supervisors = await User.find({
+            role: 'supervisor',
+            isActive: true,
+            isVisibleToEmployees: true,
+            $or: [{ companyId }, { organization: companyId }],
+        })
+            .select('name email department jobTitle areaOfSupervision workLocation companyId organization')
+            .sort({ name: 1 });
+
+        return res.json({
+            companyName: companyId,
+            supervisors: supervisors.map((supervisor) => ({
+                _id: supervisor._id,
+                id: supervisor._id,
+                name: supervisor.name,
+                email: supervisor.email,
+                department: supervisor.department || '',
+                jobTitle: supervisor.jobTitle || '',
+                areaOfSupervision: supervisor.areaOfSupervision || '',
+                workLocation: supervisor.workLocation || '',
+                companyId: supervisor.companyId || supervisor.organization || '',
+                companyName: supervisor.organization || supervisor.companyId || '',
+            })),
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not load supervisors', error: error.message });
+    }
+};
+
+const updateOnboarding = async (req, res) => {
+    try {
+        const { organization, isVisibleToEmployees } = req.body;
+
+        if (!organization) {
+            return res.status(400).json({ message: 'Organization (company name) is required' });
+        }
+
+        const user = await User.findById(req.user._id);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        user.organization = organization;
+        user.companyId = organization; // Simple mapping for now
+        user.isVisibleToEmployees = isVisibleToEmployees;
+        user.isFirstLogin = false;
+
+        await user.save();
+
+        return res.status(200).json({
+            message: 'Onboarding completed successfully',
+            user: {
+                organization: user.organization,
+                isVisibleToEmployees: user.isVisibleToEmployees,
+                isFirstLogin: user.isFirstLogin,
+            },
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Could not update onboarding status', error: error.message });
+    }
+};
+
 module.exports = {
     getSupervisorDashboard,
+    getSupervisors,
+    updateOnboarding,
 };

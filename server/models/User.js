@@ -100,6 +100,31 @@ const userSchema = new mongoose.Schema(
             trim: true,
             default: '',
         },
+        connectionStatus: {
+            type: String,
+            enum: ['none', 'pending', 'accepted', 'declined'],
+            default: 'none',
+        },
+        companyId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        hiredCompanyId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        supervisorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            default: null,
+        },
+        supervisorEmail: {
+            type: String,
+            trim: true,
+            default: '',
+        },
         bio: {
             type: String,
             trim: true,
@@ -231,6 +256,16 @@ const userSchema = new mongoose.Schema(
             trim: true,
             default: '',
         },
+        isFirstLogin: {
+            type: Boolean,
+            default: true,
+        },
+        isVisibleToEmployees: {
+            type: Boolean,
+            default: false,
+        },
+        resetPasswordToken: String,
+        resetPasswordExpires: Date,
     },
     {
         timestamps: true,

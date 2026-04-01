@@ -105,6 +105,19 @@ export default function HRDashboard() {
         loadDashboard();
     }, []);
 
+    useEffect(() => {
+        const handleHashChange = () => {
+            const hash = window.location.hash.replace('#', '');
+            if (tabs.find((tab) => tab.id === hash)) {
+                setActiveTab(hash);
+            }
+        };
+
+        handleHashChange();
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+    }, []);
+
     const loadDashboard = async () => {
         setLoading(true);
         try {
@@ -289,7 +302,7 @@ export default function HRDashboard() {
                         </p>
                         <button
                             type="button"
-                            onClick={() => setActiveTab('posts')}
+                            onClick={() => { console.log('DEBUG: Create Post button clicked'); setActiveTab('posts'); }}
                             className="mt-6 inline-flex items-center gap-3 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-6 py-3.5 text-[11px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_32px_rgba(20,184,166,0.22)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_38px_rgba(20,184,166,0.28)]"
                         >
                             <Plus className="h-4 w-4" />

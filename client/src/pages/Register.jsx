@@ -115,6 +115,7 @@ const Register = () => {
                 password: formData.password,
                 role: formData.role,
                 organization: formData.organization.trim(),
+                companyId: formData.organization.trim(),
                 university: formData.university.trim(),
                 degreeField: formData.degreeField.trim(),
                 academicYear: formData.academicYear.trim(),
@@ -310,7 +311,7 @@ const Register = () => {
 
                                 {renderInput({
                                     name: isInternRegistration ? 'university' : 'organization',
-                                    label: isInternRegistration ? 'University / Institute' : 'Organization',
+                                    label: isInternRegistration ? 'University / Institute' : 'Company / Organization',
                                     icon: isInternRegistration ? 'school' : 'business',
                                     placeholder: isInternRegistration ? 'University of Colombo' : 'ABC Company',
                                     required: Boolean(formData.role),

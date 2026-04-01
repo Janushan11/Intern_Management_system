@@ -13,6 +13,9 @@ const blogRoutes = require('./routes/blogRoutes');
 const profileRoutes = require('./routes/profileRoutes');
 const assessmentRoutes = require('./routes/assessmentRoutes');
 const roleRoutes = require('./routes/roleRoutes');
+const diaryRoutes = require('./routes/diaryRoutes');
+const connectionRoutes = require('./routes/connectionRoutes');
+const leaveRoutes = require('./routes/leaveRoutes');
 const seedRoles = require('./utils/seedRoles');
 const connectDB = require('./config/db');
 
@@ -37,6 +40,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/hr', hrRoutes);
 app.use('/api/supervisor', supervisorRoutes);
+app.use('/api/supervisors', supervisorRoutes);
 app.use('/api/internships', internshipRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/feedback', feedbackRoutes);
@@ -44,6 +48,9 @@ app.use('/api/blogs', blogRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/assessments', assessmentRoutes);
 app.use('/api/admin/roles', roleRoutes);
+app.use('/api/diary', diaryRoutes);
+app.use('/api/connections', connectionRoutes);
+app.use('/api/leave', leaveRoutes);
 
 app.get('/', (req, res) => {
     res.send('Server is running');

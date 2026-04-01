@@ -41,18 +41,43 @@ skill-nest/
 ### Installation
 
 1. Clone the repository.
-2. Setup Backend:
+2. Setup backend environment:
+   ```bash
+   cd server
+   copy .env.example .env
+   ```
+3. Edit `server/.env` and set your own values:
+   ```env
+   MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-url>/<database-name>?retryWrites=true&w=majority
+   JWT_SECRET=replace_with_a_long_random_secret
+   CLIENT_URL=http://localhost:5173
+   ```
+4. Setup Backend:
    ```bash
    cd server
    npm install
    npm run dev
    ```
-3. Setup Frontend:
+5. Setup frontend environment:
+   ```bash
+   cd client
+   copy .env.example .env
+   ```
+6. Setup Frontend:
    ```bash
    cd client
    npm install
    npm run dev
    ```
+
+### MongoDB / Mongoose Connection
+
+The backend connects to MongoDB through Mongoose in [server/config/db.js](/c:/Users/VICTUS/Desktop/ITPM-Project/janushan/server/config/db.js). Set `MONGODB_URI` in `server/.env` to either:
+
+- A MongoDB Atlas connection string
+- A local MongoDB string such as `mongodb://127.0.0.1:27017/skillnest`
+
+If Atlas SRV DNS lookup fails on a shared network, you can also set `MONGODB_DIRECT_URI` in `server/.env` as a fallback replica-set connection string.
 
 ## Technologies Used
 

@@ -4,7 +4,6 @@ export const PUBLIC_NAV_ITEMS = [
   { to: '/internships', label: 'Internships' },
   { to: '/blogs', label: 'Blogs' },
   { to: '/feedback', label: 'Feedback' },
-  { to: '/contact', label: 'Contact' },
 ];
 
 export const INTERN_PRIMARY_NAV_ITEMS = [
@@ -13,7 +12,6 @@ export const INTERN_PRIMARY_NAV_ITEMS = [
   { to: '/internships', label: 'Internships' },
   { to: '/blogs', label: 'Blogs' },
   { to: '/feedback', label: 'Feedback' },
-  { to: '/contact', label: 'Contact' },
 ];
 
 export const INTERN_DROPDOWN_NAV_ITEMS = [
@@ -23,6 +21,8 @@ export const INTERN_DROPDOWN_NAV_ITEMS = [
       { to: '/skill-assessment', label: 'Assessment' },
       { to: '/cv-builder', label: 'CV Builder' },
       { to: '/daily-diary', label: 'Diary' },
+      { to: '/connect-supervisor', label: 'Connect Supervisor' },
+      { to: '/intern/apply-leave', label: 'Apply Leave' },
     ],
   },
   {
@@ -36,10 +36,12 @@ export const INTERN_DROPDOWN_NAV_ITEMS = [
 export const SUPERVISOR_NAV_ITEMS = [
   { to: '/', label: 'Home' },
   { to: '/supervisor', label: 'Dashboard' },
+  { to: '/supervisor/connections', label: 'Intern Connections' },
+  { to: '/supervisor/diary-feed', label: 'Diary Feed' },
+  { to: '/supervisor/leave-requests', label: 'Leave Requests' },
   { to: '/about', label: 'About' },
   { to: '/internships', label: 'Internships' },
   { to: '/blogs', label: 'Blogs' },
-  { to: '/contact', label: 'Contact' },
 ];
 
 export const HR_NAV_ITEMS = [
@@ -47,6 +49,4 @@ export const HR_NAV_ITEMS = [
   { to: '/hr', label: 'Dashboard' },
   { to: '/about', label: 'About' },
   { to: '/internships', label: 'Internships' },
-  { to: '/contact', label: 'Contact' },
 ];
-

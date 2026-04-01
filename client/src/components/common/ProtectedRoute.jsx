@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { notifyWarning } from '../../utils/toast';
@@ -8,6 +8,24 @@ const ProtectedRoute = ({ allowedRoles, guestOnly = false }) => {
     const { user, loading } = useAuth();
     const hasNotifiedRef = useRef(false);
     const location = useLocation();
+
+    useEffect(() => {
+        if (!loading) {
+            if (!user) {
+                if (!hasNotifiedRef.current) {
+                    notifyWarning('Please log in to continue.', 'Login needed');
+                    hasNotifiedRef.current = true;
+                }
+            } else if (allowedRoles && !allowedRoles.includes(user.role)) {
+                if (!hasNotifiedRef.current) {
+                    notifyWarning('You cannot open that page.', 'Access denied');
+                    hasNotifiedRef.current = true;
+                }
+            } else {
+                hasNotifiedRef.current = false;
+            }
+        }
+    }, [loading, user, allowedRoles]);
 
     if (loading) {
         return (
@@ -26,22 +44,13 @@ const ProtectedRoute = ({ allowedRoles, guestOnly = false }) => {
     }
 
     if (!user) {
-        if (!hasNotifiedRef.current) {
-            notifyWarning('Please log in to continue.', 'Login needed');
-            hasNotifiedRef.current = true;
-        }
         return <Navigate to="/login" replace state={{ from: location.pathname }} />;
     }
 
     if (allowedRoles && !allowedRoles.includes(user.role)) {
-        if (!hasNotifiedRef.current) {
-            notifyWarning('You cannot open that page.', 'Access denied');
-            hasNotifiedRef.current = true;
-        }
         return <Navigate to={getDashboardRoute(user.role)} replace />;
     }
 
-    hasNotifiedRef.current = false;
     return <Outlet />;
 };
 

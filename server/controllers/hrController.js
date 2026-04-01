@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Internship = require('../models/Internship');
 const InternshipApplication = require('../models/InternshipApplication');
+const User = require('../models/User');
 const { logActivity } = require('../utils/logActivity');
 
 const normalizeList = (value) => {
@@ -268,6 +269,12 @@ const respondToApplication = async (req, res) => {
         application.offerLetterUrl = String(req.body.offerLetterUrl || application.offerLetterUrl || '').trim();
         application.respondedAt = new Date();
         await application.save();
+
+        if (['accepted', 'hired'].includes(status) && application.internId) {
+            await User.findByIdAndUpdate(application.internId, {
+                hiredCompanyId: String(application.companyName || '').trim(),
+            });
+        }
 
         await logActivity(req, {
             user: req.user,

@@ -106,6 +106,8 @@ API.interceptors.response.use(
 export const register = (data) => API.post('/auth/register', data);
 export const login = (data) => API.post('/auth/login', data);
 export const changePassword = (data) => API.put('/auth/change-password', data);
+export const forgotPassword = (data) => API.post('/auth/forgot-password', data);
+export const resetPassword = (token, data) => API.put(`/auth/reset-password/${token}`, data);
 
 // Profile
 export const getProfile = () => API.get('/profile/me');
@@ -117,12 +119,6 @@ export const uploadPhoto = (data) => API.post('/profile/upload-photo', data);
 export const submitFeedback = (data) => API.post('/feedback', data);
 export const getFeedback = () => API.get('/feedback');
 export const deleteFeedback = (id) => API.delete(`/feedback/${id}`);
-
-// Connection Requests
-export const createConnectionRequest = (data) => API.post('/connections', data);
-export const getPendingConnections = () => API.get('/connections/pending');
-export const respondToConnection = (id, status) => API.put(`/connections/${id}`, { status });
-export const getMyConnectionStatus = () => API.get('/connections/my-status');
 
 // Blogs
 export const createBlog = (data) =>
@@ -190,6 +186,30 @@ export const getMyAssessmentHistory = () => API.get('/assessments/my-history');
 // Applications
 export const applyForInternship = (data) => API.post('/applications', data);
 export const getMyApplications = () => API.get('/applications/my-applications');
+
+// Daily Diary
+export const submitDiaryEntry = (data) => API.post('/diary/submit', data);
+export const getTodayStatus = () => API.get('/diary/today-status');
+export const getMySubmissions = () => API.get('/diary/my-submissions');
+export const getPendingDiarySubmissions = () => API.get('/diary/pending');
+export const respondToDiaryEntry = (id, data) => API.put(`/diary/respond/${id}`, data);
+
+// Intern-Supervisor Connections
+export const getSupervisors = (params = {}) => API.get('/supervisors', { params });
+export const sendConnectionRequest = (data) => API.post('/connections/request', data);
+export const createConnectionRequest = (data) => API.post('/connections/request', data); // Alias for compatibility
+export const getPendingConnections = () => API.get('/connections/pending');
+export const respondToConnection = (id, payload) =>
+    API.put(`/connections/respond/${id}`, typeof payload === 'string' ? { status: payload } : payload);
+export const getMyConnectionStatus = () => API.get('/connections/my-status');
+export const updateSupervisorOnboarding = (data) => API.put('/supervisors/onboarding', data);
+export const getSupervisorDashboard = () => API.get('/supervisors/dashboard');
+
+// Leave Requests
+export const submitLeaveRequest = (data) => API.post('/leave/request', data);
+export const getMyLeaveRequests = () => API.get('/leave/my-requests');
+export const getPendingLeaveRequests = () => API.get('/leave/pending');
+export const respondToLeaveRequest = (id, data) => API.put(`/leave/respond/${id}`, data);
 
 // Admin
 export const getAdminDashboard = () => API.get('/admin/dashboard');

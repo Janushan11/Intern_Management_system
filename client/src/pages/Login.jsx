@@ -189,9 +189,9 @@ const Login = () => {
                                     </div>
                                     <span className="text-sm font-bold text-slate-300 group-hover/check:text-white transition-colors">Keep me signed in</span>
                                 </label>
-                                <button type="button" className="text-sm font-bold text-teal-400 hover:text-teal-300 transition-colors">
+                                <Link to="/forgot-password" title="Recover your account password" className="text-sm font-bold text-teal-400 hover:text-teal-300 transition-colors">
                                     Forgot password?
-                                </button>
+                                </Link>
                             </div>
 
                             <button

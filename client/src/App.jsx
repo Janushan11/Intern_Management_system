@@ -33,6 +33,12 @@ import Settings from './pages/Settings'
 import SkillAssessmentPage from './pages/SkillAssessmentPage'
 import SupervisorDashboard from './pages/SupervisorDashboard'
 import UserManagement from './pages/UserManagement'
+import SupervisorConnections from './pages/SupervisorConnections'
+import DiaryFeed from './pages/DiaryFeed'
+import ApplyLeave from './pages/ApplyLeave'
+import LeaveRequests from './pages/LeaveRequests'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import { getRoleLandingRoute } from './utils/authRoles'
 import 'react-toastify/dist/ReactToastify.css'
 import './styles/toast.css'
@@ -53,6 +59,8 @@ function App() {
                         <Route element={<ProtectedRoute guestOnly />}>
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
+                            <Route path="/forgot-password" element={<ForgotPassword />} />
+                            <Route path="/reset-password/:token" element={<ResetPassword />} />
                         </Route>
 
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
@@ -71,19 +79,25 @@ function App() {
 
                         <Route element={<ProtectedRoute allowedRoles={['supervisor']} />}>
                             <Route
-                                path="/supervisor"
+                                path="/supervisor/*"
                                 element={
                                     <RoleDashboardLayout
                                         title="Supervisor Dashboard"
                                         badge="Supervisor Console"
                                         navItems={[
                                             { to: '/supervisor', label: 'Dashboard', icon: 'dashboard', pageTitle: 'Supervisor Dashboard' },
-                                            { to: '/internships', label: 'Internships', icon: 'work', pageTitle: 'Public Internships' },
-                                            { to: '/blogs', label: 'Blogs', icon: 'article', pageTitle: 'Public Blogs' },
+                                            { to: '/supervisor/connections', label: 'Connections', icon: 'group', pageTitle: 'Intern Connections' },
+                                            { to: '/supervisor/diary-feed', label: 'Diary Feed', icon: 'auto_stories', pageTitle: 'Diary Feed' },
+                                            { to: '/supervisor/leave-requests', label: 'Leave Requests', icon: 'event_busy', pageTitle: 'Leave Requests' },
                                         ]}
-                                        quickActions={[{ to: '/contact', label: 'Contact' }]}
+                                        quickActions={[]}
                                     >
-                                        <SupervisorDashboard />
+                                        <Routes>
+                                            <Route index element={<SupervisorDashboard />} />
+                                            <Route path="connections" element={<SupervisorConnections />} />
+                                            <Route path="diary-feed" element={<DiaryFeed />} />
+                                            <Route path="leave-requests" element={<LeaveRequests />} />
+                                        </Routes>
                                     </RoleDashboardLayout>
                                 }
                             />
@@ -140,6 +154,7 @@ function App() {
                                 <Route path="/cv-builder" element={<CVBuilder />} />
                                 <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
                                 <Route path="/daily-diary" element={<InternDiaryPage />} />
+                                <Route path="/intern/apply-leave" element={<ApplyLeave />} />
                                 <Route path="/profile" element={<ProfilePage />} />
                             </Route>
                         </Route>

@@ -47,11 +47,12 @@ export const getVisibleOrderedSections = (formData, settings) => {
 export const calculateCompletion = (formData, errors = {}) => {
   const checks = [
     Boolean(formData.personal.fullName),
-    Boolean(formData.personal.jobTitle),
     Boolean(formData.personal.email),
     Boolean(formData.personal.phone),
     Boolean(formData.personal.location),
-    Boolean(formData.personal.summary && formData.personal.summary.length >= 30),
+    // Optional but recommended fields (still count towards completion if present)
+    Boolean(formData.personal.jobTitle),
+    Boolean(formData.personal.summary && formData.personal.summary.length >= 20),
     hasArrayContent(formData.education, "school"),
     hasArrayContent(formData.experience, "title"),
     splitEntries(formData.skills.technical).length > 0,

@@ -88,6 +88,11 @@ const sanitizeProfile = (user) => ({
     certificates: user.certificates || [],
     supportingDocuments: user.supportingDocuments || [],
     organization: user.organization || '',
+    companyId: user.companyId || user.organization || '',
+    hiredCompanyId: user.hiredCompanyId || '',
+    supervisorId: user.supervisorId || null,
+    supervisorEmail: user.supervisorEmail || '',
+    connectionStatus: user.connectionStatus || 'none',
     jobTitle: user.jobTitle || '',
     department: user.department || '',
     hrDepartment: user.hrDepartment || '',
@@ -144,6 +149,8 @@ const updateMyProfile = async (req, res) => {
         user.certificates = normalizeDocuments(req.body.certificates || []);
         user.supportingDocuments = normalizeDocuments(req.body.supportingDocuments || []);
         user.organization = String(req.body.organization || '').trim();
+        user.companyId = String(req.body.companyId || user.companyId || user.organization || '').trim();
+        user.hiredCompanyId = String(req.body.hiredCompanyId || user.hiredCompanyId || '').trim();
         user.jobTitle = String(req.body.jobTitle || '').trim();
         user.department = String(req.body.department || '').trim();
         user.hrDepartment = String(req.body.hrDepartment || '').trim();
