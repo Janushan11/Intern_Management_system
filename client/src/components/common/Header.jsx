@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { resolveAssetUrl } from '../../services/api';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LogoutModal from '../modals/LogoutModal';
@@ -241,8 +242,12 @@ const Header = () => {
                                         <p className="text-[13px] font-black leading-none tracking-tight group-hover:text-teal-400 transition-colors capitalize">{user.name}</p>
                                         <p className="text-[10px] font-black uppercase tracking-widest text-white/40 mt-1.5">{user.role}</p>
                                     </div>
-                                    <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-[15px] font-black text-[#0F172A] shadow-[0_0_15px_rgba(20,184,166,0.3)] group-hover:scale-105 transition-transform">
-                                        {user.name?.charAt(0).toUpperCase()}
+                                    <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-[15px] font-black text-[#0F172A] shadow-[0_0_15px_rgba(20,184,166,0.3)] overflow-hidden group-hover:scale-105 transition-transform">
+                                        {user?.profilePicture ? (
+                                            <img src={resolveAssetUrl(user.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                        ) : (
+                                            user?.name?.charAt(0).toUpperCase()
+                                        )}
                                     </div>
                                     <span className="material-symbols-outlined text-white/30 text-[18px]">expand_more</span>
                                 </div>

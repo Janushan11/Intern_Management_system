@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BadgeCheck, Briefcase, FileText, Loader2, MapPin, MessagesSquare, Sparkles, Star, Wallet } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getFeedback, getInternships } from '../services/api';
+import { getFeedback, getInternships, resolveAssetUrl } from '../services/api';
 import heroVideo from '../assets/Video_Generation_Successful.mp4';
 import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 
@@ -67,6 +67,7 @@ const normalizeFeedback = (feedback) => ({
     role: feedback.role || feedback.userRole || 'Intern',
     rating: Number(feedback.rating) || 5,
     content: feedback.content || feedback.review || feedback.message || '',
+    profilePicture: feedback.userId?.profilePicture || null,
 });
 
 const HomePage = () => {
@@ -408,8 +409,12 @@ const HomePage = () => {
                                     </div>
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="relative z-10 flex items-center gap-4">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white shadow-lg shadow-slate-900/10">
-                                                {getAvatarLabel(review.name)}
+                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white shadow-lg shadow-slate-900/10 overflow-hidden">
+                                                {review.profilePicture ? (
+                                                    <img src={resolveAssetUrl(review.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                                ) : (
+                                                    getAvatarLabel(review.name)
+                                                )}
                                             </div>
                                             <div>
                                                 <h3 className="text-sm font-black uppercase tracking-[0.12em] text-slate-900">

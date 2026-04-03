@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Star, MessageSquare, Sparkles, UserRound, Quote, Loader2, Send, ArrowRight, CheckCircle2, Heart } from 'lucide-react';
-import { submitFeedback, getFeedback } from '../services/api';
+import { submitFeedback, getFeedback, resolveAssetUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 import { ROLES } from '../utils/authRoles';
@@ -266,8 +266,12 @@ const FeedbackPage = () => {
                                                 <div className="relative z-10 space-y-6">
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-4">
-                                                            <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
-                                                                {(fb.userName || 'U').charAt(0)}
+                                                            <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg overflow-hidden">
+                                                                {fb.userId?.profilePicture ? (
+                                                                    <img src={resolveAssetUrl(fb.userId.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                                                ) : (
+                                                                    (fb.userName || 'U').charAt(0)
+                                                                )}
                                                             </div>
                                                             <div>
                                                                 <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Skill Nest User'}</h3>

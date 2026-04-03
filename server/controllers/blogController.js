@@ -4,7 +4,12 @@ const { logActivity } = require('../utils/logActivity');
 
 const populateAuthor = {
     path: 'author',
-    select: 'name role',
+    select: 'name role profilePicture',
+};
+
+const populateComments = {
+    path: 'comments.userId',
+    select: 'name role profilePicture',
 };
 
 const getBlogs = async (req, res) => {
@@ -47,7 +52,7 @@ const getBlogById = async (req, res) => {
             return res.status(400).json({ message: 'Invalid blog post id' });
         }
 
-        const blog = await Blog.findById(id).populate(populateAuthor);
+        const blog = await Blog.findById(id).populate(populateAuthor).populate(populateComments);
 
         if (!blog) {
             return res.status(404).json({ message: 'Blog post not found' });
@@ -103,7 +108,7 @@ const createBlog = async (req, res) => {
             status: 'success',
         });
 
-        const populated = await Blog.findById(blog._id).populate(populateAuthor);
+        const populated = await Blog.findById(blog._id).populate(populateAuthor).populate(populateComments);
         return res.status(201).json(populated);
     } catch (error) {
         console.error('createBlog failed:', error);
@@ -167,7 +172,7 @@ const updateBlog = async (req, res) => {
             });
         }
 
-        const populated = await Blog.findById(blog._id).populate(populateAuthor);
+        const populated = await Blog.findById(blog._id).populate(populateAuthor).populate(populateComments);
         return res.json(populated);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to update blog post' });
@@ -250,7 +255,7 @@ const likeBlog = async (req, res) => {
             targetLabel: blog.title,
             status: 'success',
         });
-        const populated = await Blog.findById(blog._id).populate(populateAuthor);
+        const populated = await Blog.findById(blog._id).populate(populateAuthor).populate(populateComments);
         return res.json(populated);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to update like' });
@@ -287,7 +292,7 @@ const commentBlog = async (req, res) => {
             targetLabel: blog.title,
             status: 'success',
         });
-        const populated = await Blog.findById(blog._id).populate(populateAuthor);
+        const populated = await Blog.findById(blog._id).populate(populateAuthor).populate(populateComments);
         return res.json(populated);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to post comment' });

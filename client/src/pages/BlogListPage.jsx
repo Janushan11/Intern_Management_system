@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, MessageCircle, Edit, Trash2, Plus, ArrowRight, Clock, User, FileText, Search, Loader2 } from 'lucide-react';
-import { getBlogs, getMyBlogs, likeBlog, deleteBlog } from '../services/api';
+import { getBlogs, getMyBlogs, likeBlog, deleteBlog, resolveAssetUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 import { ROLES, getDashboardRoute } from '../utils/authRoles';
@@ -256,7 +256,11 @@ const BlogListPage = () => {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
                                             <div className="w-10 h-10 rounded-2xl bg-[#0F172A] flex items-center justify-center text-[11px] font-black text-white shadow-lg overflow-hidden border-2 border-white">
-                                                {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                                                {blog.author?.profilePicture ? (
+                                                    <img src={resolveAssetUrl(blog.author.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                                ) : (
+                                                    blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />
+                                                )}
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{blog.author?.name || 'Anonymous User'}</span>

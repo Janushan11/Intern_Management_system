@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Heart, MessageCircle, Edit, Trash2, ArrowLeft, Clock, User, Share2, CornerDownRight, Loader2, Send } from 'lucide-react';
-import { getBlog, likeBlog, commentBlog, deleteBlog } from '../services/api';
+import { getBlog, likeBlog, commentBlog, deleteBlog, resolveAssetUrl } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 import { ROLES } from '../utils/authRoles';
@@ -137,7 +137,11 @@ const BlogDetailPage = () => {
                             <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-slate-50">
                                 <div className="flex items-center gap-3">
                                     <div className="w-12 h-12 rounded-2xl bg-[#0F172A] flex items-center justify-center text-xs font-black text-white shadow-xl border-2 border-white overflow-hidden">
-                                        {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                                        {blog.author?.profilePicture ? (
+                                            <img src={resolveAssetUrl(blog.author.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                        ) : (
+                                            blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />
+                                        )}
                                     </div>
                                     <div className="flex flex-col">
                                         <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{blog.author?.name || 'Intern Community Member'}</span>
@@ -244,7 +248,11 @@ const BlogDetailPage = () => {
                                 <div key={c._id} className="flex gap-5 group/comment">
                                     <div className="flex flex-col items-center gap-2">
                                         <div className="w-12 h-12 rounded-[18px] bg-[#F8FAFC] border-2 border-white shadow-md flex items-center justify-center text-[13px] font-black text-slate-900 group-hover/comment:border-teal-300 transition-all overflow-hidden">
-                                            {c.userName?.charAt(0).toUpperCase()}
+                                            {c.userId?.profilePicture ? (
+                                                <img src={resolveAssetUrl(c.userId.profilePicture)} alt="Profile" className="h-full w-full object-cover" />
+                                            ) : (
+                                                c.userName?.charAt(0).toUpperCase()
+                                            )}
                                         </div>
                                         <div className="w-0.5 grow bg-slate-50 group-last:hidden" />
                                     </div>

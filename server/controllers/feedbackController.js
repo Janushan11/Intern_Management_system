@@ -3,7 +3,7 @@ const { logActivity } = require('../utils/logActivity');
 
 const getFeedback = async (req, res) => {
     try {
-        const feedback = await Feedback.find({ isPublic: true }).sort({ createdAt: -1 });
+        const feedback = await Feedback.find({ isPublic: true }).sort({ createdAt: -1 }).populate('userId', 'name role profilePicture');
         return res.json(feedback);
     } catch (error) {
         return res.status(500).json({ message: 'Failed to load feedback' });
