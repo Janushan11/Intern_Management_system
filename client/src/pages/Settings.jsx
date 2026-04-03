@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { getProfile, resolveAssetUrl, updateProfile as saveProfile, uploadPhoto } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import { useAdminPreferences } from '../context/AdminPreferencesContext';
+import { useLanguage } from '../context/LanguageContext';
 import { notifyError, notifyLoading, notifySuccess, updateToastToError, updateToastToSuccess } from '../utils/toast';
 
 const emptyForm = {
@@ -14,10 +16,18 @@ const emptyForm = {
 
 const Settings = () => {
     const { user, updateUser } = useAuth();
+    const { preferences, savePreferences } = useAdminPreferences();
+    const { t } = useLanguage();
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [savingPreferences, setSavingPreferences] = useState(false);
     const [profilePicture, setProfilePicture] = useState('');
     const [form, setForm] = useState(emptyForm);
+    const [preferenceForm, setPreferenceForm] = useState(preferences);
+
+    useEffect(() => {
+        setPreferenceForm(preferences);
+    }, [preferences]);
 
     useEffect(() => {
         const loadProfile = async () => {
@@ -111,6 +121,42 @@ const Settings = () => {
         }
     };
 
+    const moveWidget = (widgetId, direction) => {
+        setPreferenceForm((current) => {
+            const dashboardOrder = [...(current?.dashboardOrder || [])];
+            const currentIndex = dashboardOrder.indexOf(widgetId);
+            const nextIndex = direction === 'up' ? currentIndex - 1 : currentIndex + 1;
+
+            if (currentIndex < 0 || nextIndex < 0 || nextIndex >= dashboardOrder.length) {
+                return current;
+            }
+
+            [dashboardOrder[currentIndex], dashboardOrder[nextIndex]] = [dashboardOrder[nextIndex], dashboardOrder[currentIndex]];
+            return { ...current, dashboardOrder };
+        });
+    };
+
+    const toggleWidget = (widgetId) => {
+        setPreferenceForm((current) => ({
+            ...current,
+            dashboardCards: current.dashboardCards.map((card) =>
+                card.id === widgetId ? { ...card, visible: !card.visible } : card,
+            ),
+        }));
+    };
+
+    const handlePreferenceSave = async () => {
+        setSavingPreferences(true);
+        try {
+            await savePreferences(preferenceForm);
+            notifySuccess('Admin preferences updated.', 'Preferences saved');
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Unable to save admin preferences right now.', 'Save failed');
+        } finally {
+            setSavingPreferences(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="rounded-[40px] border border-slate-100 bg-white p-16 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-400">
@@ -180,6 +226,71 @@ const Settings = () => {
                                 {saving ? 'Saving...' : 'Update Profile'}
                             </button>
                         </div>
+
+                        <div className="rounded-[28px] border border-slate-100 bg-slate-50 px-6 py-6">
+                            <div>
+                                <h2 className="text-xl font-black uppercase tracking-tight text-slate-900">{t('admin.settings.preferences')}</h2>
+                                <p className="mt-2 text-sm font-semibold text-slate-500">{t('admin.settings.preferencesSubtitle')}</p>
+                            </div>
+
+                            <div className="mt-6 grid gap-5 md:grid-cols-2">
+                                <Field label={t('admin.settings.theme')} name="themeSelect" value={preferenceForm?.theme || 'light'} onChange={(event) => setPreferenceForm((current) => ({ ...current, theme: event.target.value }))} as="select">
+                                    <option value="light">{t('admin.settings.light')}</option>
+                                    <option value="dark">{t('admin.settings.dark')}</option>
+                                    <option value="system">{t('admin.settings.system')}</option>
+                                </Field>
+                                <Field label={t('admin.settings.language')} name="languageSelect" value={preferenceForm?.language || 'en'} onChange={(event) => setPreferenceForm((current) => ({ ...current, language: event.target.value }))} as="select">
+                                    <option value="en">{t('admin.settings.english')}</option>
+                                    <option value="ta">{t('admin.settings.tamil')}</option>
+                                    <option value="si">{t('admin.settings.sinhala')}</option>
+                                </Field>
+                            </div>
+
+                            <div className="mt-6">
+                                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">{t('admin.settings.dashboardWidgets')}</p>
+                                <div className="mt-4 space-y-3">
+                                    {(preferenceForm?.dashboardOrder || []).map((widgetId, index, currentOrder) => {
+                                        const widget = preferenceForm.dashboardCards.find((card) => card.id === widgetId);
+                                        if (!widget) {
+                                            return null;
+                                        }
+
+                                        return (
+                                            <div key={widgetId} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 md:flex-row md:items-center md:justify-between">
+                                                <div>
+                                                    <p className="text-sm font-black text-slate-900">{t(`admin.widgets.${widgetId}`)}</p>
+                                                    <p className={`mt-1 text-[10px] font-black uppercase tracking-[0.16em] ${widget.visible ? 'text-teal-600' : 'text-slate-400'}`}>
+                                                        {widget.visible ? t('admin.settings.visible') : t('admin.settings.hidden')}
+                                                    </p>
+                                                </div>
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button type="button" onClick={() => toggleWidget(widgetId)} className="rounded-xl border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
+                                                        {widget.visible ? t('admin.settings.hidden') : t('admin.settings.visible')}
+                                                    </button>
+                                                    <button type="button" disabled={index === 0} onClick={() => moveWidget(widgetId, 'up')} className="rounded-xl border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40">
+                                                        {t('admin.settings.moveUp')}
+                                                    </button>
+                                                    <button type="button" disabled={index === currentOrder.length - 1} onClick={() => moveWidget(widgetId, 'down')} className="rounded-xl border border-slate-200 px-4 py-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700 disabled:cursor-not-allowed disabled:opacity-40">
+                                                        {t('admin.settings.moveDown')}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            <div className="mt-6 flex justify-end">
+                                <button
+                                    type="button"
+                                    onClick={handlePreferenceSave}
+                                    disabled={savingPreferences}
+                                    className="inline-flex min-w-[180px] items-center justify-center rounded-2xl bg-slate-900 px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.18em] text-white transition-all hover:bg-black disabled:cursor-not-allowed disabled:opacity-60"
+                                >
+                                    {savingPreferences ? t('admin.settings.savingPreferences') : t('admin.settings.savePreferences')}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -187,13 +298,22 @@ const Settings = () => {
     );
 };
 
-const Field = ({ label, className = '', ...props }) => (
+const Field = ({ label, className = '', as, children, ...props }) => (
     <div className={className}>
         <label className="mb-2 block text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">{label}</label>
-        <input
-            {...props}
-            className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-teal-300 focus:bg-white ${props.readOnly ? 'cursor-not-allowed opacity-80' : ''}`}
-        />
+        {as === 'select' ? (
+            <select
+                {...props}
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-teal-300 focus:bg-white"
+            >
+                {children}
+            </select>
+        ) : (
+            <input
+                {...props}
+                className={`w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-sm font-semibold text-slate-800 outline-none transition-all focus:border-teal-300 focus:bg-white ${props.readOnly ? 'cursor-not-allowed opacity-80' : ''}`}
+            />
+        )}
     </div>
 );
 

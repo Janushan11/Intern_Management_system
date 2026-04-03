@@ -3,6 +3,10 @@ const User = require('../models/User');
 const Internship = require('../models/Internship');
 const SystemLog = require('../models/SystemLog');
 const { logActivity } = require('../utils/logActivity');
+const {
+    getAdminPreferences,
+    updateAdminPreferences,
+} = require('./adminPreferenceController');
 
 const sanitizeAdminUser = (user) => ({
     _id: user._id,
@@ -519,4 +523,6 @@ module.exports = {
     rejectInternship,
     createAdminUser,
     updateAdminUser,
+    getAdminPreferences,
+    updateAdminPreferences,
 };

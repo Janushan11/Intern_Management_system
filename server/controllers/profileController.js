@@ -98,6 +98,7 @@ const sanitizeProfile = (user) => ({
     hrDepartment: user.hrDepartment || '',
     companyAddress: user.companyAddress || '',
     industryType: user.industryType || '',
+    adminPreferences: user.adminPreferences || undefined,
 });
 
 const getMyProfile = async (req, res) => {

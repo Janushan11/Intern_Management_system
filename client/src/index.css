@@ -192,3 +192,47 @@ textarea.bg-slate-50::placeholder,
 textarea.bg-slate-100::placeholder {
   color: #64748B;
 }
+
+.admin-shell[data-admin-theme="dark"] {
+  color: #E2E8F0;
+  background: radial-gradient(circle at top left, rgba(20, 184, 166, 0.12), transparent 24%),
+    radial-gradient(circle at top right, rgba(15, 23, 42, 0.2), transparent 28%),
+    linear-gradient(180deg, #020617 0%, #0F172A 100%);
+}
+
+.admin-shell[data-admin-theme="dark"] [class*="bg-white"],
+.admin-shell[data-admin-theme="dark"] [class*="bg-slate-50"],
+.admin-shell[data-admin-theme="dark"] [class*="bg-slate-100"] {
+  background-color: #111827 !important;
+  color: #E2E8F0 !important;
+}
+
+.admin-shell[data-admin-theme="dark"] [class*="border-slate-"],
+.admin-shell[data-admin-theme="dark"] [class*="border-white"] {
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-900"],
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-800"],
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-700"] {
+  color: #F8FAFC !important;
+}
+
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-600"],
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-500"],
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-400"],
+.admin-shell[data-admin-theme="dark"] [class*="text-slate-300"] {
+  color: #CBD5E1 !important;
+}
+
+.admin-shell[data-admin-theme="dark"] input,
+.admin-shell[data-admin-theme="dark"] textarea,
+.admin-shell[data-admin-theme="dark"] select {
+  background-color: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+.admin-shell[data-admin-theme="dark"] ::placeholder {
+  color: #94A3B8 !important;
+}

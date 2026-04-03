@@ -264,8 +264,45 @@ const userSchema = new mongoose.Schema(
             type: Boolean,
             default: false,
         },
-        resetPasswordToken: String,
-        resetPasswordExpires: Date,
+        adminPreferences: {
+            theme: {
+                type: String,
+                enum: ['light', 'dark', 'system'],
+                default: 'light',
+            },
+            language: {
+                type: String,
+                enum: ['en', 'ta', 'si'],
+                default: 'en',
+            },
+            dashboardCards: {
+                type: [
+                    new mongoose.Schema(
+                        {
+                            id: { type: String, trim: true, required: true },
+                            visible: { type: Boolean, default: true },
+                        },
+                        { _id: false },
+                    ),
+                ],
+                default: [
+                    { id: 'summary', visible: true },
+                    { id: 'pendingApprovals', visible: true },
+                    { id: 'alerts', visible: true },
+                    { id: 'rejected', visible: true },
+                ],
+            },
+            dashboardOrder: {
+                type: [String],
+                default: ['summary', 'pendingApprovals', 'alerts', 'rejected'],
+            },
+        },
+        resetPasswordCode: String,
+        resetPasswordCodeExpires: Date,
+        resetPasswordCodeVerified: {
+            type: Boolean,
+            default: false,
+        },
     },
     {
         timestamps: true,

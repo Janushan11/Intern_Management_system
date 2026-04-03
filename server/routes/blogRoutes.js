@@ -9,6 +9,7 @@ const {
     commentBlog,
 } = require('../controllers/blogController');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
+const { requireFeatureFlag } = require('../middleware/featureFlagMiddleware');
 const User = require('../models/User');
 
 const router = express.Router();
@@ -32,12 +33,12 @@ const attachOptionalUser = async (req, res, next) => {
     return next();
 };
 
-router.get('/', attachOptionalUser, getBlogs);
-router.get('/:id', attachOptionalUser, getBlogById);
-router.post('/', verifyToken, requireRole('intern'), createBlog);
-router.put('/:id', verifyToken, updateBlog);
-router.delete('/:id', verifyToken, deleteBlog);
-router.post('/:id/like', verifyToken, requireRole('intern'), likeBlog);
-router.post('/:id/comment', verifyToken, requireRole('intern'), commentBlog);
+router.get('/', requireFeatureFlag('blog_system'), attachOptionalUser, getBlogs);
+router.get('/:id', requireFeatureFlag('blog_system'), attachOptionalUser, getBlogById);
+router.post('/', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), createBlog);
+router.put('/:id', verifyToken, requireFeatureFlag('blog_system'), updateBlog);
+router.delete('/:id', verifyToken, requireFeatureFlag('blog_system'), deleteBlog);
+router.post('/:id/like', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), likeBlog);
+router.post('/:id/comment', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), commentBlog);
 
 module.exports = router;

@@ -16,7 +16,9 @@ const roleRoutes = require('./routes/roleRoutes');
 const diaryRoutes = require('./routes/diaryRoutes');
 const connectionRoutes = require('./routes/connectionRoutes');
 const leaveRoutes = require('./routes/leaveRoutes');
+const featureFlagRoutes = require('./routes/featureFlagRoutes');
 const seedRoles = require('./utils/seedRoles');
+const seedFeatureFlags = require('./utils/seedFeatureFlags');
 const connectDB = require('./config/db');
 
 const app = express();
@@ -51,6 +53,7 @@ app.use('/api/admin/roles', roleRoutes);
 app.use('/api/diary', diaryRoutes);
 app.use('/api/connections', connectionRoutes);
 app.use('/api/leave', leaveRoutes);
+app.use('/api/feature-flags', featureFlagRoutes);
 
 app.get('/', (req, res) => {
     res.send('Server is running');
@@ -63,6 +66,7 @@ app.get('/api/health', (req, res) => {
 connectDB()
     .then(async () => {
         await seedRoles();
+        await seedFeatureFlags();
         app.listen(PORT, () => {
             console.log(`Server running on port ${PORT}`);
         });

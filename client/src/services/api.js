@@ -107,13 +107,19 @@ export const register = (data) => API.post('/auth/register', data);
 export const login = (data) => API.post('/auth/login', data);
 export const changePassword = (data) => API.put('/auth/change-password', data);
 export const forgotPassword = (data) => API.post('/auth/forgot-password', data);
-export const resetPassword = (token, data) => API.put(`/auth/reset-password/${token}`, data);
+export const verifyResetCode = (data) => API.post('/auth/verify-reset-code', data);
+export const resetPassword = (data) => API.put('/auth/reset-password', data);
 
 // Profile
 export const getProfile = () => API.get('/profile/me');
 export const updateProfile = (data) => API.put('/profile/me', data);
 export const uploadCV = (data) => API.post('/profile/upload-cv', data);
 export const uploadPhoto = (data) => API.post('/profile/upload-photo', data);
+export const getAdminPreferences = () => API.get('/admin/preferences');
+export const updateAdminPreferences = (data) => API.put('/admin/preferences', data);
+export const getFeatureFlags = () => API.get('/feature-flags');
+export const getAdminFeatureFlags = () => API.get('/feature-flags/admin');
+export const updateFeatureFlag = (key, data) => API.put(`/feature-flags/admin/${key}`, data);
 
 // Feedback
 export const submitFeedback = (data) => API.post('/feedback', data);

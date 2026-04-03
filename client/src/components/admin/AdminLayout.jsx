@@ -2,25 +2,36 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import LogoutModal from '../modals/LogoutModal';
 import { useAuth } from '../../context/AuthContext';
+import { useFeatureFlags } from '../../context/FeatureFlagContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 
 const AdminLayout = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, logout } = useAuth();
+    const { isEnabled } = useFeatureFlags();
+    const { t } = useLanguage();
+    const { resolvedTheme } = useTheme();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-    const searchResults = searchQuery.length > 2 ? [
-        { label: 'Dashboard', path: '/admin', icon: 'dashboard' },
-        { label: 'Users', path: '/admin/users', icon: 'group' },
-        { label: 'Internships', path: '/admin/internships', icon: 'business_center' },
-        { label: 'Blogs', path: '/admin/blogs', icon: 'feedback' },
-        { label: 'Role Management', path: '/admin/roles', icon: 'shield_person' },
-        { label: 'Logs', path: '/admin/logs', icon: 'receipt_long' },
-        { label: 'Profile', path: '/admin/settings', icon: 'person' },
-    ].filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase())) : [];
+    const navItems = [
+        { path: '/admin', label: t('admin.nav.dashboard'), icon: 'dashboard' },
+        { path: '/admin/users', label: t('admin.nav.users'), icon: 'group' },
+        ...(isEnabled('internship_posting') ? [{ path: '/admin/internships', label: t('admin.nav.internships'), icon: 'business_center' }] : []),
+        ...(isEnabled('blog_system') ? [{ path: '/admin/blogs', label: t('admin.nav.blogs'), icon: 'feedback' }] : []),
+        { path: '/admin/logs', label: t('admin.nav.logs'), icon: 'receipt_long' },
+        { path: '/admin/roles', label: t('admin.nav.roles'), icon: 'shield_person' },
+        { path: '/admin/features', label: t('admin.nav.features'), icon: 'toggle_on' },
+    ];
+
+    const searchResults = searchQuery.length > 2
+        ? [...navItems, { path: '/admin/settings', label: t('admin.nav.profile'), icon: 'person' }]
+            .filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
+        : [];
 
     const adminName = user?.name || 'Admin User';
     const adminRole = user?.role === 'admin' ? 'Admin' : (user?.role || 'Admin');
@@ -48,7 +59,7 @@ const AdminLayout = ({ children }) => {
     };
 
     return (
-        <div className="relative flex min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,_rgba(45,212,191,0.08),_transparent_26%),radial-gradient(circle_at_top_right,_rgba(15,23,42,0.06),_transparent_28%),linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] font-manrope selection:bg-teal-100 selection:text-teal-900">
+        <div data-admin-theme={resolvedTheme} className="admin-shell relative flex min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,_rgba(45,212,191,0.08),_transparent_26%),radial-gradient(circle_at_top_right,_rgba(15,23,42,0.06),_transparent_28%),linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] font-manrope selection:bg-teal-100 selection:text-teal-900">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div className="absolute left-72 top-0 h-72 w-72 rounded-full bg-teal-200/25 blur-3xl" />
                 <div className="absolute bottom-10 right-10 h-80 w-80 rounded-full bg-slate-300/20 blur-3xl" />
@@ -63,39 +74,21 @@ const AdminLayout = ({ children }) => {
                 </div>
 
                 <nav className="custom-scrollbar flex flex-1 flex-col gap-2 overflow-y-auto px-6">
-                    <Link className={getNavLinkClass('/admin')} to="/admin">
-                        <span className={getNavIconClass('/admin')}>dashboard</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Dashboard</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/users')} to="/admin/users">
-                        <span className={getNavIconClass('/admin/users')}>group</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Users</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/internships')} to="/admin/internships">
-                        <span className={getNavIconClass('/admin/internships')}>business_center</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Internships</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/blogs')} to="/admin/blogs">
-                        <span className={getNavIconClass('/admin/blogs')}>feedback</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Blogs</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/logs')} to="/admin/logs">
-                        <span className={getNavIconClass('/admin/logs')}>receipt_long</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Logs</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/roles')} to="/admin/roles">
-                        <span className={getNavIconClass('/admin/roles')}>shield_person</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest">Roles</span>
-                    </Link>
+                    {navItems.map((item) => (
+                        <Link key={item.path} className={getNavLinkClass(item.path)} to={item.path}>
+                            <span className={getNavIconClass(item.path)}>{item.icon}</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
+                        </Link>
+                    ))}
 
                     <div className="mt-auto mb-6 space-y-2 px-0 pt-10">
                         <Link className={getNavLinkClass('/admin/settings')} to="/admin/settings">
                             <span className={getNavIconClass('/admin/settings')}>person</span>
-                            <span className="text-[11px] font-black uppercase tracking-widest">Profile</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{t('admin.nav.profile')}</span>
                         </Link>
                         <button onClick={() => setShowLogoutModal(true)} className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left text-[#F87171] transition-all hover:bg-red-500/10 group">
                             <span className="material-symbols-outlined text-[20px] text-inherit group-hover:filled-icon">logout</span>
-                            <span className="text-[11px] font-black uppercase tracking-widest">Sign out</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{t('admin.nav.signOut')}</span>
                         </button>
                     </div>
                 </nav>
@@ -110,7 +103,7 @@ const AdminLayout = ({ children }) => {
             <header className="fixed top-0 right-0 z-40 flex h-28 w-[calc(100%-18rem)] items-center justify-between border-b border-white/60 bg-white/70 px-10 shadow-[0_14px_40px_rgba(15,23,42,0.05)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/55">
                 <div className="flex flex-1 items-center gap-6">
                     <div className="hidden lg:flex flex-col">
-                        <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-600">Admin Area</p>
+                        <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-600">{t('admin.header.area')}</p>
                         <div className="mt-2 h-px w-20 bg-gradient-to-r from-teal-500/60 to-transparent" />
                     </div>
 
@@ -118,7 +111,7 @@ const AdminLayout = ({ children }) => {
                         <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400 transition-colors group-focus-within:text-teal-500">search</span>
                         <input
                             className="w-full rounded-[22px] border border-white/70 bg-slate-50/90 py-4 pl-14 pr-6 text-xs font-bold text-slate-700 placeholder:text-slate-400 shadow-[0_12px_28px_rgba(15,23,42,0.05)] outline-none transition-all focus:border-teal-200 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
-                            placeholder="Search pages, users, and logs..."
+                            placeholder={t('admin.header.searchPlaceholder')}
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -161,8 +154,8 @@ const AdminLayout = ({ children }) => {
                             <span className="material-symbols-outlined text-[20px]">shield_person</span>
                         </div>
                         <div>
-                            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">Status</p>
-                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-slate-900">Admin Online</p>
+                            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">{t('admin.header.status')}</p>
+                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-slate-900">{t('admin.header.online')}</p>
                         </div>
                     </div>
 
@@ -186,7 +179,7 @@ const AdminLayout = ({ children }) => {
                                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 shadow-inner transition-all group-hover/item:bg-white">
                                         <span className="material-symbols-outlined text-[18px]">person</span>
                                     </div>
-                                    <span className="text-[10px] font-black uppercase tracking-widest">Profile</span>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">{t('admin.header.profile')}</span>
                                 </Link>
                                 <div className="mx-6 my-3 h-px bg-slate-50" />
                                 <button
@@ -196,7 +189,7 @@ const AdminLayout = ({ children }) => {
                                     <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-50/50 shadow-inner transition-all group-hover/item:bg-white">
                                         <span className="material-symbols-outlined text-[18px]">logout</span>
                                     </div>
-                                    <span className="text-[10px] font-black uppercase tracking-widest">Log Out</span>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">{t('admin.header.logOut')}</span>
                                 </button>
                             </div>
                         )}

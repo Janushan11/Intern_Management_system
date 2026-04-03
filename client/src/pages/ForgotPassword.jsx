@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
 import { Mail, ArrowRight, Loader2, CheckCircle2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { forgotPassword } from '../services/api';
 import { notifyError, notifySuccess } from '../utils/toast';
 
 export default function ForgotPassword() {
+    const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [loading, setLoading] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [devResetCode, setDevResetCode] = useState('');
 
     const getErrorMessage = (error) =>
         error?.response?.status === 404 && !error?.response?.data?.message
@@ -24,8 +26,18 @@ export default function ForgotPassword() {
         setLoading(true);
         try {
             const { data } = await forgotPassword({ email });
-            notifySuccess(data.message || 'Reset link sent to your email');
+            notifySuccess(data.message || 'Verification code sent to your email');
+            const fallbackCode = data?.devResetCode || '';
+            setDevResetCode(fallbackCode);
             setIsSubmitted(true);
+            setTimeout(() => {
+                navigate('/reset-password', {
+                    state: {
+                        email,
+                        devResetCode: fallbackCode,
+                    },
+                });
+            }, 1200);
         } catch (error) {
             notifyError(getErrorMessage(error), 'Password recovery failed');
         } finally {
@@ -43,8 +55,13 @@ export default function ForgotPassword() {
                     <div className="space-y-2">
                         <h1 className="text-3xl font-black tracking-tight uppercase italic">Link Dispatched</h1>
                         <p className="text-slate-400 font-medium">
-                            If an account exists for <span className="text-teal-400">{email}</span>, you will receive a password reset link shortly.
+                            If an account exists for <span className="text-teal-400">{email}</span>, you will receive a verification code shortly.
                         </p>
+                        {devResetCode && (
+                            <p className="text-xs text-amber-300 break-all">
+                                Dev verification code: <span className="font-bold">{devResetCode}</span>
+                            </p>
+                        )}
                     </div>
                     <div className="pt-4">
                         <Link 

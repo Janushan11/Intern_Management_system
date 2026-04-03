@@ -5,6 +5,7 @@ const {
     logoutUser,
     getCurrentUser,
     forgotPassword,
+    verifyResetCode,
     resetPassword,
     testMail,
 } = require('../controllers/authController');
@@ -17,7 +18,8 @@ router.post('/login', loginUser);
 router.post('/logout', verifyToken, logoutUser);
 router.get('/me', verifyToken, getCurrentUser);
 router.post('/forgot-password', forgotPassword);
+router.post('/verify-reset-code', verifyResetCode);
 router.get('/test-mail', testMail);
-router.put('/reset-password/:token', resetPassword);
+router.put('/reset-password', resetPassword);
 
 module.exports = router;

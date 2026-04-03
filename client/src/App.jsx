@@ -2,11 +2,17 @@ import { BrowserRouter as Router, Routes, Route, Navigate, Outlet } from 'react-
 import { ToastContainer } from 'react-toastify'
 import Layout from './components/common/Layout'
 import AdminLayout from './components/admin/AdminLayout'
+import FeatureGuard from './components/admin/FeatureGuard'
 import RoleDashboardLayout from './components/dashboard/RoleDashboardLayout'
 import ProtectedRoute from './components/common/ProtectedRoute'
 import { EngagementProvider } from './components/common/GlobalEngagement'
 import { AuthProvider, useAuth } from './context/AuthContext'
+import { AdminPreferencesProvider } from './context/AdminPreferencesContext'
+import { ThemeProvider } from './context/ThemeContext'
+import { LanguageProvider } from './context/LanguageContext'
+import { FeatureFlagProvider } from './context/FeatureFlagContext'
 import AdminDashboard from './pages/AdminDashboard'
+import AdminFeaturePlaceholder from './pages/AdminFeaturePlaceholder'
 import AboutPage from './pages/AboutPage'
 import BlogCreatePage from './pages/BlogCreatePage'
 import BlogDetailPage from './pages/BlogDetailPage'
@@ -17,6 +23,7 @@ import ConnectSupervisor from './pages/ConnectSupervisor'
 import ContactPage from './pages/ContactPage'
 import CVBuilder from './pages/CVBuilder'
 import FeedbackPage from './pages/FeedbackPage'
+import FeatureFlags from './pages/FeatureFlags'
 import HomePage from './pages/HomePage'
 import HRDashboard from './pages/HRDashboard'
 import HRSettings from './pages/HRSettings'
@@ -46,35 +53,40 @@ import './styles/toast.css'
 function App() {
     return (
         <AuthProvider>
-            <EngagementProvider>
-                <ToastContainer
-                    newestOnTop
-                    closeButton
-                    icon={false}
-                    toastClassName="app-toast-shell"
-                    bodyClassName="app-toast-body"
-                />
-                <Router>
-                    <Routes>
+            <AdminPreferencesProvider>
+                <ThemeProvider>
+                    <LanguageProvider>
+                        <FeatureFlagProvider>
+                            <EngagementProvider>
+                                <ToastContainer
+                                    newestOnTop
+                                    closeButton
+                                    icon={false}
+                                    toastClassName="app-toast-shell"
+                                    bodyClassName="app-toast-body"
+                                />
+                                <Router>
+                                    <Routes>
                         <Route element={<ProtectedRoute guestOnly />}>
                             <Route path="/register" element={<Register />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/forgot-password" element={<ForgotPassword />} />
-                            <Route path="/reset-password/:token" element={<ResetPassword />} />
+                            <Route path="/reset-password" element={<ResetPassword />} />
                         </Route>
 
                         <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
                             <Route path="/admin" element={<AdminLayout><AdminDashboard /></AdminLayout>} />
                             <Route path="/admin/users" element={<AdminLayout><UserManagement /></AdminLayout>} />
-                            <Route path="/admin/internships" element={<AdminLayout><AdminInternships /></AdminLayout>} />
-                            <Route path="/admin/blogs" element={<AdminLayout><Blogs /></AdminLayout>} />
+                            <Route path="/admin/internships" element={<AdminLayout><FeatureGuard flagKey="internship_posting"><AdminInternships /></FeatureGuard></AdminLayout>} />
+                            <Route path="/admin/blogs" element={<AdminLayout><FeatureGuard flagKey="blog_system"><Blogs /></FeatureGuard></AdminLayout>} />
                             <Route path="/admin/logs" element={<AdminLayout><AdminLogs /></AdminLayout>} />
                             <Route path="/admin/roles" element={<AdminLayout><RoleManagement /></AdminLayout>} />
+                            <Route path="/admin/features" element={<AdminLayout><FeatureFlags /></AdminLayout>} />
                             <Route path="/admin/settings" element={<AdminLayout><Settings /></AdminLayout>} />
                             <Route path="/admin/applications" element={<Navigate to="/admin" replace />} />
-                            <Route path="/admin/reports" element={<Navigate to="/admin" replace />} />
-                            <Route path="/admin/complaints" element={<Navigate to="/admin" replace />} />
-                            <Route path="/admin/notifications" element={<Navigate to="/admin" replace />} />
+                            <Route path="/admin/reports" element={<AdminLayout><FeatureGuard flagKey="reports_module"><AdminFeaturePlaceholder /></FeatureGuard></AdminLayout>} />
+                            <Route path="/admin/complaints" element={<AdminLayout><FeatureGuard flagKey="complaints_module"><AdminFeaturePlaceholder /></FeatureGuard></AdminLayout>} />
+                            <Route path="/admin/notifications" element={<AdminLayout><FeatureGuard flagKey="notifications_module"><AdminFeaturePlaceholder /></FeatureGuard></AdminLayout>} />
                         </Route>
 
                         <Route element={<ProtectedRoute allowedRoles={['supervisor']} />}>
@@ -113,7 +125,7 @@ function App() {
                                         navItems={[
                                             { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
                                         ]}
-                                        quickActions={[{ to: '/hr/settings', label: 'HR Profile' }]}
+                                        quickActions={[]}
                                     >
                                         <HRDashboard />
                                     </RoleDashboardLayout>
@@ -128,7 +140,7 @@ function App() {
                                         navItems={[
                                             { to: '/hr', label: 'Hiring Hub', icon: 'dashboard', pageTitle: 'HR Dashboard' },
                                         ]}
-                                        quickActions={[{ to: '/hr/settings', label: 'HR Profile' }]}
+                                        quickActions={[]}
                                     >
                                         <HRSettings />
                                     </RoleDashboardLayout>
@@ -160,9 +172,13 @@ function App() {
                         </Route>
 
                         <Route path="*" element={<Navigate to="/" replace />} />
-                    </Routes>
-                </Router>
-            </EngagementProvider>
+                                    </Routes>
+                                </Router>
+                            </EngagementProvider>
+                        </FeatureFlagProvider>
+                    </LanguageProvider>
+                </ThemeProvider>
+            </AdminPreferencesProvider>
         </AuthProvider>
     )
 }

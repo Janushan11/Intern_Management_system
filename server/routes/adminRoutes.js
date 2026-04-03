@@ -10,6 +10,8 @@ const {
     rejectInternship,
     createAdminUser,
     updateAdminUser,
+    getAdminPreferences,
+    updateAdminPreferences,
 } = require('../controllers/adminController');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 
@@ -25,5 +27,7 @@ router.get('/logs/stats', verifyToken, requireRole('admin'), getAdminLogStats);
 router.get('/internships', verifyToken, requireRole('admin'), getAdminInternships);
 router.put('/internships/:id/approve', verifyToken, requireRole('admin'), approveInternship);
 router.put('/internships/:id/reject', verifyToken, requireRole('admin'), rejectInternship);
+router.get('/preferences', verifyToken, requireRole('admin'), getAdminPreferences);
+router.put('/preferences', verifyToken, requireRole('admin'), updateAdminPreferences);
 
 module.exports = router;

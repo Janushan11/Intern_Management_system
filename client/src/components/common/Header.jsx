@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import LogoutModal from '../modals/LogoutModal';
 import NavDropdown from './NavDropdown';
 import { HR_NAV_ITEMS, INTERN_DROPDOWN_NAV_ITEMS, INTERN_PRIMARY_NAV_ITEMS, PUBLIC_NAV_ITEMS, SUPERVISOR_NAV_ITEMS } from './headerConfig';
 import { getMyApplications } from '../../services/api';
+import { resolveAssetUrl } from '../../services/api';
 import { notifyInfo, notifySuccess } from '../../utils/toast';
 
 const navClass = ({ isActive }) =>
@@ -18,7 +19,9 @@ const Header = () => {
     const navigate = useNavigate();
     const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [profileMenuOpen, setProfileMenuOpen] = useState(false);
     const [applicationNotifications, setApplicationNotifications] = useState([]);
+    const profileMenuRef = useRef(null);
     const { user, logout } = useAuth();
     const role = user?.role?.toLowerCase();
     const isAdmin = role === 'admin';
@@ -101,6 +104,18 @@ const Header = () => {
         loadApplicationNotifications();
     }, [role, user?.id, user?._id]);
 
+    useEffect(() => {
+        const handleOutsideClick = (event) => {
+            if (!profileMenuRef.current) return;
+            if (!profileMenuRef.current.contains(event.target)) {
+                setProfileMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }, []);
+
     const unreadNotifications = applicationNotifications.filter((notification) => notification.unread).length;
 
     const markNotificationsRead = () => {
@@ -124,6 +139,16 @@ const Header = () => {
         if (nextOpen) {
             markNotificationsRead();
         }
+    };
+
+    const handleProfileClick = () => {
+        setProfileMenuOpen(false);
+        navigate('/profile');
+    };
+
+    const handleSignOutClick = () => {
+        setProfileMenuOpen(false);
+        setIsLogoutModalOpen(true);
     };
 
     if (isAdmin) {
@@ -236,15 +261,48 @@ const Header = () => {
                                 </div>
 
                                 {/* Profile & Name */}
-                                <div className="flex items-center gap-4 pl-6 border-l border-white/10 group cursor-pointer" onClick={() => setIsLogoutModalOpen(true)}>
-                                    <div className="text-right hidden sm:block">
-                                        <p className="text-[13px] font-black leading-none tracking-tight group-hover:text-teal-400 transition-colors capitalize">{user.name}</p>
-                                        <p className="text-[10px] font-black uppercase tracking-widest text-white/40 mt-1.5">{user.role}</p>
-                                    </div>
-                                    <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-[15px] font-black text-[#0F172A] shadow-[0_0_15px_rgba(20,184,166,0.3)] group-hover:scale-105 transition-transform">
-                                        {user.name?.charAt(0).toUpperCase()}
-                                    </div>
-                                    <span className="material-symbols-outlined text-white/30 text-[18px]">expand_more</span>
+                                <div ref={profileMenuRef} className="relative pl-6 border-l border-white/10">
+                                    <button
+                                        type="button"
+                                        onClick={() => setProfileMenuOpen((current) => !current)}
+                                        className="flex items-center gap-4 group cursor-pointer"
+                                    >
+                                        <div className="text-right hidden sm:block">
+                                            <p className="text-[13px] font-black leading-none tracking-tight group-hover:text-teal-400 transition-colors capitalize">{user.name}</p>
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-white/40 mt-1.5">{user.role}</p>
+                                        </div>
+                                        <div className="w-10 h-10 rounded-xl bg-teal-500 flex items-center justify-center text-[15px] font-black text-[#0F172A] shadow-[0_0_15px_rgba(20,184,166,0.3)] group-hover:scale-105 transition-transform overflow-hidden">
+                                            {user.profilePicture ? (
+                                                <img
+                                                    src={resolveAssetUrl(user.profilePicture)}
+                                                    alt={user.name || 'Profile'}
+                                                    className="h-full w-full object-cover"
+                                                />
+                                            ) : (
+                                                user.name?.charAt(0).toUpperCase()
+                                            )}
+                                        </div>
+                                        <span className="material-symbols-outlined text-white/30 text-[18px]">expand_more</span>
+                                    </button>
+
+                                    {profileMenuOpen && (
+                                        <div className="absolute right-0 top-14 w-44 rounded-xl border border-white/10 bg-[#111B31] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
+                                            <button
+                                                type="button"
+                                                onClick={handleProfileClick}
+                                                className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-white/90 hover:bg-white/10"
+                                            >
+                                                Profile
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={handleSignOutClick}
+                                                className="w-full rounded-lg px-3 py-2 text-left text-sm font-bold text-rose-300 hover:bg-rose-400/10"
+                                            >
+                                                Sign Out
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         ) : (
