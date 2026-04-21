@@ -41,10 +41,12 @@ skill-nest/
 ### Installation
 
 1. Clone the repository.
-2. Setup backend environment:
+2. Configure backend environment:
    ```bash
-   cd server
-   copy .env.example .env
+   # macOS/Linux
+   cp server/.env.example server/.env
+   # Windows (CMD)
+   copy server\.env.example server\.env
    ```
 3. Edit `server/.env` and set your own values:
    ```env
@@ -52,18 +54,20 @@ skill-nest/
    JWT_SECRET=replace_with_a_long_random_secret
    CLIENT_URL=http://localhost:5173
    ```
-4. Setup Backend:
+4. Install & run backend:
    ```bash
    cd server
    npm install
    npm run dev
    ```
-5. Setup frontend environment:
+5. Configure frontend environment:
    ```bash
-   cd client
-   copy .env.example .env
+   # macOS/Linux
+   cp client/.env.example client/.env
+   # Windows (CMD)
+   copy client\.env.example client\.env
    ```
-6. Setup Frontend:
+6. Install & run frontend:
    ```bash
    cd client
    npm install
@@ -72,7 +76,7 @@ skill-nest/
 
 ### MongoDB / Mongoose Connection
 
-The backend connects to MongoDB through Mongoose in [server/config/db.js](/c:/Users/VICTUS/Desktop/ITPM-Project/janushan/server/config/db.js). Set `MONGODB_URI` in `server/.env` to either:
+The backend connects to MongoDB through Mongoose in [server/config/db.js](server/config/db.js). Set `MONGODB_URI` in `server/.env` to either:
 
 - A MongoDB Atlas connection string
 - A local MongoDB string such as `mongodb://127.0.0.1:27017/skillnest`
