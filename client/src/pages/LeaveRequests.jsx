@@ -67,110 +67,149 @@ export default function LeaveRequests() {
 
   return (
     <div className="mx-auto max-w-6xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      <section className="mb-12 rounded-[2.5rem] border border-slate-200 bg-white p-10 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="space-y-4">
-            <span className="inline-flex rounded-xl bg-purple-50 px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-purple-600 border border-purple-100">
-              Administrative Queue
-            </span>
-            <h1 className="text-4xl font-black tracking-tight text-slate-900 uppercase">Leave <span className="text-purple-600">Authorization</span></h1>
-            <p className="max-w-xl text-lg font-medium text-slate-500">
-              Audit absence requests for assigned interns and manage departmental availability.
-            </p>
-          </div>
-          <div className="bg-slate-900 px-8 py-5 rounded-[2rem] text-white shadow-2xl">
-             <div className="text-[10px] font-black uppercase tracking-widest opacity-40 mb-1">Queue Depth</div>
-             <div className="text-3xl font-black leading-none">{requests.length < 10 ? `0${requests.length}` : requests.length} <span className="text-purple-400">PENDING</span></div>
+      <section className="mb-12">
+        <div className="bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl p-8 border border-teal-100">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <div className="p-4 bg-teal-600 rounded-xl shadow-lg">
+                  <Calendar className="h-8 w-8 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 mb-1">Leave Requests</h1>
+                  <p className="text-gray-600 font-medium">
+                    Review and manage intern absence requests
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gradient-to-r from-teal-600 to-cyan-600 px-8 py-6 rounded-xl text-white shadow-xl">
+              <div className="text-xs font-semibold uppercase tracking-wider opacity-80 mb-2">Queue Status</div>
+              <div className="text-3xl font-bold flex items-center gap-3">
+                {requests.length < 10 ? `0${requests.length}` : requests.length}
+                <span className="text-teal-200">PENDING</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {requests.length === 0 ? (
-        <div className="py-20 text-center space-y-6 bg-slate-50 rounded-[3rem] border-2 border-dashed border-slate-200">
-          <div className="h-24 w-24 bg-white rounded-full flex items-center justify-center mx-auto shadow-sm">
-             <Inbox className="h-10 w-10 text-slate-300" />
+        <div className="bg-gradient-to-br from-gray-50 to-teal-50 rounded-xl p-16 text-center border border-gray-200">
+          <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg">
+            <Calendar className="h-12 w-12 text-teal-300" />
           </div>
-          <h2 className="text-2xl font-black text-slate-400 uppercase tracking-tight">System Status: Nominal</h2>
-          <p className="text-slate-400 font-medium">No absence requests require immediate authorization.</p>
+          <div className="bg-white rounded-xl p-6 shadow-md max-w-md mx-auto">
+            <h2 className="text-2xl font-bold text-gray-700 mb-2">No Pending Requests</h2>
+            <p className="text-gray-500">All leave requests have been processed. Check back later for new requests.</p>
+          </div>
         </div>
       ) : (
         <div className="grid gap-10 pb-12">
           {requests.map((req) => (
-            <Card key={req._id} className="rounded-[3rem] border-slate-100 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden bg-white/80 border-l-[6px] border-l-purple-600">
+            <Card key={req._id} className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 border border-gray-200 overflow-hidden">
               <CardContent className="p-10">
                 <div className="flex flex-col lg:flex-row gap-10">
                   {/* Intern Info */}
                   <div className="lg:w-1/3 space-y-6">
-                    <div className="flex items-center gap-4">
-                      <div className="h-16 w-16 rounded-[1.25rem] bg-slate-100 flex items-center justify-center shadow-inner">
-                        <User className="h-8 w-8 text-slate-400" />
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-black text-slate-900 tracking-tight">{req.internId?.name}</h3>
-                        <p className="text-[10px] font-black text-purple-600 uppercase tracking-widest uppercase">{req.internId?.university || 'Assigned Intern'}</p>
+                    <div className="bg-gradient-to-r from-teal-50 to-cyan-50 px-6 py-4 rounded-xl border border-teal-100">
+                      <div className="flex items-center gap-4">
+                        <div className="w-20 h-20 bg-gradient-to-br from-teal-100 to-cyan-100 rounded-xl flex-shrink-0 flex items-center justify-center relative shadow-lg">
+                          <User className="h-10 w-10 text-teal-600" />
+                          <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-amber-500 rounded-lg border-4 border-white flex items-center justify-center">
+                            <div className="w-1.5 h-1.5 bg-white rounded-full animate-ping" />
+                          </div>
+                        </div>
+                        <div>
+                          <h3 className="text-2xl font-bold text-gray-900">{req.internId?.name}</h3>
+                          <div className="bg-gray-900 text-white px-3 py-1 rounded-full text-xs font-semibold inline-block">
+                            {req.internId?.university || 'Assigned Company'}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                    <div className="space-y-4 pt-6 border-t border-slate-100">
-                      <div className="flex items-center gap-3">
-                         <div className="h-10 w-10 bg-purple-50 rounded-xl flex items-center justify-center flex-shrink-0">
-                           <Calendar className="h-5 w-5 text-purple-600" />
-                         </div>
-                         <div>
-                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Duration</p>
-                            <p className="text-sm font-black text-slate-900">{calculateDays(req.startDate, req.endDate)} Working Day(s)</p>
-                         </div>
+                    <div className="bg-gradient-to-br from-gray-50 to-teal-50 p-6 rounded-xl space-y-6 border border-gray-200">
+                      <div>
+                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                          Request ID
+                        </div>
+                        <p className="text-lg font-bold text-gray-900">
+                          {req.internId?.name?.split(' ')[0] || 'INTERN'}-{new Date(req.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        </p>
                       </div>
-                      <div className="bg-slate-50 p-4 rounded-2xl space-y-1">
-                         <div className="flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            <span>Commences</span>
-                            <span className="text-slate-900">{new Date(req.startDate).toLocaleDateString()}</span>
-                         </div>
-                         <div className="flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                            <span>Concludes</span>
-                            <span className="text-slate-900">{new Date(req.endDate).toLocaleDateString()}</span>
-                         </div>
+                      <div>
+                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-teal-500" />
+                          Leave Duration
+                        </div>
+                        <div className="flex items-center gap-3 text-sm font-bold text-gray-600">
+                          <Calendar className="h-5 w-5 text-teal-500" />
+                          {calculateDays(req.startDate, req.endDate)} Working Day(s)
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                          <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                          Leave Period
+                        </div>
+                        <div className="bg-white p-4 rounded-lg border border-gray-200 space-y-2">
+                          <div className="flex justify-between items-center text-sm">
+                            <span className="text-gray-500 font-medium">Start Date:</span>
+                            <span className="text-gray-900 font-bold">{new Date(req.startDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                          </div>
+                          <div className="flex justify-between items-center text-sm">
+                            <span className="text-gray-500 font-medium">End Date:</span>
+                            <span className="text-gray-900 font-bold">{new Date(req.endDate).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Submission Content */}
                   <div className="flex-1 space-y-6">
-                    <div className="space-y-3">
-                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                          <Briefcase className="h-3 w-3" /> Technical Justification
-                       </Label>
-                       <div className="bg-slate-50 p-8 rounded-[2rem] border border-slate-100 italic font-medium text-slate-700 leading-relaxed">
-                         "{req.reason}"
+                    <div className="space-y-4">
+                       <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                         <Briefcase className="h-4 w-4 text-teal-500" />
+                         Leave Justification
+                       </div>
+                       <div className="bg-gradient-to-br from-gray-50 to-teal-50 p-6 rounded-lg border border-gray-200">
+                         <p className="text-gray-700 leading-relaxed italic">
+                           "{req.reason}"
+                         </p>
                        </div>
                     </div>
 
-                    <div className="space-y-4 pt-6 border-t border-slate-100">
-                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Response Directive (Optional)</Label>
+                    <div className="space-y-4 pt-6 border-t border-gray-200">
+                       <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2 flex items-center gap-2">
+                         <div className="w-2 h-2 bg-teal-500 rounded-full"></div>
+                         Supervisor Response (Optional)
+                       </div>
                        <Textarea 
-                         placeholder="Document the authorization basis or provide alternative directives..." 
-                         className="rounded-2xl bg-slate-50 border-none p-5 font-bold text-slate-700 focus:ring-4 focus:ring-purple-500/10 min-h-[100px]"
+                         placeholder="Provide feedback or additional instructions..." 
+                         className="rounded-xl bg-gray-50 border border-gray-200 p-4 text-gray-700 focus:ring-4 focus:ring-teal-500/10 min-h-[100px] focus:border-teal-500"
                          value={feedback[req._id] || ''}
                          onChange={(e) => setFeedback({...feedback, [req._id]: e.target.value})}
                        />
                     </div>
 
-                    <div className="flex gap-4 pt-4">
+                    <div className="flex gap-4 pt-6">
                       <Button 
                         disabled={processingId === req._id}
                         onClick={() => handleAction(req._id, 'approved')}
-                        className="flex-1 h-16 bg-purple-600 hover:bg-purple-700 text-white rounded-[1.5rem] font-black uppercase tracking-widest shadow-xl shadow-purple-200/50"
+                        className="flex-1 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg transition-all duration-200 active:scale-95"
                       >
                         {processingId === req._id ? <Loader2 className="h-5 w-5 animate-spin" /> : <Check className="h-5 w-5 mr-2" />}
                         Approve Request
                       </Button>
                       <Button 
                         disabled={processingId === req._id}
-                        variant="outline"
                         onClick={() => handleAction(req._id, 'rejected')}
-                        className="flex-1 h-16 border-2 border-slate-100 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-400 rounded-[1.5rem] font-black uppercase tracking-widest transition-all"
+                        className="flex-1 h-14 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold rounded-xl shadow-lg transition-all duration-200 active:scale-95"
                       >
                         <X className="h-5 w-5 mr-2" />
-                        Decline
+                        Decline Request
                       </Button>
                     </div>
                   </div>

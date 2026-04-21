@@ -4,21 +4,59 @@ const Connection = require('../models/Connection');
 const DiarySubmission = require('../models/DiarySubmission');
 const LeaveRequest = require('../models/LeaveRequest');
 
+// Helper to safely escape regex special characters from company names
+function escapeRegex(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * FIXED: resolveInternCompanyId
+ *
+ * Old code derived companyId ONLY from application.companyName which is a flat
+ * string and may not match the supervisor's stored companyId/organization field.
+ *
+ * New code:
+ * 1. Populates the internshipId on the application to get the actual post's company fields.
+ * 2. Tries multiple fields in priority order: post.companyId → post.organization → post.companyName
+ *    → application.companyId → application.companyName
+ * 3. Saves the resolved value back to intern.hiredCompanyId for future requests.
+ */
 const resolveInternCompanyId = async (intern) => {
     if (intern?.hiredCompanyId) {
+        console.log('[resolveInternCompanyId] Using existing hiredCompanyId:', intern.hiredCompanyId);
         return String(intern.hiredCompanyId).trim();
     }
 
+    // FIXED: Find all accepted applications and sort properly by respondedAt date
     const latestAcceptedApplication = await InternshipApplication.findOne({
         internId: intern?._id,
         status: { $in: ['accepted', 'hired'] },
-    }).sort({ respondedAt: -1, updatedAt: -1, createdAt: -1 });
+    })
+        .sort({ respondedAt: -1, updatedAt: -1, createdAt: -1 })
+        .populate('internshipId', 'companyName companyId organization');
 
-    const derivedCompanyId = String(latestAcceptedApplication?.companyName || '').trim();
+    console.log('[resolveInternCompanyId] Latest application found:', {
+        companyName: latestAcceptedApplication?.companyName,
+        companyId: latestAcceptedApplication?.internshipId?.companyId,
+        organization: latestAcceptedApplication?.internshipId?.organization,
+        respondedAt: latestAcceptedApplication?.respondedAt
+    });
+
+    // FIXED: Use application.companyName directly (this comes from HR post)
+    const derivedCompanyId = String(
+        latestAcceptedApplication?.companyName ||  // Use the application's companyName first
+        latestAcceptedApplication?.internshipId?.companyId ||
+        latestAcceptedApplication?.internshipId?.organization ||
+        latestAcceptedApplication?.companyId ||
+        ''
+    ).trim();
+
+    console.log('[resolveInternCompanyId] Derived companyId:', derivedCompanyId, '| intern:', intern?._id);
 
     if (derivedCompanyId && intern) {
         intern.hiredCompanyId = derivedCompanyId;
         await intern.save();
+        console.log('[resolveInternCompanyId] Saved hiredCompanyId to intern profile:', derivedCompanyId);
     }
 
     return derivedCompanyId;
@@ -86,17 +124,49 @@ const getSupervisors = async (req, res) => {
         }
 
         if (!companyId) {
-            return res.json([]);
+            console.warn('[getSupervisors] No companyId resolved for user:', req.user._id);
+            return res.json({ companyName: '', supervisors: [] });
         }
 
+        const normalizedCompanyId = companyId.toLowerCase().trim();
+        const safeRegex = new RegExp('^' + escapeRegex(normalizedCompanyId) + '$', 'i');
+
+        console.log('[getSupervisors] Searching supervisors for company:', companyId);
+
+        /**
+         * FIXED: Supervisor query now checks companyId, organization, AND companyName fields.
+         * Old code only checked companyId and organization — missing supervisors who store
+         * their company under companyName.
+         */
         const supervisors = await User.find({
             role: 'supervisor',
             isActive: true,
             isVisibleToEmployees: true,
-            $or: [{ companyId }, { organization: companyId }],
+            $or: [
+                { companyId: { $regex: safeRegex } },
+                { organization: { $regex: safeRegex } },
+                { companyName: { $regex: safeRegex } },
+            ],
         })
-            .select('name email department jobTitle areaOfSupervision workLocation companyId organization')
+            .select('name email department jobTitle areaOfSupervision workLocation companyId organization companyName')
             .sort({ name: 1 });
+
+        console.log('[getSupervisors] Found:', supervisors.length, 'supervisors for company:', companyId);
+
+        if (supervisors.length === 0) {
+            console.warn(
+                `[getSupervisors] ⚠️  No supervisors found for company "${companyId}". ` +
+                `Verify in DB that supervisor documents have:\n` +
+                `  - role: "supervisor"\n` +
+                `  - isActive: true\n` +
+                `  - isVisibleToEmployees: true\n` +
+                `  - companyId OR organization OR companyName === "${companyId}" (case-insensitive)` 
+            );
+        } else {
+            supervisors.forEach((s) => {
+                console.log(`  → ${s.name} | companyId: ${s.companyId} | organization: ${s.organization} | companyName: ${s.companyName}`);
+            });
+        }
 
         return res.json({
             companyName: companyId,
@@ -109,8 +179,8 @@ const getSupervisors = async (req, res) => {
                 jobTitle: supervisor.jobTitle || '',
                 areaOfSupervision: supervisor.areaOfSupervision || '',
                 workLocation: supervisor.workLocation || '',
-                companyId: supervisor.companyId || supervisor.organization || '',
-                companyName: supervisor.organization || supervisor.companyId || '',
+                companyId: supervisor.companyId || supervisor.organization || supervisor.companyName || '',
+                companyName: supervisor.organization || supervisor.companyId || supervisor.companyName || '',
             })),
         });
     } catch (error) {

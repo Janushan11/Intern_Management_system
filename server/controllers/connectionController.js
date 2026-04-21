@@ -212,9 +212,91 @@ const getMyStatus = async (req, res) => {
     }
 };
 
+const getConnectedInterns = async (req, res) => {
+    try {
+        const connections = await Connection.find({
+            supervisorId: req.user.id,
+            status: 'accepted'
+        })
+            .populate('internId', 'name email studentId department university createdAt')
+            .sort({ createdAt: -1 });
+
+        const interns = connections.map(connection => ({
+            _id: connection.internId._id,
+            name: connection.internId.name,
+            email: connection.internId.email,
+            studentId: connection.internId.studentId,
+            department: connection.department || connection.internId.department,
+            university: connection.internId.university,
+            createdAt: connection.createdAt,
+            lastActive: connection.respondedAt || connection.createdAt,
+            attendancePercentage: 0, // Will be calculated separately
+            connectionId: connection._id
+        }));
+
+        return res.json({ interns });
+    } catch (error) {
+        return res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
+
+// Helper function to calculate weekdays between two dates
+const calculateWeekdays = (startDate, endDate) => {
+    let count = 0;
+    let currentDate = new Date(startDate);
+    
+    while (currentDate <= endDate) {
+        const dayOfWeek = currentDate.getDay();
+        // Sunday = 0, Saturday = 6, Monday-Friday = 1-5
+        if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+            count++;
+        }
+        currentDate.setDate(currentDate.getDate() + 1);
+    }
+    
+    return count;
+};
+
+// Helper function to check if a date is a weekday
+const isWeekday = (date) => {
+    const dayOfWeek = new Date(date).getDay();
+    return dayOfWeek >= 1 && dayOfWeek <= 5; // Monday-Friday
+};
+
+const deleteConnection = async (req, res) => {
+    try {
+        const { internId } = req.params;
+        
+        // Find and delete the connection between supervisor and intern
+        const connection = await Connection.findOneAndDelete({
+            internId: internId,
+            supervisorId: req.user.id,
+            status: 'accepted'
+        });
+
+        if (!connection) {
+            return res.status(404).json({ message: 'Connection not found' });
+        }
+
+        console.log(`Supervisor ${req.user.name} deleted connection with intern ${internId}`);
+
+        res.json({ 
+            message: 'Connection deleted successfully',
+            deletedConnection: connection
+        });
+
+    } catch (error) {
+        console.error('Error in deleteConnection:', error);
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
+
 module.exports = {
     sendConnectionRequest,
     getPendingRequests,
     respondToRequest,
     getMyStatus,
+    getConnectedInterns,
+    deleteConnection,
 };

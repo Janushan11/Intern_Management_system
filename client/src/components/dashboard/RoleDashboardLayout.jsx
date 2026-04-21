@@ -10,18 +10,40 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
     const { user, logout } = useAuth();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+    const [expandedItems, setExpandedItems] = useState({});
     const profileDropdownRef = useRef(null);
 
-    const activeItem = useMemo(
-        () => navItems.find((item) => location.pathname === item.to) || navItems[0],
-        [location.pathname, navItems],
-    );
+    const activeItem = useMemo(() => {
+        // Check main items
+        let activeMainItem = navItems.find((item) => location.pathname === item.to);
+        
+        // Check subItems if no main item found
+        if (!activeMainItem) {
+            for (const item of navItems) {
+                if (item.subItems) {
+                    const subItem = item.subItems.find(sub => location.pathname === sub.to);
+                    if (subItem) {
+                        return { ...item, pageTitle: sub.pageTitle || item.pageTitle };
+                    }
+                }
+            }
+        }
+        
+        return activeMainItem || navItems[0];
+    }, [location.pathname, navItems]);
 
     const getLinkClass = (path) => {
         const isActive = location.pathname === path;
         return `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
             isActive ? 'bg-white/12 text-white border border-white/10' : 'text-slate-400 hover:bg-white/6 hover:text-white'
         }`;
+    };
+
+    const toggleExpanded = (itemTo) => {
+        setExpandedItems(prev => ({
+            ...prev,
+            [itemTo]: !prev[itemTo]
+        }));
     };
 
     const handleLogout = () => {
@@ -52,6 +74,23 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
             document.removeEventListener('keydown', handleEscape);
         };
     }, []);
+
+    // Auto-expand menu items when sub-item is active
+    useEffect(() => {
+        const newExpandedItems = {};
+        navItems.forEach(item => {
+            if (item.subItems) {
+                const hasActiveSubItem = item.subItems.some(sub => location.pathname === sub.to);
+                if (hasActiveSubItem) {
+                    newExpandedItems[item.to] = true;
+                }
+            }
+        });
+        
+        if (Object.keys(newExpandedItems).length > 0) {
+            setExpandedItems(prev => ({ ...prev, ...newExpandedItems }));
+        }
+    }, [location.pathname, navItems]);
 
     const displayName = user?.name || 'User';
     const displayRole =
@@ -86,12 +125,53 @@ const RoleDashboardLayout = ({ title, badge, navItems, quickActions = [], childr
                 </div>
 
                 <nav className="flex-1 space-y-2 px-6">
-                    {navItems.map((item) => (
-                        <Link key={item.to} to={item.to} className={getLinkClass(item.to)}>
-                            <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-                            <span className="uppercase tracking-widest text-[11px]">{item.label}</span>
-                        </Link>
-                    ))}
+                    {navItems.map((item) => {
+                        const hasSubItems = item.subItems && item.subItems.length > 0;
+                        const isExpanded = expandedItems[item.to];
+                        const hasActiveSubItem = hasSubItems && item.subItems.some(sub => location.pathname === sub.to);
+                        
+                        return (
+                            <div key={item.to}>
+                                <button
+                                    onClick={() => hasSubItems ? toggleExpanded(item.to) : navigate(item.to)}
+                                    className={`w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-bold transition-all ${
+                                        location.pathname === item.to || hasActiveSubItem
+                                            ? 'bg-white/12 text-white border border-white/10' 
+                                            : 'text-slate-400 hover:bg-white/6 hover:text-white'
+                                    }`}
+                                >
+                                    <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                                    <span className="uppercase tracking-widest text-[11px] flex-1 text-left">{item.label}</span>
+                                    {hasSubItems && (
+                                        <span className={`material-symbols-outlined text-[16px] transition-transform ${
+                                            isExpanded ? 'rotate-90' : ''
+                                        }`}>
+                                            chevron_right
+                                        </span>
+                                    )}
+                                </button>
+                                
+                                {hasSubItems && isExpanded && (
+                                    <div className="ml-4 mt-1 space-y-1">
+                                        {item.subItems.map((subItem) => (
+                                            <Link
+                                                key={subItem.to}
+                                                to={subItem.to}
+                                                className={`flex items-center gap-3 rounded-xl px-4 py-2 text-sm font-medium transition-all ${
+                                                    location.pathname === subItem.to
+                                                        ? 'bg-white/8 text-white border border-white/5' 
+                                                        : 'text-slate-500 hover:bg-white/4 hover:text-slate-300'
+                                                }`}
+                                            >
+                                                <span className="material-symbols-outlined text-[18px]">{subItem.icon}</span>
+                                                <span className="uppercase tracking-wider text-[10px]">{subItem.label}</span>
+                                            </Link>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
                 </nav>
 
                 <div className="px-6 pb-8">

@@ -193,8 +193,19 @@ export const getMyAssessmentHistory = () => API.get('/assessments/my-history');
 export const applyForInternship = (data) => API.post('/applications', data);
 export const getMyApplications = () => API.get('/applications/my-applications');
 
-// Daily Diary
-export const submitDiaryEntry = (data) => API.post('/diary/submit', data);
+// Daily Diary Submissions
+export const submitDiaryEntry = (data) => {
+    // If data is FormData, let Axios handle the Content-Type automatically
+    if (data instanceof FormData) {
+        return API.post('/diary/submit', data, {
+            headers: {
+                'Content-Type': 'multipart/form-data',
+            },
+        });
+    }
+    // Fallback for JSON data (if needed)
+    return API.post('/diary/submit', data);
+};
 export const getTodayStatus = () => API.get('/diary/today-status');
 export const getMySubmissions = () => API.get('/diary/my-submissions');
 export const getPendingDiarySubmissions = () => API.get('/diary/pending');
@@ -210,12 +221,21 @@ export const respondToConnection = (id, payload) =>
 export const getMyConnectionStatus = () => API.get('/connections/my-status');
 export const updateSupervisorOnboarding = (data) => API.put('/supervisors/onboarding', data);
 export const getSupervisorDashboard = () => API.get('/supervisors/dashboard');
+export const getConnectedInterns = () => API.get('/connections');
+export const getInternAttendance = (internId) => API.get(`/diary/attendance/${internId}`);
+export const getInternSubmissionsAndLeaves = (internId) => API.get(`/diary/intern/${internId}`);
+export const deleteConnection = (internId) => API.delete(`/connections/${internId}`);
 
 // Leave Requests
 export const submitLeaveRequest = (data) => API.post('/leave/request', data);
 export const getMyLeaveRequests = () => API.get('/leave/my-requests');
 export const getPendingLeaveRequests = () => API.get('/leave/pending');
 export const respondToLeaveRequest = (id, data) => API.put(`/leave/respond/${id}`, data);
+export const getLeaveStats = () => API.get('/leave/stats');
+
+// Daily Diary Submissions
+export const getAllSubmissions = () => API.get('/diary/all-submissions');
+export const getDiaryStats = () => API.get('/diary/stats');
 
 // Admin
 export const getAdminDashboard = () => API.get('/admin/dashboard');

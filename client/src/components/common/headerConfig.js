@@ -20,9 +20,8 @@ export const INTERN_DROPDOWN_NAV_ITEMS = [
     items: [
       { to: '/skill-assessment', label: 'Assessment' },
       { to: '/cv-builder', label: 'CV Builder' },
-      { to: '/daily-diary', label: 'Diary' },
+      { to: '/diary-lock', label: 'Diary' },
       { to: '/connect-supervisor', label: 'Connect Supervisor' },
-      { to: '/intern/apply-leave', label: 'Apply Leave' },
     ],
   },
   {

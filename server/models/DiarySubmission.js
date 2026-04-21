@@ -43,10 +43,10 @@ const diarySubmissionSchema = new mongoose.Schema({
         default: ''
     },
     files: [{
-        name: String,
-        size: String,
-        type: String,
-        data: String // Base64 for simplicity as requested/used in source
+        name: { type: String },
+        size: { type: String },
+        type: { type: String },
+        data: { type: String } // Stores file path like /uploads/filename.jpg
     }]
 }, { 
     timestamps: true 

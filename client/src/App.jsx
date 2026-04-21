@@ -42,6 +42,10 @@ import SupervisorDashboard from './pages/SupervisorDashboard'
 import UserManagement from './pages/UserManagement'
 import SupervisorConnections from './pages/SupervisorConnections'
 import DiaryFeed from './pages/DiaryFeed'
+import SupervisorReportsPage from './pages/SupervisorReportsPage'
+import SupervisorProfilePage from './pages/SupervisorProfilePage'
+import DiaryLockPage from './pages/DiaryLockPage'
+import SubmissionReportPage from './pages/SubmissionReportPage'
 import ApplyLeave from './pages/ApplyLeave'
 import LeaveRequests from './pages/LeaveRequests'
 import ForgotPassword from './pages/ForgotPassword'
@@ -101,6 +105,8 @@ function App() {
                                             { to: '/supervisor/connections', label: 'Connections', icon: 'group', pageTitle: 'Intern Connections' },
                                             { to: '/supervisor/diary-feed', label: 'Diary Feed', icon: 'auto_stories', pageTitle: 'Diary Feed' },
                                             { to: '/supervisor/leave-requests', label: 'Leave Requests', icon: 'event_busy', pageTitle: 'Leave Requests' },
+                                            { to: '/supervisor/reports', label: 'Reports', icon: 'assessment', pageTitle: 'Reports' },
+                                            { to: '/supervisor/profile', label: 'Profile', icon: 'person', pageTitle: 'Profile' },
                                         ]}
                                         quickActions={[]}
                                     >
@@ -109,6 +115,8 @@ function App() {
                                             <Route path="connections" element={<SupervisorConnections />} />
                                             <Route path="diary-feed" element={<DiaryFeed />} />
                                             <Route path="leave-requests" element={<LeaveRequests />} />
+                                            <Route path="reports" element={<SupervisorReportsPage />} />
+                                            <Route path="profile" element={<SupervisorProfilePage />} />
                                         </Routes>
                                     </RoleDashboardLayout>
                                 }
@@ -165,7 +173,9 @@ function App() {
                                 <Route path="/blogs/:id/edit" element={<BlogCreatePage />} />
                                 <Route path="/cv-builder" element={<CVBuilder />} />
                                 <Route path="/connect-supervisor" element={<ConnectSupervisor />} />
+                                <Route path="/diary-lock" element={<DiaryLockPage />} />
                                 <Route path="/daily-diary" element={<InternDiaryPage />} />
+                                <Route path="/submission-report" element={<SubmissionReportPage />} />
                                 <Route path="/intern/apply-leave" element={<ApplyLeave />} />
                                 <Route path="/profile" element={<ProfilePage />} />
                             </Route>

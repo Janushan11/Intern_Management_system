@@ -55,7 +55,13 @@ export default function ConnectSupervisor() {
                 ? supervisorResponse.supervisors 
                 : (Array.isArray(supervisorResponse) ? supervisorResponse : []);
             
-            const resolvedCompany = supervisorResponse?.companyName || companyId;
+            // FIXED: also fall back to profile.hiredCompanyId so company label
+            // still shows correctly even when no supervisors exist yet
+            const resolvedCompany =
+                supervisorResponse?.companyName ||
+                companyId ||
+                profileData?.hiredCompanyId ||
+                '';
             
             setSupervisors(fetchedSupervisors);
             setHiredCompany(resolvedCompany);
@@ -105,7 +111,8 @@ export default function ConnectSupervisor() {
         );
     }
 
-    const hiredCompanyId = String(hiredCompany || profile?.hiredCompanyId || '').trim();
+    // NEW - also check profile directly to avoid empty display
+    const hiredCompanyId = String(hiredCompany || profile?.hiredCompanyId || profile?.hiredCompany || '').trim();
     const selectedSupervisor = supervisors.find((item) => item._id === selectedSupervisorId);
 
     if (connectionStatus?.status === 'pending') {

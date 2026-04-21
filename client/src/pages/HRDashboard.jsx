@@ -666,7 +666,6 @@ export default function HRDashboard() {
                                                                 <p>{application.jobTitle || application.internshipTitle}</p>
                                                                 <p>{application.companyName || post.companyName}</p>
                                                                 <p>Applied: {formatDate(application.appliedAt || application.createdAt)}</p>
-                                                                <p className="break-all">CV: {application.cvUrl || 'No CV linked'}</p>
                                                             </div>
                                                             {isExpanded && (
                                                                 <div className="rounded-[1.25rem] border border-slate-200 bg-white p-4">
@@ -690,28 +689,30 @@ export default function HRDashboard() {
                                                             <span className={`inline-flex rounded-full px-3 py-2 text-[11px] font-black uppercase tracking-[0.16em] ${statusTone(application.status)}`}>
                                                                 {application.status}
                                                             </span>
-                                                            <div className="mt-4 grid gap-3">
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => setExpandedApplicationId((current) => (current === application._id ? '' : application._id))}
-                                                                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
-                                                                >
-                                                                    <Eye className="h-4 w-4" />
-                                                                    View
-                                                                </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10b981_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(16,185,129,0.22)] transition hover:brightness-105">
-                                                                    <UserCheck className="h-4 w-4" />
-                                                                    Accept
-                                                                </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#e11d48_0%,#f43f5e_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(244,63,94,0.22)] transition hover:brightness-105">
-                                                                    <UserX className="h-4 w-4" />
-                                                                    Reject
-                                                                </button>
-                                                                <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
-                                                                    <Send className="h-4 w-4" />
-                                                                    Send Offer
-                                                                </button>
-                                                            </div>
+                                                            {!['rejected', 'accepted'].includes(String(application.status || '').toLowerCase()) && (
+                                                                <div className="mt-4 grid gap-3">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => setExpandedApplicationId((current) => (current === application._id ? '' : application._id))}
+                                                                        className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700"
+                                                                    >
+                                                                        <Eye className="h-4 w-4" />
+                                                                        View
+                                                                    </button>
+                                                                    <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10b981_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(16,185,129,0.22)] transition hover:brightness-105">
+                                                                        <UserCheck className="h-4 w-4" />
+                                                                        Accept
+                                                                    </button>
+                                                                    <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#e11d48_0%,#f43f5e_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(244,63,94,0.22)] transition hover:brightness-105">
+                                                                        <UserX className="h-4 w-4" />
+                                                                        Reject
+                                                                    </button>
+                                                                    <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
+                                                                        <Send className="h-4 w-4" />
+                                                                        Send Offer
+                                                                    </button>
+                                                                </div>
+                                                            )}
                                                         </div>
                                                     </div>
                                                 </div>
@@ -754,6 +755,20 @@ export default function HRDashboard() {
                                             View Offer Letter
                                         </a>
                                     )}
+                                    <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                                        <button type="button" onClick={() => openResponseModal(application, 'accepted')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10b981_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(16,185,129,0.22)] transition hover:brightness-105">
+                                            <UserCheck className="h-4 w-4" />
+                                            Accept
+                                        </button>
+                                        <button type="button" onClick={() => openResponseModal(application, 'rejected')} className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#e11d48_0%,#f43f5e_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(244,63,94,0.22)] transition hover:brightness-105">
+                                            <UserX className="h-4 w-4" />
+                                            Reject
+                                        </button>
+                                        <button type="button" onClick={() => openResponseModal(application, 'hired')} className="inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
+                                            <Send className="h-4 w-4" />
+                                            Send Offer
+                                        </button>
+                                    </div>
                                 </article>
                             ))
                         )}

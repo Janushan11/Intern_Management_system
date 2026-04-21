@@ -1,36 +1,18 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { 
-  Calendar, 
-  Clock, 
-  CheckCircle, 
-  AlertCircle, 
-  XCircle, 
-  FileText, 
-  Upload, 
-  ChevronLeft, 
-  ChevronRight,
-  PlusCircle,
-  History,
-  Info
-} from 'lucide-react';
-import { 
-  submitDiaryEntry, 
-  getTodayStatus, 
-  getMySubmissions, 
-  getMyLeaveRequests 
-} from '../services/api';
-import { notifyError, notifySuccess, notifyInfo } from '../utils/toast';
-import { useAuth } from '../context/AuthContext';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { Label } from '../components/ui/label';
 import { Textarea } from '../components/ui/textarea';
+import { Label } from '../components/ui/label';
+import { ChevronLeft, ChevronRight, Upload, Calendar, Clock, CheckCircle, AlertCircle, XCircle, FileText } from 'lucide-react';
+import { toast } from 'sonner';
+import { useNavigate } from 'react-router-dom';
+import { submitDiaryEntry, getTodayStatus, getMySubmissions, getMyLeaveRequests, getMyConnectionStatus } from '../services/api';
 
-export default function InternDiaryPage() {
+export default function DailyDiaryEntry() {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const fileInputRef = useRef(null);
   const [currentCalendarDate, setCurrentCalendarDate] = useState(new Date());
+  const [connectionStatus, setConnectionStatus] = useState('unknown');
   const [formData, setFormData] = useState({ 
     category: '', 
     description: '', 
@@ -38,6 +20,7 @@ export default function InternDiaryPage() {
     otherDescription: '' 
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
   const [todaySubmission, setTodaySubmission] = useState(null);
   const [submissionHistory, setSubmissionHistory] = useState({});
   const [leaveRequests, setLeaveRequests] = useState([]);
@@ -46,11 +29,76 @@ export default function InternDiaryPage() {
   const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState(null);
 
+  const handleFileSelect = (files) => {
+    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'application/pdf'];
+    const allowedExtensions = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.pdf'];
+    const maxFileSize = 5 * 1024 * 1024;
+    const maxFiles = 5;
+    
+    if (formData.files.length + files.length > maxFiles) {
+      toast.error(`Maximum ${maxFiles} files allowed. You already have ${formData.files.length} file(s).`);
+      return;
+    }
+    
+    const newFiles = [];
+    for (const file of files) {
+      const fileExtension = '.' + file.name.split('.').pop().toLowerCase();
+      if (!allowedTypes.includes(file.type) && !allowedExtensions.includes(fileExtension)) {
+        toast.error(`File type not allowed: ${file.name}`);
+        continue;
+      }
+      if (file.size > maxFileSize) {
+        toast.error(`File too large: ${file.name}. Max size is 5MB.`);
+        continue;
+      }
+      newFiles.push({
+        name: file.name,
+        size: `${(file.size / 1024).toFixed(1)} KB`,
+        type: file.type,
+        rawFile: file
+      });
+    }
+    
+    setFormData(prev => ({ ...prev, files: [...prev.files, ...newFiles] }));
+    if (newFiles.length > 0) {
+      toast.success(`${newFiles.length} file(s) added successfully`);
+    }
+  };
+
+  const removeFile = (index) => {
+    setFormData(prev => ({
+      ...prev,
+      files: prev.files.filter((_, i) => i !== index)
+    }));
+    toast.success('File removed');
+  };
+
+  const handleFileInputClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
   useEffect(() => {
     fetchTodayStatus();
     fetchSubmissionHistory();
     fetchLeaveRequests();
+    fetchConnectionStatus();
   }, []);
+
+  const fetchConnectionStatus = async () => {
+    try {
+      const { data } = await getMyConnectionStatus();
+      if (data && data.status) {
+        setConnectionStatus(data.status);
+      } else {
+        setConnectionStatus('none');
+      }
+    } catch (error) {
+      console.error('Error fetching connection status:', error);
+      setConnectionStatus('error');
+    }
+  };
 
   const fetchTodayStatus = async () => {
     try {
@@ -75,10 +123,7 @@ export default function InternDiaryPage() {
       data.forEach(sub => {
         const date = new Date(sub.submittedDate);
         const dateStr = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-        history[dateStr] = { 
-          status: sub.status,
-          submission: sub
-        };
+        history[dateStr] = { status: sub.status, submission: sub };
       });
       setSubmissionHistory(history);
     } catch (error) {
@@ -97,50 +142,28 @@ export default function InternDiaryPage() {
     }
   };
 
-  const fileToBase64 = (file) => {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = (error) => reject(error);
-    });
-  };
-
-  const handleFileSelect = async (files) => {
-    const allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
-    const maxFileSize = 500 * 1024; // 500KB
-    
-    const newFiles = [];
-    for (const file of files) {
-      if (!allowedTypes.includes(file.type)) {
-        notifyError(`File type not allowed: ${file.name}`);
-        continue;
-      }
-      if (file.size > maxFileSize) {
-        notifyError(`File too large: ${file.name}. Max 500KB.`);
-        continue;
-      }
-      
-      try {
-        const base64 = await fileToBase64(file);
-        newFiles.push({
-          name: file.name,
-          size: `${(file.size / 1024).toFixed(1)} KB`,
-          type: file.type,
-          data: base64
-        });
-      } catch (error) {
-        notifyError(`Failed to process ${file.name}`);
-      }
-    }
-    setFormData(prev => ({ ...prev, files: [...prev.files, ...newFiles] }));
-    if (newFiles.length > 0) notifySuccess(`${newFiles.length} file(s) added`);
-  };
-
   const stats = useMemo(() => {
-    const submissions = Object.values(submissionHistory).filter(s => s.status === 'approved').length;
-    const pending = Object.values(submissionHistory).filter(s => s.status === 'pending').length;
-    return { submissions, pending };
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const daysInM = new Date(y, m + 1, 0).getDate();
+    
+    const totalWorkingDays = Array.from({ length: daysInM }, (_, i) => i + 1).filter(day => {
+      const date = new Date(y, m, day);
+      return date.getDay() !== 0 && date.getDay() !== 6;
+    }).length;
+
+    const approvedSubmissions = Object.values(submissionHistory).filter(
+      item => item.status === 'approved' || item.status === 'pending' || item.status === 'rejected'
+    ).length;
+    
+    const leaveDays = Object.values(submissionHistory).filter(
+      item => item.status === 'leave' || item.status === 'accepted-leave'
+    ).length;
+
+    const attendancePercentage = totalWorkingDays > 0 ? Math.round((approvedSubmissions / totalWorkingDays) * 100) : 0;
+    
+    return { attendancePercentage, daysCompleted: approvedSubmissions + leaveDays, totalWorkingDays };
   }, [submissionHistory]);
 
   const calendarDays = useMemo(() => {
@@ -150,367 +173,649 @@ export default function InternDiaryPage() {
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const days = [];
     
-    for (let i = 0; i < firstDay; i++) days.push({ day: '', status: 'empty' });
+    for (let i = 0; i < firstDay; i++) {
+      days.push({ day: '', status: 'empty' });
+    }
     
     for (let day = 1; day <= daysInMonth; day++) {
+      const date = new Date(year, month, day);
+      const dayOfWeek = date.getDay();
       const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const submission = submissionHistory[dateStr];
-      const dayOfWeek = new Date(year, month, day).getDay();
+      
+      const leaveRequest = leaveRequests.find(lr => {
+        const start = new Date(lr.startDate);
+        const end = new Date(lr.endDate);
+        const current = new Date(dateStr);
+        start.setHours(0, 0, 0, 0);
+        end.setHours(0, 0, 0, 0);
+        current.setHours(0, 0, 0, 0);
+        return current >= start && current <= end;
+      });
       
       if (dayOfWeek === 0 || dayOfWeek === 6) {
         days.push({ day, status: 'weekend', dateStr });
       } else if (submission) {
         days.push({ day, status: submission.status, dateStr });
+      } else if (leaveRequest && leaveRequest.status !== 'rejected') {
+        days.push({ day, status: leaveRequest.status === 'approved' ? 'approved-leave' : 'pending-leave', dateStr, leaveRequest });
       } else {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
-        const current = new Date(year, month, day);
-        days.push({ day, status: current < today ? 'missed' : 'none', dateStr });
+        const currentDate = new Date(year, month, day);
+        currentDate.setHours(0, 0, 0, 0);
+        days.push({ day, status: currentDate < today ? 'missed' : 'empty', dateStr });
       }
     }
-    while (days.length < 42) days.push({ day: '', status: 'empty' });
+    
+    while (days.length < 42) {
+      days.push({ day: '', status: 'empty' });
+    }
+    
     return days;
-  }, [currentCalendarDate, submissionHistory]);
+  }, [currentCalendarDate, submissionHistory, leaveRequests]);
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'approved': return 'bg-emerald-500 text-white shadow-emerald-200';
-      case 'pending': return 'bg-amber-400 text-amber-900 shadow-amber-200';
-      case 'rejected': return 'bg-rose-500 text-white shadow-rose-200';
-      case 'missed': return 'bg-slate-100 text-slate-400 line-through opacity-60';
-      case 'weekend': return 'bg-slate-50 text-slate-300 cursor-not-allowed';
-      case 'none': return 'bg-white border-2 border-slate-100 text-slate-400 hover:border-teal-500 hover:text-teal-600 transition-all';
-      default: return '';
+      case 'approved': return 'bg-green-500 text-white';
+      case 'pending': return 'bg-yellow-400 text-gray-800';
+      case 'rejected': return 'bg-red-500 text-white';
+      case 'approved-leave': return 'bg-purple-300 text-purple-900';
+      case 'pending-leave': return 'bg-gray-700 text-white';
+      case 'weekend': return 'bg-gray-100 text-gray-400 cursor-not-allowed';
+      case 'empty': return 'bg-transparent border-none cursor-default';
+      default: return 'bg-white text-gray-700 border border-gray-100 hover:bg-gray-50';
     }
+  };
+
+  const handlePrevMonth = () => {
+    setCurrentCalendarDate(new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() - 1));
+  };
+
+  const handleNextMonth = () => {
+    setCurrentCalendarDate(new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + 1));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const submitDate = selectedDate || new Date().toISOString().split('T')[0];
+    
+    const today = new Date();
+    const localDateString = today.getFullYear() + '-' + 
+                         String(today.getMonth() + 1).padStart(2, '0') + '-' + 
+                         String(today.getDate()).padStart(2, '0');
+    const submitDate = selectedDate || localDateString;
     
     if (submissionHistory[submitDate]) {
-      notifyError('Submission already exists for this date.');
+      toast.error(`You have already submitted work for ${submitDate}.`);
       return;
     }
-
+    
+    today.setHours(0, 0, 0, 0);
+    const selected = new Date(submitDate);
+    selected.setHours(0, 0, 0, 0);
+    
+    if (selected.getTime() !== today.getTime()) {
+      toast.error('You can only submit work for today.');
+      return;
+    }
+    
     if (formData.category === 'other' && !formData.otherDescription) {
-      notifyError('Please specify the "Other" category.');
+      toast.error('Please provide manual entry when "Other" category is selected');
       return;
     }
-
-    if (!formData.category || (!formData.description && formData.category !== 'other')) {
-      notifyError('Required fields missing.');
+    
+    if (formData.category === 'other' && formData.otherDescription) {
+      if (formData.otherDescription.trim().length < 3) {
+        toast.error('Manual entry must be at least 3 characters long');
+        return;
+      }
+      if (formData.otherDescription.length > 30) {
+        toast.error('Manual entry cannot exceed 30 characters');
+        return;
+      }
+    }
+    
+    if (!formData.category || (formData.category !== 'other' && !formData.description)) {
+      toast.error('Please fill in all required fields');
       return;
     }
-
+    
+    if (connectionStatus !== 'accepted') {
+      toast.error('You must be connected to a supervisor before submitting diary entries.');
+      return;
+    }
+    
     setIsSubmitting(true);
+    
     try {
-      await submitDiaryEntry({
-        ...formData,
-        submittedDate: submitDate,
-        hoursWorked: 8
-      });
-      notifySuccess('Diary entry transmitted successfully.');
-      fetchTodayStatus();
-      fetchSubmissionHistory();
+      const formDataToSend = new FormData();
+      formDataToSend.append('category', formData.category);
+      formDataToSend.append('description', formData.description);
+      formDataToSend.append('otherDescription', formData.category === 'other' ? formData.otherDescription : '');
+      formDataToSend.append('hoursWorked', '8');
+      formDataToSend.append('submittedDate', submitDate);
+      
+      if (formData.files && formData.files.length > 0) {
+        formData.files.forEach((file) => {
+          if (file.rawFile) {
+            formDataToSend.append('files', file.rawFile);
+          }
+        });
+      }
+      
+      const { data } = await submitDiaryEntry(formDataToSend);
+      
+      setSubmissionHistory({ ...submissionHistory, [submitDate]: { status: 'pending' } });
+      
+      const todayStr = new Date().toISOString().split('T')[0];
+      if (submitDate === todayStr) {
+        setTodaySubmission({ status: 'pending', date: todayStr });
+      }
+      
+      toast.success(`Work submitted successfully! It will be reviewed by your supervisor.`);
       setFormData({ category: '', description: '', files: [], otherDescription: '' });
       setSelectedDate(null);
     } catch (error) {
-      notifyError(error.response?.data?.message || 'Transmission failed.');
+      console.error('Error submitting diary entry:', error);
+      let errorMessage = 'Failed to submit diary entry';
+      if (error.response?.data?.message) {
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  if (loading) return <div className="flex h-96 items-center justify-center"><div className="h-12 w-12 animate-spin rounded-full border-4 border-teal-500 border-t-transparent shadow-lg"></div></div>;
+  const handleFileDrop = (e) => {
+    e.preventDefault();
+    const files = Array.from(e.dataTransfer.files);
+    handleFileSelect(files);
+  };
+
+  const monthName = currentCalendarDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+
+  // Determine today's date string for comparisons
+  const todayDateStr = new Date().toISOString().split('T')[0];
+  const alreadySubmittedToday = !selectedDate && todaySubmission && todaySubmission.date === todayDateStr;
 
   return (
-    <div className="mx-auto max-w-7xl animate-in fade-in slide-in-from-bottom-4 duration-700">
-      {/* Header Section */}
-      <section className="mb-12 rounded-[2.5rem] border border-slate-200 bg-white/60 p-10 shadow-xl backdrop-blur-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
-          <div className="space-y-4">
-            <span className="inline-flex rounded-xl bg-teal-50 px-4 py-2 text-[10px] font-black uppercase tracking-[0.3em] text-teal-600 border border-teal-100/50">
-              Work Protocol
-            </span>
-            <h1 className="text-5xl font-black tracking-tight text-slate-900 uppercase italic">Daily Diary <span className="text-teal-500">Workspace</span></h1>
-            <p className="max-w-xl text-lg font-medium leading-relaxed text-slate-500">
-              Authenticated logging system for project tracking and supervisor verification.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="rounded-3xl bg-slate-900 p-6 text-white shadow-2xl hover:scale-105 transition-transform">
-              <p className="text-[10px] font-black uppercase tracking-widest text-teal-400 mb-2">Verified Logs</p>
-              <div className="text-3xl font-black">{stats.submissions < 10 ? `0${stats.submissions}` : stats.submissions}</div>
-            </div>
-            <div className="rounded-3xl bg-white border border-slate-100 p-6 shadow-xl hover:scale-105 transition-transform">
-              <p className="text-[10px] font-black uppercase tracking-widest text-amber-500 mb-2">Pending</p>
-              <div className="text-3xl font-black text-slate-900">{stats.pending < 10 ? `0${stats.pending}` : stats.pending}</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Calendar Section */}
-        <div className="lg:col-span-12 xl:col-span-5 space-y-8">
-          <Card className="rounded-[3rem] border-slate-100 shadow-2xl overflow-hidden bg-white/80 backdrop-blur-sm">
-            <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-8">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-xl font-black uppercase tracking-tight text-slate-900">Progress Map</CardTitle>
-                <div className="flex items-center gap-3 bg-white rounded-2xl p-2 border border-slate-200 shadow-sm">
-                  <Button variant="ghost" size="icon" onClick={() => setCurrentCalendarDate(new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() - 1))} className="h-10 w-10 hover:bg-teal-50 hover:text-teal-600 rounded-xl transition-all">
-                    <ChevronLeft className="h-5 w-5" />
-                  </Button>
-                  <span className="text-sm font-black uppercase tracking-widest text-slate-700 min-w-[120px] text-center">
-                    {currentCalendarDate.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
-                  </span>
-                  <Button variant="ghost" size="icon" onClick={() => setCurrentCalendarDate(new Date(currentCalendarDate.getFullYear(), currentCalendarDate.getMonth() + 1))} className="h-10 w-10 hover:bg-teal-50 hover:text-teal-600 rounded-xl transition-all">
-                    <ChevronRight className="h-5 w-5" />
-                  </Button>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-8">
-              <div className="grid grid-cols-7 gap-3 mb-6">
-                {['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'].map(d => (
-                  <div key={d} className="text-center text-[10px] font-black text-slate-400 tracking-widest">{d}</div>
-                ))}
-              </div>
-              <div className="grid grid-cols-7 gap-3">
-                {calendarDays.map((item, idx) => (
-                  <button
-                    key={idx}
-                    disabled={item.status === 'weekend' || item.status === 'empty'}
-                    onClick={() => {
-                      if (item.status === 'empty' || item.status === 'weekend') return;
-                      const sub = submissionHistory[item.dateStr]?.submission;
-                      if (sub) setSelectedSubmission({...sub, dateStr: item.dateStr});
-                      else {
-                        const today = new Date();
-                        today.setHours(0, 0, 0, 0);
-                        if (new Date(item.dateStr).getTime() === today.getTime()) setSelectedDate(item.dateStr);
-                      }
-                    }}
-                    className={`h-12 w-full rounded-2xl text-[13px] font-black flex items-center justify-center transition-all ${getStatusColor(item.status)} ${item.status !== 'empty' && item.status !== 'weekend' ? 'hover:scale-110 hover:z-10 shadow-sm cursor-pointer active:scale-95' : ''}`}
-                  >
-                    {item.day}
-                  </button>
-                ))}
-              </div>
-
-              {/* Legend */}
-              <div className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-slate-100">
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-emerald-500"></div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Accepted</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-amber-400"></div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Pending</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-rose-500"></div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Revision</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="h-3 w-3 rounded-full bg-slate-200"></div>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-500">Missed</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Leave CTA */}
-          <section className="rounded-[2.5rem] bg-gradient-to-br from-indigo-600 to-blue-700 p-8 shadow-2xl shadow-indigo-200 relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 group-hover:scale-150 transition-transform duration-700"></div>
-            <div className="relative z-10 space-y-4">
-              <h3 className="text-2xl font-black text-white uppercase tracking-tight drop-shadow-sm">Need time off?</h3>
-              <p className="text-white/90 text-sm font-medium leading-relaxed max-w-[280px]">
-                Broadcast official leave requests to your dedicated supervisor for formal approval.
-              </p>
-              <Button 
-                onClick={() => navigate('/intern/apply-leave')} 
-                variant="outline"
-                className="rounded-2xl border-none bg-white text-indigo-700 hover:bg-indigo-50 font-black uppercase tracking-[0.1em] text-xs px-8 h-12 shadow-lg"
-              >
-                Initiate Request
-              </Button>
-            </div>
-          </section>
-        </div>
-
-        {/* Input Form Section */}
-        <div className="lg:col-span-12 xl:col-span-7 space-y-8">
-          <Card className="rounded-[3rem] border-slate-100 shadow-2xl bg-white relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-2 h-full bg-teal-500"></div>
-            <CardHeader className="p-10 pb-0">
-              <div className="flex items-center gap-4">
-                <div className="rounded-2xl bg-teal-50 p-3">
-                  <PlusCircle className="h-6 w-6 text-teal-600" />
-                </div>
-                <div>
-                  <CardTitle className="text-2xl font-black text-slate-900 uppercase italic">
-                    {selectedDate ? `Entry for ${new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}` : "New Daily Entry"}
-                  </CardTitle>
-                  <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest">Transmit your operational data</p>
-                </div>
-              </div>
-            </CardHeader>
-            <CardContent className="p-10">
-              {todaySubmission && !selectedDate ? (
-                <div className="text-center py-16 space-y-6 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                  <div className={`mx-auto h-24 w-24 rounded-[2rem] flex items-center justify-center shadow-2xl relative ${
-                    todaySubmission.status === 'approved' ? 'bg-emerald-500 shadow-emerald-200' : 
-                    todaySubmission.status === 'rejected' ? 'bg-rose-500 shadow-rose-200' : 'bg-amber-400 shadow-amber-200'
-                  }`}>
-                    {todaySubmission.status === 'approved' ? <CheckCircle className="h-12 w-12 text-white" /> : 
-                     todaySubmission.status === 'rejected' ? <XCircle className="h-12 w-12 text-white" /> : <Clock className="h-12 w-12 text-amber-900" />}
-                    <div className="absolute -bottom-2 -right-2 bg-white rounded-full p-2 shadow-lg">
-                       <Info className="h-4 w-4 text-slate-400" />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Transmission Complete</h3>
-                    <p className="text-slate-500 font-bold uppercase tracking-widest text-[11px]">Status: {todaySubmission.status}</p>
-                  </div>
-                  <p className="max-w-xs mx-auto text-sm font-medium text-slate-400">Your log is currently pending supervisor verification. Check the progress map for updates.</p>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="space-y-4 md:col-span-2">
-                    <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Specialty Category</Label>
-                    <select 
-                      value={formData.category} 
-                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                      className="w-full rounded-2xl bg-slate-50 border-none h-14 font-black text-slate-700 px-6 focus:ring-4 focus:ring-teal-500/10 appearance-none cursor-pointer outline-none"
-                    >
-                      <option value="" disabled>Select Domain</option>
-                      <option value="development">DEVELOPMENT</option>
-                      <option value="testing">QA & TESTING</option>
-                      <option value="documentation">DOCS & SPECS</option>
-                      <option value="research">TECHNICAL R&D</option>
-                      <option value="meeting">STAFF SYNC</option>
-                      <option value="design">UX/UI DESIGN</option>
-                      <option value="other">OTHER</option>
-                    </select>
-                  </div>
-
-                  {formData.category === 'other' && (
-                    <div className="space-y-4 md:col-span-2 animate-in slide-in-from-top-2 duration-300">
-                      <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600 px-1">Custom Category ID</Label>
-                      <Textarea value={formData.otherDescription} onChange={(e) => setFormData({...formData, otherDescription: e.target.value})} placeholder="Describe your focus area..." className="rounded-2xl bg-teal-50 border-none p-5 font-bold text-teal-900 focus:ring-0 min-h-[80px]" maxLength={30} />
-                      <div className="text-[9px] font-black text-teal-600/50 text-right uppercase tracking-[0.2em]">{formData.otherDescription?.length || 0}/30 CC</div>
-                    </div>
-                  )}
-
-                  <div className="space-y-4 md:col-span-2">
-                    <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Technical Log Description</Label>
-                    <Textarea value={formData.description} onChange={(e) => setFormData({...formData, description: e.target.value})} placeholder="Document your daily technical execution..." className="rounded-[2rem] bg-slate-50 border-none p-8 font-bold text-slate-700 focus:ring-4 focus:ring-teal-500/10 min-h-[180px] leading-relaxed" maxLength={1000} />
-                    <div className="text-[9px] font-black text-slate-400 text-right uppercase tracking-[0.2em]">{formData.description?.length || 0}/1000 CHR</div>
-                  </div>
-
-                  <div className="space-y-4 md:col-span-2 pt-4">
-                     <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 px-1">Attachments (Max 500KB PNG/JPG/PDF)</Label>
-                     <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); handleFileSelect(Array.from(e.dataTransfer.files)); }} onClick={() => document.getElementById('file-up').click()} className="group border-2 border-dashed border-slate-200 rounded-[2rem] p-10 text-center bg-slate-50/50 hover:bg-teal-50 hover:border-teal-500/50 transition-all cursor-pointer">
-                        <input type="file" id="file-up" multiple hidden onChange={(e) => handleFileSelect(Array.from(e.target.files))} />
-                        <Upload className="h-10 w-10 text-slate-300 group-hover:text-teal-500 mx-auto mb-4 transition-colors" />
-                        <p className="text-sm font-black text-slate-900 uppercase italic">Drop verification assets</p>
-                        <p className="text-xs font-bold text-slate-400 mt-2 uppercase tracking-widest">or click to browse local storage</p>
-                     </div>
-                     {formData.files.length > 0 && (
-                        <div className="flex flex-wrap gap-3 mt-4">
-                           {formData.files.map((f, i) => (
-                              <div key={i} className="flex items-center gap-3 bg-teal-50 px-4 py-2 rounded-xl text-[10px] font-black text-teal-700 border border-teal-100">
-                                 <span>{f.name}</span>
-                                 <XCircle className="h-3 w-3 cursor-pointer hover:text-rose-500" onClick={() => setFormData({...formData, files: formData.files.filter((_, idx) => idx !== i)})} />
-                              </div>
-                           ))}
-                        </div>
-                     )}
-                  </div>
-
-                  <div className="md:col-span-2 pt-6">
-                    <Button type="submit" disabled={isSubmitting} className="w-full h-16 bg-slate-900 hover:bg-teal-600 text-white rounded-[1.5rem] font-black uppercase tracking-[0.2em] shadow-2xl transition-all active:scale-95 group">
-                      {isSubmitting ? <div className="h-6 w-6 animate-spin rounded-full border-2 border-white border-t-transparent" /> : (
-                        <div className="flex items-center gap-3">
-                           <History className="h-5 w-5 group-hover:rotate-12 transition-transform" />
-                           Commit Daily Log
-                        </div>
-                      )}
-                    </Button>
-                    {selectedDate && <Button variant="ghost" onClick={() => setSelectedDate(null)} className="w-full mt-4 text-[10px] font-black uppercase text-slate-400 hover:text-rose-500 tracking-widest">Discard selection</Button>}
-                  </div>
-                </form>
-              )}
-            </CardContent>
-          </Card>
+    <div className="p-6 space-y-8 bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+      {/* Header */}
+      <div className="text-center mb-8">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">Daily Diary Entry</h1>
+        <p className="text-gray-600">Track your daily progress and activities</p>
+        <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+             style={{
+               backgroundColor: connectionStatus === 'accepted' ? '#10b981' : 
+                              connectionStatus === 'pending' ? '#f59e0b' : 
+                              connectionStatus === 'none' ? '#ef4444' : '#6b7280',
+               color: 'white'
+             }}>
+          <AlertCircle className="h-4 w-4" />
+          Supervisor Connection: {connectionStatus === 'accepted' ? 'Connected' : 
+                               connectionStatus === 'pending' ? 'Pending' : 
+                               connectionStatus === 'none' ? 'Not Connected' : 'Unknown'}
         </div>
       </div>
 
-      {/* Submission Modal */}
-      {selectedSubmission && (
-        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-md flex items-center justify-center z-50 p-6 animate-in fade-in duration-300">
-          <Card className="max-w-2xl w-full rounded-[3rem] shadow-3xl border-none overflow-hidden animate-in zoom-in-95 duration-300">
-            <div className="bg-slate-900 p-8 flex items-center justify-between">
-              <div>
-                <h3 className="text-2xl font-black text-white italic">{new Date(selectedSubmission.dateStr).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-teal-400 mt-1">Archived Log Data</p>
-              </div>
-              <Button variant="ghost" onClick={() => setSelectedSubmission(null)} className="h-12 w-12 rounded-2xl bg-white/10 hover:bg-white/20 text-white border-none transition-all">
-                <XCircle className="h-6 w-6" />
-              </Button>
+      {/* Stats Cards */}
+      <div className="grid md:grid-cols-3 gap-6 mb-8">
+        <Card className="bg-white border-none shadow-lg rounded-2xl hover:shadow-xl transition-shadow duration-300">
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-sm font-semibold text-gray-700">Monthly Attendance</CardTitle>
+              <p className="text-xs text-gray-500 mt-1">Your presence this month</p>
             </div>
-            <CardContent className="p-10 space-y-8">
-              <div className="flex flex-wrap gap-3">
-                 <span className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest ${
-                   selectedSubmission.status === 'approved' ? 'bg-emerald-100 text-emerald-700' : 
-                   selectedSubmission.status === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700'
-                 }`}>
-                   {selectedSubmission.status}
-                 </span>
-                 <span className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-[10px] font-black uppercase tracking-widest border border-slate-200">
-                   {selectedSubmission.category}
-                 </span>
-              </div>
+            <div className="bg-green-100 p-3 rounded-full">
+              <Calendar className="h-5 w-5 text-green-600" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-center gap-6 text-2xl font-bold text-slate-800">
+              {stats.attendancePercentage}%
+            </div>
+          </CardContent>
+        </Card>
 
-              <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Technical Brief</Label>
-                <div className="p-6 bg-slate-50 rounded-3xl text-sm font-medium text-slate-700 leading-relaxed border border-slate-100">
-                  {selectedSubmission.description}
+        <Card className="bg-white border-none shadow-lg rounded-2xl hover:shadow-xl transition-shadow duration-300">
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-sm font-semibold text-gray-700">Days Completed</CardTitle>
+              <p className="text-xs text-gray-500 mt-1">This month</p>
+            </div>
+            <div className="bg-blue-100 p-3 rounded-full">
+              <CheckCircle className="h-5 w-5 text-blue-600" />
+            </div>
+          </CardHeader>
+          <CardContent className="text-center">
+            <div className="text-5xl font-bold text-gray-800 mb-2">{stats.daysCompleted}</div>
+            <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
+              <Clock className="h-4 w-4" />
+              <span>out of {stats.totalWorkingDays} days</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-br from-green-50 to-emerald-50 border border-green-200 shadow-lg rounded-2xl hover:shadow-xl transition-all duration-300">
+          <CardContent className="p-6 h-full flex flex-col items-center justify-center">
+            <Button 
+              className="w-full h-full min-h-[140px] bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white border-0 rounded-xl flex flex-col items-center gap-3 shadow-lg hover:shadow-xl transition-all duration-300"
+              onClick={() => navigate('/intern/apply-leave')}
+            >
+              <div className="bg-white/20 p-3 rounded-lg">
+                <Calendar className="h-8 w-8" />
+              </div>
+              <div>
+                <span className="font-bold text-lg">Request a Leave</span>
+                <p className="text-xs opacity-90 text-center">Click to apply</p>
+              </div>
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* Left: Progress Calendar */}
+        <Card className="bg-white border-none shadow-lg rounded-2xl hover:shadow-xl transition-shadow duration-300">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <CardTitle className="text-lg font-bold text-gray-800">Progress Calendar</CardTitle>
+                <p className="text-sm text-gray-500 mt-1">Track your daily activities</p>
+              </div>
+              <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-lg">
+                <Button variant="ghost" size="sm" onClick={handlePrevMonth} className="h-8 w-8 p-0 hover:bg-gray-200">
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <span className="text-sm font-medium text-gray-700 min-w-[120px] text-center">{monthName}</span>
+                <Button variant="ghost" size="sm" onClick={handleNextMonth} className="h-8 w-8 p-0 hover:bg-gray-200">
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="bg-gray-50 p-4 rounded-xl">
+              <p className="text-xs font-semibold text-gray-600 mb-3">STATUS LEGEND</p>
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { color: 'bg-green-500', label: 'Approved' },
+                  { color: 'bg-yellow-400', label: 'Pending' },
+                  { color: 'bg-red-500', label: 'Rejected' },
+                  { color: 'bg-gray-700', label: 'Leave Pending' },
+                  { color: 'bg-purple-300', label: 'Leave Approved' },
+                  { color: 'bg-orange-500', label: 'Missed' },
+                ].map(({ color, label }) => (
+                  <div key={label} className="flex items-center gap-2">
+                    <div className={`w-4 h-4 rounded ${color} shadow-sm`}></div>
+                    <span className="text-xs text-gray-700 font-medium">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <div className="grid grid-cols-7 gap-2 mb-3">
+              {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((day) => (
+                <div key={day} className="text-center text-xs font-bold text-gray-600 py-2 bg-gray-50 rounded-lg">
+                  {day}
                 </div>
-              </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-2">
+              {calendarDays.map((item, index) => (
+                <button
+                  key={index}
+                  className={`h-12 rounded-lg text-sm font-bold flex items-center justify-center transition-all duration-200 hover:scale-105 ${getStatusColor(item.status)} ${item.status !== 'weekend' && item.status !== 'empty' ? 'hover:shadow-md cursor-pointer' : ''}`}
+                  disabled={item.status === 'weekend' || item.day === ''}
+                  onClick={() => {
+                    if (item.status === 'weekend' || item.day === '') return;
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const clickedDate = new Date(item.dateStr);
+                    clickedDate.setHours(0, 0, 0, 0);
+                    if (item.dateStr) {
+                      const submission = submissionHistory[item.dateStr]?.submission;
+                      if (submission) {
+                        setSelectedSubmission({...submission, clickedDate: item.dateStr});
+                      } else if (clickedDate.getTime() === today.getTime()) {
+                        setSelectedDate(item.dateStr);
+                      }
+                    }
+                  }}
+                >
+                  {item.day}
+                </button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
 
-              {selectedSubmission.files?.length > 0 && (
-                <div className="space-y-4">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Verification Assets</Label>
-                  <div className="flex flex-wrap gap-4">
-                    {selectedSubmission.files.map((f, i) => (
-                      <div key={i} className="group relative rounded-2xl overflow-hidden cursor-pointer shadow-lg hover:scale-105 transition-all">
-                        {f.type?.startsWith('image/') ? (
-                           <img src={f.data} alt="asset" className="h-24 w-24 object-cover" onClick={() => setExpandedImage(f.data)} />
-                        ) : <div className="h-24 w-24 bg-slate-100 flex items-center justify-center"><FileText className="h-8 w-8 text-slate-300" /></div>}
-                      </div>
-                    ))}
+        {/* Right: Add Work Form */}
+        <Card className="bg-white border-none shadow-lg rounded-2xl hover:shadow-xl transition-shadow duration-300">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-blue-100 p-2 rounded-lg">
+                <FileText className="h-5 w-5 text-blue-600" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-bold text-gray-800">
+                  {selectedDate 
+                    ? `Add Work for ${new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+                    : alreadySubmittedToday
+                      ? "Today's Submission" 
+                      : "Add Today's Work"}
+                </CardTitle>
+                <p className="text-sm text-gray-500 mt-1">
+                  {selectedDate
+                    ? "Submit work for selected date"
+                    : alreadySubmittedToday
+                      ? "Your work has been submitted" 
+                      : "Click a date in calendar or submit for today"}
+                </p>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent>
+            {/* Connection warning */}
+            {connectionStatus !== 'accepted' && (
+              <div className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-5 w-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-semibold text-amber-800 mb-1">
+                      {connectionStatus === 'none' ? 'No Supervisor Connection' : 
+                       connectionStatus === 'pending' ? 'Connection Pending' : 
+                       'Connection Status Unknown'}
+                    </p>
+                    <p className="text-xs text-amber-700 mb-3">
+                      {connectionStatus === 'none' ? 'You need to connect with a supervisor before submitting diary entries.' :
+                       connectionStatus === 'pending' ? 'Your connection request is pending supervisor approval.' :
+                       'Unable to determine your connection status.'}
+                    </p>
+                    {connectionStatus === 'none' && (
+                      <Button 
+                        onClick={() => navigate('/connect-supervisor')}
+                        className="h-8 px-4 bg-amber-600 hover:bg-amber-700 text-white text-xs font-medium rounded-lg"
+                      >
+                        Connect with Supervisor
+                      </Button>
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              {selectedSubmission.supervisorFeedback && (
-                <div className="p-6 bg-amber-50 rounded-3xl border border-amber-100">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-amber-600 mb-2 block">Supervisor Feedback</Label>
-                  <p className="text-sm font-bold text-amber-900 italic leading-relaxed">"{selectedSubmission.supervisorFeedback}"</p>
+            {/* Already submitted today — show status */}
+            {alreadySubmittedToday ? (
+              <div className="text-center py-8">
+                <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${
+                  todaySubmission.status === 'approved' ? 'bg-green-100' :
+                  todaySubmission.status === 'rejected' ? 'bg-red-100' : 'bg-yellow-100'
+                }`}>
+                  {todaySubmission.status === 'approved' ? (
+                    <CheckCircle className="h-8 w-8 text-green-600" />
+                  ) : todaySubmission.status === 'rejected' ? (
+                    <XCircle className="h-8 w-8 text-red-600" />
+                  ) : (
+                    <Clock className="h-8 w-8 text-yellow-600" />
+                  )}
                 </div>
-              )}
-            </CardContent>
-          </Card>
-        </div>
-      )}
+                <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                  You submitted today's work!
+                </h3>
+                <p className="text-gray-600 mb-4">
+                  Status: <span className={`font-medium ${
+                    todaySubmission.status === 'approved' ? 'text-green-600' :
+                    todaySubmission.status === 'rejected' ? 'text-red-600' : 'text-yellow-600'
+                  }`}>
+                    {todaySubmission.status === 'pending' ? 'Pending Review' : 
+                     todaySubmission.status === 'approved' ? 'Approved' : 'Rejected'}
+                  </span>
+                </p>
+                {todaySubmission.status === 'pending' && (
+                  <p className="text-sm text-gray-500">
+                    Your supervisor will review your submission soon.
+                  </p>
+                )}
+              </div>
+            ) : (
+              /* Show form */
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {selectedDate && (
+                  <div className="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <p className="text-sm text-blue-700 font-medium">
+                      Submitting for: {new Date(selectedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                    </p>
+                    <button 
+                      type="button"
+                      onClick={() => setSelectedDate(null)}
+                      className="text-xs text-blue-500 hover:text-blue-700 mt-1"
+                    >
+                      Clear selection (submit for today instead)
+                    </button>
+                  </div>
+                )}
 
-      {/* Image Zoom */}
-      {expandedImage && (
-        <div className="fixed inset-0 bg-slate-900/95 flex items-center justify-center z-[100] p-10 cursor-zoom-out animate-in fade-in duration-500" onClick={() => setExpandedImage(null)}>
-           <img src={expandedImage} className="max-w-full max-h-full rounded-2xl shadow-3xl border-4 border-white/10" alt="zoom" />
+                <div className="space-y-3">
+                  <Label>Task Category <span className="text-red-500">*</span></Label>
+                  <select 
+                    value={formData.category} 
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    className="w-full h-12 bg-gray-50 border border-gray-200 hover:bg-gray-100 focus:border-blue-500 transition-colors rounded-lg px-4 font-medium text-gray-700"
+                  >
+                    <option value="" disabled>Select Category</option>
+                    <option value="development">Development</option>
+                    <option value="testing">Testing</option>
+                    <option value="documentation">Documentation</option>
+                    <option value="research">Research</option>
+                    <option value="meeting">Meeting</option>
+                    <option value="design">Design</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                {formData.category === 'other' && (
+                  <div className="space-y-3 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <Label htmlFor="otherDescription" className="text-sm font-semibold text-gray-700">
+                      Manual Entry <span className="text-red-500">*</span>
+                    </Label>
+                    <Textarea
+                      id="otherDescription"
+                      value={formData.otherDescription || ''}
+                      onChange={(e) => setFormData({ ...formData, otherDescription: e.target.value })}
+                      placeholder="Describe your work..."
+                      className="min-h-[80px] bg-white"
+                    />
+                    <p className="text-xs text-gray-500">{formData.otherDescription?.length || 0}/30 characters</p>
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  <Label htmlFor="description" className="text-sm font-semibold text-gray-700">
+                    Detailed Description <span className="text-red-500">*</span>
+                  </Label>
+                  <Textarea
+                    id="description"
+                    placeholder="Describe what you worked on today..."
+                    value={formData.description}
+                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                    className="min-h-[140px] bg-gray-50"
+                    maxLength={1000}
+                  />
+                  <p className="text-xs text-gray-500">{formData.description?.length || 0}/1000 characters</p>
+                </div>
+
+                <div className="space-y-3">
+                  <Label className="text-sm font-semibold text-gray-700">Attachments</Label>
+                  <p className="text-xs text-gray-500">Only PNG, JPG, JPEG, GIF, WEBP, PDF files allowed (Max 5MB)</p>
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={handleFileDrop}
+                    className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 hover:bg-blue-50 transition-colors"
+                  >
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept=".png,.jpg,.jpeg,.gif,.webp,.pdf"
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files);
+                        const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp', 'application/pdf'];
+                        const validFiles = files.filter(file => validTypes.includes(file.type) || file.name.match(/\.(png|jpg|jpeg|gif|webp|pdf)$/i));
+                        if (validFiles.length !== files.length) {
+                          toast.error('Only PNG, JPG, JPEG, GIF, WEBP, and PDF files are allowed');
+                        }
+                        if (validFiles.length > 0) {
+                          handleFileSelect(validFiles);
+                        }
+                        e.target.value = '';
+                      }}
+                    />
+                    <Upload className="h-8 w-8 text-blue-600 mx-auto mb-2" />
+                    <p className="text-sm font-medium text-gray-700">Drag & drop files here</p>
+                    <p className="text-xs text-gray-500 mt-1">or click to browse (PNG, JPG, GIF, WEBP, PDF) - Max 5MB</p>
+                    <button
+                      type="button"
+                      onClick={handleFileInputClick}
+                      className="mt-3 px-4 py-2 bg-blue-600 text-white text-sm rounded-lg hover:bg-blue-700 transition-colors"
+                    >
+                      Choose Files
+                    </button>
+                  </div>
+                  {formData.files.length > 0 && (
+                    <div className="mt-2 space-y-1">
+                      {formData.files.map((file, i) => (
+                        <div key={i} className="flex items-center justify-between bg-green-50 p-2 rounded text-xs text-green-700">
+                          <span>{file.name}</span>
+                          <XCircle className="h-4 w-4 cursor-pointer hover:text-red-600" onClick={() => removeFile(i)} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full h-14 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      Submit Today's Work
+                    </>
+                  )}
+                </Button>
+              </form>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Submission Details Modal */}
+      {selectedSubmission && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full max-h-[80vh] overflow-y-auto">
+            <div className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-xl font-bold text-gray-800">
+                  {selectedSubmission.clickedDate 
+                    ? new Date(selectedSubmission.clickedDate + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+                    : new Date(selectedSubmission.submittedDate).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                </h3>
+                <button
+                  onClick={() => setSelectedSubmission(null)}
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                  <XCircle className="h-6 w-6 text-gray-500" />
+                </button>
+              </div>
+
+              <div className="mb-4">
+                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                  selectedSubmission.status === 'approved' ? 'bg-green-100 text-green-700' :
+                  selectedSubmission.status === 'rejected' ? 'bg-red-100 text-red-700' :
+                  'bg-yellow-100 text-yellow-700'
+                }`}>
+                  {selectedSubmission.status.charAt(0).toUpperCase() + selectedSubmission.status.slice(1)}
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <p className="text-sm font-semibold text-gray-600 mb-1">Category:</p>
+                  <p className="text-gray-800 capitalize">{selectedSubmission.category}</p>
+                </div>
+
+                {selectedSubmission.otherDescription && (
+                  <div>
+                    <p className="text-sm font-semibold text-gray-600 mb-1">Other Description:</p>
+                    <p className="text-gray-800">{selectedSubmission.otherDescription}</p>
+                  </div>
+                )}
+
+                <div>
+                  <p className="text-sm font-semibold text-gray-600 mb-1">Description:</p>
+                  <p className="text-gray-800">{selectedSubmission.description}</p>
+                </div>
+
+                {selectedSubmission.files && selectedSubmission.files.length > 0 && (
+                  <div>
+                    <p className="text-sm font-semibold text-gray-600 mb-2">Attachments:</p>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedSubmission.files.map((file, index) => (
+                        <div key={index} className="space-y-2">
+                          <button
+                            onClick={() => setExpandedImage(expandedImage === index ? null : index)}
+                            className="flex items-center space-x-2 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200 hover:bg-gray-100 transition-colors"
+                          >
+                            <FileText className="h-4 w-4 text-gray-400" />
+                            <span className="text-sm text-gray-700">{file.name}</span>
+                            <span className="text-xs text-gray-500">({file.size})</span>
+                          </button>
+                          {expandedImage === index && file.data && (
+                            <div className="mt-2 p-2 bg-gray-50 rounded-lg border border-gray-200">
+                              {file.type?.startsWith('image/') ? (
+                                <img src={file.data} alt={file.name} className="max-w-full h-auto max-h-64 rounded-lg" />
+                              ) : (
+                                <a href={file.data} download={file.name} className="flex items-center space-x-2 text-blue-600 hover:text-blue-800">
+                                  <FileText className="h-5 w-5" />
+                                  <span>Download {file.name}</span>
+                                </a>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {selectedSubmission.supervisorFeedback && (
+                  <div>
+                    <p className="text-sm font-semibold text-gray-600 mb-1">Supervisor Feedback:</p>
+                    <p className="text-gray-800 bg-gray-50 p-3 rounded-lg">{selectedSubmission.supervisorFeedback}</p>
+                  </div>
+                )}
+
+                <div className="pt-4 border-t border-gray-200">
+                  <p className="text-sm text-gray-500">
+                    Submitted at {new Date(selectedSubmission.submittedDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       )}
     </div>

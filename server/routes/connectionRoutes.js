@@ -4,7 +4,9 @@ const {
     sendConnectionRequest,
     getPendingRequests,
     respondToRequest,
-    getMyStatus
+    getMyStatus,
+    getConnectedInterns,
+    deleteConnection
 } = require('../controllers/connectionController');
 const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 
@@ -14,6 +16,8 @@ router.get('/my-status', verifyToken, requireRole('intern'), getMyStatus);
 
 // Supervisor routes
 router.get('/pending', verifyToken, requireRole('supervisor'), getPendingRequests);
+router.get('/', verifyToken, requireRole('supervisor'), getConnectedInterns);
 router.put('/respond/:id', verifyToken, requireRole('supervisor'), respondToRequest);
+router.delete('/:internId', verifyToken, requireRole('supervisor'), deleteConnection);
 
 module.exports = router;

@@ -8,6 +8,7 @@ const {
     verifyResetCode,
     resetPassword,
     testMail,
+    changePassword,
 } = require('../controllers/authController');
 const { verifyToken } = require('../middleware/authMiddleware');
 
@@ -21,5 +22,6 @@ router.post('/forgot-password', forgotPassword);
 router.post('/verify-reset-code', verifyResetCode);
 router.get('/test-mail', testMail);
 router.put('/reset-password', resetPassword);
+router.put('/change-password', verifyToken, changePassword);
 
 module.exports = router;

@@ -723,9 +723,9 @@ const CVBuilder = () => {
                         <button
                             onClick={handleExport}
                             disabled={Object.keys(formErrors).length > 0}
-                            className="inline-flex min-w-[190px] whitespace-nowrap px-6 py-3 bg-slate-900 text-white rounded-2xl text-[0.875rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 active:scale-95 transition-all items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
+                            className="inline-flex min-w-[158px] whitespace-nowrap px-4 py-2.5 bg-slate-900 text-white rounded-2xl text-[0.8125rem] font-black uppercase tracking-[0.16em] shadow-2xl shadow-slate-200 active:scale-95 transition-all items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
                         >
-                            <span className="material-symbols-outlined text-[18px]">publish</span>
+                            <span className="material-symbols-outlined text-[16px]">publish</span>
                             Download PDF
                         </button>
                     </div>
@@ -793,32 +793,34 @@ const CVBuilder = () => {
                         </div>
                         <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">{namedDrafts.length} saved</span>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-3 xl:flex-row xl:items-center">
                         <input
                             value={draftName}
                             onChange={(e) => {
                                 ensureDraftSessionStarted();
                                 setDraftName(e.target.value);
                             }}
-                            className="flex-1 bg-slate-50 border-2 border-transparent rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-slate-300"
+                            className="min-w-0 flex-1 bg-slate-50 border-2 border-transparent rounded-2xl px-4 py-3 text-sm font-bold text-slate-700 outline-none focus:border-slate-300"
                             placeholder="Software Engineer CV"
                         />
-                        <button 
-                            onClick={handleDraftSave}
-                            className="px-4 py-3 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all flex items-center gap-2"
-                            title="Save changes to this draft"
-                        >
-                            <span className="material-symbols-outlined text-[16px]">save</span>
-                            Save
-                        </button>
-                        <button 
-                            onClick={handleSaveAsNew}
-                            className="px-4 py-3 bg-white border-2 border-slate-100 text-slate-600 rounded-2xl text-xs font-black uppercase tracking-widest hover:border-slate-300 transition-all flex items-center gap-2"
-                            title="Save as a new draft copy"
-                        >
-                            <span className="material-symbols-outlined text-[16px]">library_add</span>
-                            New Copy
-                        </button>
+                        <div className="flex items-stretch justify-end gap-2 xl:flex-shrink-0">
+                            <button 
+                                onClick={handleDraftSave}
+                                className="inline-flex min-h-[52px] items-center justify-center gap-2 px-4 py-3 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-800 transition-all"
+                                title="Save changes to this draft"
+                            >
+                                <span className="material-symbols-outlined text-[16px]">save</span>
+                                Save
+                            </button>
+                            <button 
+                                onClick={handleSaveAsNew}
+                                className="inline-flex min-h-[52px] items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-slate-100 text-slate-600 rounded-2xl text-xs font-black uppercase tracking-widest hover:border-slate-300 transition-all"
+                                title="Save as a new draft copy"
+                            >
+                                <span className="material-symbols-outlined text-[16px]">library_add</span>
+                                New Copy
+                            </button>
+                        </div>
                     </div>
                     <div className="mt-4 space-y-3 max-h-40 overflow-y-auto custom-scrollbar">
                         {namedDrafts.length === 0 ? (
