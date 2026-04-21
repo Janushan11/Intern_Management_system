@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group';
@@ -6,9 +6,9 @@ import { Label } from '../components/ui/label';
 import { Badge } from '../components/ui/badge';
 import { Switch } from '../components/ui/switch';
 import { Award, CheckCircle, XCircle, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
 import { useAuth } from '../context/AuthContext';
 import { saveAssessmentResult, getMyAssessmentHistory } from '../services/api';
+import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 
 const QUIZ_QUESTION_COUNT = 5;
 const QUIZ_TIME_SECONDS = 300;
@@ -598,6 +598,8 @@ const getTopTags = (tagStats, mode) => {
 
 export default function SkillAssessmentPage() {
   const { user } = useAuth();
+  const hasFetchedHistoryRef = useRef(false);
+  const hasShownHistoryErrorRef = useRef(false);
   const [selectedRole, setSelectedRole] = useState(null);
   const [difficulty, setDifficulty] = useState('easy');
   const [quizQuestions, setQuizQuestions] = useState([]);
@@ -625,7 +627,9 @@ export default function SkillAssessmentPage() {
 
   // Calculate stats from history on mount
   useEffect(() => {
-    if (!user) return;
+    if (!user || hasFetchedHistoryRef.current) return;
+    hasFetchedHistoryRef.current = true;
+
     const fetchHistory = async () => {
       setLoadingHistory(true);
       try {
@@ -655,6 +659,10 @@ export default function SkillAssessmentPage() {
         setProgressByRole(newProgress);
       } catch (error) {
         console.error('Failed to fetch assessment history:', error);
+        if (!hasShownHistoryErrorRef.current) {
+          hasShownHistoryErrorRef.current = true;
+          notifyError('Unable to fetch previous assessment results right now.', 'History load failed');
+        }
       } finally {
         setLoadingHistory(false);
       }
@@ -752,7 +760,7 @@ export default function SkillAssessmentPage() {
       });
     } catch (error) {
       console.error('Failed to save assessment result:', error);
-      toast.error('Failed to save your progress, but you finished the quiz!');
+      notifyError('Failed to save your progress, but the quiz was completed locally.', 'Save failed');
     } finally {
       setSubmitting(false);
     }
@@ -770,9 +778,9 @@ export default function SkillAssessmentPage() {
     setCompleted(true);
     updateProgress(score, quizQuestions);
     if (autoCompleted) {
-      toast.warning('Time is up! Quiz submitted.');
+      notifyWarning('Time is up. Your quiz was submitted automatically.', 'Quiz submitted');
     } else {
-      toast.success(`Quiz completed! Score: ${score}/${quizQuestions.length}`);
+      notifySuccess(`Score: ${score}/${quizQuestions.length}`, 'Quiz completed');
     }
   };
 
@@ -809,7 +817,7 @@ export default function SkillAssessmentPage() {
       return;
     }
     if (answers[currentQuestion.id] === undefined) {
-      toast.error('Please select an answer');
+      notifyWarning('Please select an answer before moving on.', 'Answer required');
       return;
     }
     if (currentIndex < quizQuestions.length - 1) {

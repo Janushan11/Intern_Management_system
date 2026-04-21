@@ -1,29 +1,26 @@
-import React, { createContext, useContext, useState } from 'react';
-import { toast, Toaster } from 'sonner';
+import React, { createContext, useContext } from 'react';
+import { notifyByType } from '../../utils/toast';
 
-const EngagementContext = createContext();
+const EngagementContext = createContext(null);
 
 export const EngagementProvider = ({ children }) => {
-    const showToast = (message, type = 'default') => {
-        if (type === 'success') toast.success(message);
-        else if (type === 'error') toast.error(message);
-        else if (type === 'info') toast.info(message);
-        else toast(message);
-    };
+    const showToast = (message, type = 'default', title) => notifyByType(message, type, title);
 
     return (
         <EngagementContext.Provider value={{ showToast }}>
             {children}
-            <Toaster position="top-right" richColors />
         </EngagementContext.Provider>
     );
 };
 
 export const useEngagement = () => {
     const context = useContext(EngagementContext);
+
     if (!context) {
-        // Safe fallback to avoid crashes if used outside provider
-        return { showToast: (msg) => console.log('Engagement Toast:', msg) };
+        return {
+            showToast: (message, type = 'default', title) => notifyByType(message, type, title),
+        };
     }
+
     return context;
 };

@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import loginVideo from '../assets/Employee_Enters_Office_Lobby_GIF.mp4';
 import { useAuth } from '../context/AuthContext';
 import { login as apiLogin } from '../services/api';
+import { notifyError, notifySuccess } from '../utils/toast';
+import { getDashboardRoute, getRoleLandingRoute } from '../utils/authRoles';
 
 const Login = () => {
     const { login } = useAuth();
     const navigate = useNavigate();
+    const location = useLocation();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [videoAvailable, setVideoAvailable] = useState(true);
     const [formData, setFormData] = useState({
         email: '',
         password: '',
@@ -31,13 +35,17 @@ const Login = () => {
         try {
             const { data } = await apiLogin({ email: formData.email, password: formData.password });
             login(data);
-            if (data.role === 'admin') {
-                navigate('/admin');
-            } else {
-                navigate('/');
-            }
+            notifySuccess(
+                data.role === 'admin' ? 'Welcome back to the admin area.' : 'You signed in successfully.',
+                'Logged in'
+            );
+            const fromPath = location.state?.from;
+            const targetPath = fromPath || (data.role === 'intern' ? getRoleLandingRoute(data.role) : getDashboardRoute(data.role));
+            navigate(targetPath, { replace: true });
         } catch (err) {
-            setError(err.response?.data?.message || 'Login failed');
+            const message = err.response?.data?.message || 'Could not log in';
+            setError(message);
+            notifyError(message, 'Login problem');
         } finally {
             setLoading(false);
         }
@@ -47,14 +55,21 @@ const Login = () => {
         <div className="relative min-h-screen w-full overflow-hidden bg-[#0F172A] flex items-center justify-center p-4 md:p-8">
             {/* Full-screen Background Video with Dark Overlay */}
             <div className="absolute inset-0 z-0">
-                <video
-                    src={loginVideo}
-                    autoPlay
-                    loop
-                    muted
-                    playsInline
-                    className="absolute inset-0 w-full h-full object-cover"
-                />
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(20,184,166,0.16),transparent_28%),radial-gradient(circle_at_80%_18%,rgba(56,189,248,0.12),transparent_24%),radial-gradient(circle_at_50%_78%,rgba(14,165,233,0.10),transparent_30%),linear-gradient(135deg,#0b1730_0%,#0f172a_45%,#111c3a_100%)]"></div>
+                <div className="absolute -left-20 top-24 h-72 w-72 rounded-full bg-teal-500/10 blur-[120px]"></div>
+                <div className="absolute right-0 top-0 h-80 w-80 rounded-full bg-cyan-400/10 blur-[140px]"></div>
+                <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-sky-500/10 blur-[120px]"></div>
+                {videoAvailable && (
+                    <video
+                        src={loginVideo}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        onError={() => setVideoAvailable(false)}
+                        className="absolute inset-0 h-full w-full object-cover opacity-45 mix-blend-screen"
+                    />
+                )}
                 {/* Gradient Overlay to ensure readability and premium feel */}
                 <div className="absolute inset-0 bg-gradient-to-br from-[#0B1730]/90 via-[#0F172A]/80 to-[#14B8A6]/30 backdrop-blur-[4px]"></div>
             </div>
@@ -77,12 +92,12 @@ const Login = () => {
                     </div>
 
                     <h1 className="text-5xl lg:text-6xl xl:text-7xl font-black leading-[1.1] tracking-tight mb-6">
-                        Resume your <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-300">professional journey.</span>
+                        Pick up your <br />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-300">internship journey.</span>
                     </h1>
                     
                     <p className="text-lg text-slate-300 font-medium leading-relaxed max-w-lg mb-12">
-                        Access your curated workspace, track your internship progress, and connect with industry leaders in one secure, seamless platform.
+                        Open your workspace, track your internship progress, and stay connected in one simple place.
                     </p>
 
                     {/* Feature Badges */}
@@ -91,14 +106,14 @@ const Login = () => {
                             <div className="bg-teal-500/20 p-2 rounded-lg">
                                 <span className="material-symbols-outlined text-teal-400 text-xl filled-icon">verified_user</span>
                             </div>
-                            <span className="text-slate-200 font-bold text-sm tracking-wide uppercase">Secure Access</span>
+                            <span className="text-slate-200 font-bold text-sm tracking-wide uppercase">Safe Sign-In</span>
                         </div>
                         <div className="w-px h-8 bg-white/10"></div>
                         <div className="flex items-center gap-3">
                             <div className="bg-teal-500/20 p-2 rounded-lg">
                                 <span className="material-symbols-outlined text-teal-400 text-xl filled-icon">speed</span>
                             </div>
-                            <span className="text-slate-200 font-bold text-sm tracking-wide uppercase">Unified Hub</span>
+                            <span className="text-slate-200 font-bold text-sm tracking-wide uppercase">One Place</span>
                         </div>
                     </div>
                 </motion.div>
@@ -123,37 +138,37 @@ const Login = () => {
 
                         <header className="mb-10 text-center md:text-left text-white">
                             <h2 className="text-3xl font-black tracking-tight mb-2">Sign In</h2>
-                            <p className="text-slate-400 font-medium text-sm">Welcome back to your curated path.</p>
+                            <p className="text-slate-300 font-medium text-sm">Welcome back. Sign in to continue.</p>
                             {error && <p className="mt-4 text-rose-300 font-bold bg-rose-500/20 px-4 py-3 rounded-xl border border-rose-500/30 text-sm backdrop-blur-md">{error}</p>}
                         </header>
 
                         <form onSubmit={handleSubmit} className="space-y-5">
                             <div className="space-y-2 relative">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Email Address</label>
+                                <label className="text-[11px] font-black text-slate-300 uppercase tracking-widest ml-1">Email</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-[20px] pointer-events-none">mail</span>
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-300 text-[20px] pointer-events-none">mail</span>
                                     <input
                                         type="email"
                                         name="email"
                                         placeholder="john@example.com"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-6 py-4 bg-black/20 border border-white/10 hover:border-white/20 focus:border-teal-500/50 focus:bg-white/5 rounded-2xl text-white font-semibold focus:ring-4 focus:ring-teal-500/10 transition-all placeholder:text-slate-500 outline-none"
+                                        className="w-full pl-12 pr-6 py-4 bg-black/20 border border-white/10 hover:border-white/20 focus:border-teal-500/50 focus:bg-white/5 rounded-2xl text-white font-semibold focus:ring-4 focus:ring-teal-500/10 transition-all placeholder:text-slate-300/70 outline-none"
                                     />
                                 </div>
                             </div>
 
                             <div className="space-y-2 relative">
-                                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest ml-1">Password</label>
+                                <label className="text-[11px] font-black text-slate-300 uppercase tracking-widest ml-1">Password</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-400 text-[20px] pointer-events-none">lock</span>
+                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 material-symbols-outlined text-slate-300 text-[20px] pointer-events-none">lock</span>
                                     <input
                                         type="password"
                                         name="password"
                                         placeholder="••••••••"
                                         value={formData.password}
                                         onChange={handleChange}
-                                        className="w-full pl-12 pr-6 py-4 bg-black/20 border border-white/10 hover:border-white/20 focus:border-teal-500/50 focus:bg-white/5 rounded-2xl text-white font-semibold focus:ring-4 focus:ring-teal-500/10 transition-all placeholder:text-slate-500 outline-none"
+                                        className="w-full pl-12 pr-6 py-4 bg-black/20 border border-white/10 hover:border-white/20 focus:border-teal-500/50 focus:bg-white/5 rounded-2xl text-white font-semibold focus:ring-4 focus:ring-teal-500/10 transition-all placeholder:text-slate-300/70 outline-none"
                                     />
                                 </div>
                             </div>
@@ -172,11 +187,11 @@ const Login = () => {
                                             <span className="material-symbols-outlined text-[14px] text-white opacity-0 scale-50 peer-checked:opacity-100 peer-checked:scale-100 transition-all duration-200">check</span>
                                         </div>
                                     </div>
-                                    <span className="text-sm font-bold text-slate-400 group-hover/check:text-slate-200 transition-colors">Stay logged in</span>
+                                    <span className="text-sm font-bold text-slate-300 group-hover/check:text-white transition-colors">Keep me signed in</span>
                                 </label>
-                                <button type="button" className="text-sm font-bold text-teal-400 hover:text-teal-300 transition-colors">
-                                    Forgot Password?
-                                </button>
+                                <Link to="/forgot-password" title="Recover your account password" className="text-sm font-bold text-teal-400 hover:text-teal-300 transition-colors">
+                                    Forgot password?
+                                </Link>
                             </div>
 
                             <button
@@ -184,13 +199,13 @@ const Login = () => {
                                 disabled={loading}
                                 className="w-full py-4 bg-teal-500 text-slate-900 rounded-2xl text-[14px] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(20,184,166,0.2)] hover:bg-teal-400 hover:shadow-[0_0_30px_rgba(20,184,166,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 mt-6 disabled:opacity-70 border border-teal-400/50"
                             >
-                                {loading ? 'Processing...' : 'Secure Login'}
+                                {loading ? 'Signing in...' : 'Log In'}
                                 <span className="material-symbols-outlined text-[20px]">login</span>
                             </button>
                         </form>
 
                         <footer className="mt-8 text-center border-t border-white/10 pt-8">
-                            <p className="text-slate-400 font-medium mb-4 text-sm">Don't have an access node?</p>
+                            <p className="text-slate-300 font-medium mb-4 text-sm">Do not have an account yet?</p>
                             <Link to="/register" className="block w-full">
                                 <button className="w-full py-4 bg-white/5 border border-white/10 text-white rounded-2xl text-[13px] font-black uppercase tracking-widest hover:bg-white/10 transition-all focus:ring-4 focus:ring-white/5 outline-none">
                                     Create Account

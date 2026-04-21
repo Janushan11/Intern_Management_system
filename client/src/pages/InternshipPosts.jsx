@@ -1,485 +1,281 @@
-import React, { useState } from 'react';
-import { useEngagement } from '../components/common/GlobalEngagement';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { MapPin, Briefcase, Wallet, Loader2 } from 'lucide-react';
+import { getInternships } from '../services/api';
+import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
 
-const InternshipPosts = () => {
-    const { showToast } = useEngagement();
-    const [activeTab, setActiveTab] = useState('All Listings');
-    const [selectedPost, setSelectedPost] = useState(null);
+const resolveInternshipImage = (post) =>
+    post.image || post.thumbnail || post.logo || post.companyLogo || DEFAULT_INTERNSHIP_IMAGE;
+
+const resolveInternshipId = (post) => post._id || post.id;
+
+const resolveStipend = (post) =>
+    post.stipend || post.salary || post.salaryRange || post.compensation || 'Stipend not specified';
+
+const resolveCompany = (post) => post.companyName || post.company || post.organization || 'Company not specified';
+
+const resolveShortDescription = (post) =>
+    post.shortDescription || post.description || 'Explore this internship opportunity and review the full requirements in the detailed view.';
+
+export default function InternshipPosts() {
+    const [posts, setPosts] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [selectedType, setSelectedType] = useState('All Types');
+    const [selectedCategory, setSelectedCategory] = useState('All Fields');
+    const [selectedLocation, setSelectedLocation] = useState('All Locations');
+    const [loading, setLoading] = useState(true);
 
-    // Form State
-    const [isModalOpen, setIsModalOpen] = useState(false);
-    const [editingPost, setEditingPost] = useState(null);
-    const [formErrors, setFormErrors] = useState({});
-    const [formData, setFormData] = useState({
-        title: '',
-        company: '',
-        category: 'Technology',
-        location: '',
-        type: 'Full-time',
-        description: '',
-        deadline: ''
-    });
+    useEffect(() => {
+        const fetchPosts = async () => {
+            setLoading(true);
+            try {
+                const { data } = await getInternships();
+                if (Array.isArray(data) && data.length > 0) {
+                    setPosts(data.filter((post) => post._id || post.id));
+                } else {
+                    setPosts([]);
+                }
+            } catch (error) {
+                setPosts([]);
+            } finally {
+                setLoading(false);
+            }
+        };
 
-    const metrics = [
-        { label: 'TOTAL LISTINGS', value: '1,284', trend: '+5% this month', icon: 'list_alt', color: 'text-blue-500', bg: 'bg-blue-50' },
-        { label: 'ACTIVE POSTS', value: '856', trend: 'Directly Live', icon: 'check_circle', color: 'text-emerald-500', bg: 'bg-emerald-50' },
-        { label: 'PENDING REVIEW', value: '42', trend: 'Requires Action', icon: 'hourglass_empty', color: 'text-orange-500', bg: 'bg-orange-50' },
-        { label: 'FLAGGED LISTINGS', value: '08', trend: 'System Alert', icon: 'flag', color: 'text-rose-500', bg: 'bg-rose-50' },
-    ];
+        fetchPosts();
+    }, []);
 
-    const [posts, setPosts] = useState([
-        {
-            id: 'IP-2041',
-            company: 'Google Cloud',
-            title: 'Cloud Architect Intern',
-            category: 'Tech / Cloud',
-            location: 'Remote',
-            type: 'Full-time',
-            applicants: 124,
-            posted: 'Oct 20, 2023',
-            status: 'Active',
-            logo: 'https://logo.clearbit.com/google.com'
-        },
-        {
-            id: 'IP-2042',
-            company: 'Microsoft',
-            title: 'Frontend Developer',
-            category: 'Tech / Web',
-            location: 'Redmond, WA',
-            type: 'Hybrid',
-            applicants: 56,
-            posted: 'Oct 22, 2023',
-            status: 'Pending',
-            logo: 'https://logo.clearbit.com/microsoft.com'
-        },
-        {
-            id: 'IP-2043',
-            company: 'Meta',
-            title: 'UI/UX Designer',
-            category: 'Design',
-            location: 'Menlo Park, CA',
-            type: 'On-site',
-            applicants: 89,
-            posted: 'Oct 18, 2023',
-            status: 'Active',
-            logo: 'https://logo.clearbit.com/meta.com'
-        }
-    ]);
+    const typeOptions = useMemo(() => ['All Types', ...new Set(posts.map((post) => post.type).filter(Boolean))], [posts]);
+    const categoryOptions = useMemo(
+        () => ['All Fields', ...new Set(posts.map((post) => post.category || post.sector).filter(Boolean))],
+        [posts]
+    );
+    const locationOptions = useMemo(() => ['All Locations', ...new Set(posts.map((post) => post.location).filter(Boolean))], [posts]);
 
-    const tabs = ['All Listings', 'Active', 'Pending', 'Expired'];
+    const filteredPosts = useMemo(() => {
+        const query = searchQuery.trim().toLowerCase();
 
-    const validateForm = () => {
-        const errors = {};
-        if (!formData.title.trim()) errors.title = 'Listing title is required';
-        if (!formData.company.trim()) errors.company = 'Sponsoring company is required';
-        if (!formData.location.trim()) errors.location = 'Operational location is required';
-        if (!formData.description.trim()) errors.description = 'Project description is required';
+        return posts.filter((post) => {
+            const title = String(post.title || '').toLowerCase();
+            const company = String(resolveCompany(post)).toLowerCase();
+            const location = String(post.location || '').toLowerCase();
+            const category = String(post.category || post.sector || '').toLowerCase();
 
-        setFormErrors(errors);
-        return Object.keys(errors).length === 0;
-    };
+            const matchesQuery = !query || title.includes(query) || company.includes(query) || location.includes(query) || category.includes(query);
+            const matchesType = selectedType === 'All Types' || post.type === selectedType;
+            const matchesCategory = selectedCategory === 'All Fields' || (post.category || post.sector) === selectedCategory;
+            const matchesLocation = selectedLocation === 'All Locations' || post.location === selectedLocation;
 
-    const handleSavePost = (e) => {
-        e.preventDefault();
-        if (!validateForm()) {
-            showToast('Deployment parameters incomplete', 'error');
-            return;
-        }
-
-        if (editingPost) {
-            showToast(`Listing ${formData.title} synchronized`, 'success');
-        } else {
-            showToast(`New internship ${formData.title} deployed to registry`, 'success');
-        }
-
-        setIsModalOpen(false);
-        setEditingPost(null);
-        setFormData({ title: '', company: '', category: 'Technology', location: '', type: 'Full-time', description: '', deadline: '' });
-        setFormErrors({});
-    };
-
-    const openCreateModal = () => {
-        setEditingPost(null);
-        setFormData({ title: '', company: '', category: 'Technology', location: '', type: 'Full-time', description: '', deadline: '' });
-        setFormErrors({});
-        setIsModalOpen(true);
-    };
-
-    const openEditModal = (post) => {
-        setEditingPost(post);
-        setFormData({
-            title: post.title,
-            company: post.company,
-            category: post.category,
-            location: post.location,
-            type: post.type,
-            description: 'Advanced engineering and cloud integration project focusing on scalable infrastructure.',
-            deadline: '2024-12-31'
+            return matchesQuery && matchesType && matchesCategory && matchesLocation;
         });
-        setFormErrors({});
-        setIsModalOpen(true);
-        setSelectedPost(null);
-    };
+    }, [posts, searchQuery, selectedType, selectedCategory, selectedLocation]);
 
-    const filteredPosts = posts.filter(post => {
-        const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            post.company.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesTab = activeTab === 'All Listings' || post.status === activeTab;
-        return matchesSearch && matchesTab;
-    });
+    const clearFilters = () => {
+        setSearchQuery('');
+        setSelectedType('All Types');
+        setSelectedCategory('All Fields');
+        setSelectedLocation('All Locations');
+    };
 
     return (
         <div className="w-full animate-in fade-in duration-700">
-            <div className="mb-10">
-                <h1 className="text-dashboard-title animate-in slide-in-from-left duration-700">Internship Listings</h1>
-                <p className="text-base font-medium text-[#475569] mt-2 ml-1">Manage internship posts, review status, and listing activity</p>
-            </div>
+            <section className="relative overflow-hidden rounded-[2.75rem] border border-slate-200 bg-[linear-gradient(135deg,#0f172a_0%,#12324a_52%,#14b8a6_100%)] px-8 py-10 text-white shadow-[0_24px_80px_rgba(15,23,42,0.14)] sm:px-10 lg:px-14">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_24%,rgba(56,189,248,0.18),transparent_24%),radial-gradient(circle_at_84%_22%,rgba(45,212,191,0.18),transparent_20%),radial-gradient(circle_at_72%_80%,rgba(255,255,255,0.08),transparent_18%)]" />
+                <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="max-w-3xl">
+                        <p className="text-xs font-black uppercase tracking-[0.32em] text-teal-200">Internship Browser</p>
+                        <h1 className="mt-4 text-4xl font-black tracking-tight sm:text-5xl">Find internship opportunities in a cleaner browsing experience.</h1>
+                        <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-200">
+                            Browse open roles by company, stipend, and location. Every listing is presented as its own card so interns can scan opportunities quickly without admin-style tables or analytics clutter.
+                        </p>
+                    </div>
 
-            {/* Premium Metrics Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-                {metrics.map((m, i) => (
-                    <div key={i} className="bg-white p-6 rounded-[32px] border border-slate-100 shadow-sm flex flex-col justify-between group hover:border-[#0D9488]/30 transition-all cursor-default relative overflow-hidden">
-                        <div className="absolute top-0 right-0 w-24 h-24 bg-teal-500/5 blur-3xl -mr-12 -mt-12 rounded-full group-hover:bg-teal-500/10 transition-all"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <div className={`w-10 h-10 ${m.bg} ${m.color} rounded-[14px] flex items-center justify-center shadow-sm`}>
-                                <span className="material-symbols-outlined text-[20px] filled-icon">{m.icon}</span>
-                            </div>
-                            <span className="text-[0.875rem] font-black px-2 py-1 rounded-full bg-teal-50 text-teal-600 border border-teal-100">
-                                {m.trend.split(' ')[0]}
-                            </span>
-                        </div>
-                        <div className="relative z-10 transition-transform group-hover:translate-x-1 duration-300">
-                            <p className="text-slate-400 text-[0.875rem] font-black uppercase tracking-[0.2em] mb-2 leading-none">{m.label}</p>
-                            <h3 className="text-3xl font-black text-slate-900 leading-none group-hover:text-[#0D9488] transition-colors tracking-tighter">{m.value}</h3>
+                    <div className="w-full max-w-xl">
+                        <div className="relative rounded-[1.75rem] border border-white/10 bg-white/10 p-2 backdrop-blur-md shadow-[0_20px_45px_rgba(0,0,0,0.15)]">
+                            <span className="material-symbols-outlined absolute left-6 top-1/2 -translate-y-1/2 text-[20px] text-slate-200">search</span>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search by title, company, or location..."
+                                className="w-full rounded-[1.25rem] border-none bg-transparent py-4 pl-14 pr-5 text-sm font-semibold text-white placeholder:text-slate-200/70 outline-none"
+                            />
                         </div>
                     </div>
-                ))}
-            </div>
+                </div>
+            </section>
 
-            {/* SaaS Filter Section */}
-            <div className="bg-white rounded-[32px] border border-slate-100 shadow-sm overflow-hidden mb-8">
-                <div className="p-6 flex flex-wrap items-center gap-5 bg-white">
-                    <div className="relative flex-1 min-w-[320px]">
-                        <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
-                        <input
-                            className="w-full bg-slate-100 border-none rounded-2xl py-4 pl-14 pr-4 text-[1rem] font-medium text-[#1E293B] placeholder:text-slate-400 focus:ring-4 focus:ring-teal-500/10 transition-all shadow-inner"
-                            placeholder="Search listings by title, company, category, or status"
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
+            <section className="mt-8 rounded-[2.25rem] border border-slate-200 bg-white p-5 shadow-[0_14px_40px_rgba(15,23,42,0.07)] sm:p-6">
+                <div className="flex flex-col gap-4 xl:flex-row xl:items-end">
+                    <div className="grid flex-1 grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+                        <label className="flex flex-col gap-2">
+                            <span className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">Search</span>
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Title, company, field, location..."
+                                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                            />
+                        </label>
+
+                        <label className="flex flex-col gap-2">
+                            <span className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">Field</span>
+                            <select
+                                value={selectedCategory}
+                                onChange={(e) => setSelectedCategory(e.target.value)}
+                                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                            >
+                                {categoryOptions.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <label className="flex flex-col gap-2">
+                            <span className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">Work Mode</span>
+                            <select
+                                value={selectedType}
+                                onChange={(e) => setSelectedType(e.target.value)}
+                                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                            >
+                                {typeOptions.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+
+                        <label className="flex flex-col gap-2">
+                            <span className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">Location</span>
+                            <select
+                                value={selectedLocation}
+                                onChange={(e) => setSelectedLocation(e.target.value)}
+                                className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white"
+                            >
+                                {locationOptions.map((option) => (
+                                    <option key={option} value={option}>
+                                        {option}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
                     </div>
+
                     <button
-                        onClick={openCreateModal}
-                        className="flex items-center gap-2 bg-[#14B8A6] hover:bg-[#0D9488] text-white font-bold px-6 py-3 rounded-2xl text-[1rem] shadow-[0_10px_20px_-5px_rgba(13,148,136,0.3)] transition-all hover:scale-[1.02] active:scale-95 group"
+                        type="button"
+                        onClick={clearFilters}
+                        className="inline-flex h-[50px] items-center justify-center rounded-2xl bg-[#0F172A] px-6 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"
                     >
-                        <span className="material-symbols-outlined text-[18px] group-hover:rotate-90 transition-transform">add</span>
-                        Add New Listing
+                        Clear Filters
                     </button>
                 </div>
-            </div>
 
-            {/* Main Content Area */}
-            <div className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden mb-10 min-h-[400px]">
-                <div className="px-8 flex gap-8 border-b border-slate-50 bg-slate-50/30">
-                    {tabs.map((tab) => (
-                        <button
-                            key={tab}
-                            onClick={() => setActiveTab(tab)}
-                            className={`py-5 text-[0.875rem] font-black uppercase tracking-widest transition-all relative ${activeTab === tab
-                                ? 'text-[#0D9488]'
-                                : 'text-slate-400 hover:text-slate-600'
-                                }`}
-                        >
-                            {tab}
-                            {activeTab === tab && (
-                                <motion.div layoutId="postTab" className="absolute bottom-0 left-0 w-full h-[3px] bg-[#0D9488] rounded-t-full shadow-[0_-2px_6px_rgba(13,148,136,0.3)]" />
-                            )}
-                        </button>
-                    ))}
+                <div className="mt-4 flex flex-wrap gap-3">
+                    <span className="rounded-full bg-slate-100 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-slate-600">
+                        {filteredPosts.length} opportunities
+                    </span>
+                    <span className="rounded-full bg-teal-50 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-teal-700">
+                        Includes tech, business, and hospitality
+                    </span>
                 </div>
+            </section>
 
-                <div className="overflow-x-auto overflow-y-hidden">
-                    {filteredPosts.length > 0 ? (
-                        <table className="w-full text-left">
-                            <thead className="bg-[#F8FAFC] text-[#64748B] text-[0.875rem] font-semibold border-b border-slate-50">
-                                <tr>
-                                    <th className="px-8 py-5">Listing</th>
-                                    <th className="px-8 py-5">Category</th>
-                                    <th className="px-8 py-5">Applicants</th>
-                                    <th className="px-8 py-5">Status</th>
-                                    <th className="px-8 py-5 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {filteredPosts.map((post) => (
-                                    <tr key={post.id} onClick={() => setSelectedPost(post)} className="group hover:bg-[#F1F7F6]/20 transition-all cursor-pointer">
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-4">
-                                                <div className="w-12 h-12 rounded-xl bg-white shadow-sm border border-slate-100 flex items-center justify-center overflow-hidden p-2 group-hover:border-teal-200 transition-all">
-                                                    <img
-                                                        src={post.logo}
-                                                        alt={post.company}
-                                                        className="w-full h-full object-contain grayscale group-hover:grayscale-0 transition-all"
-                                                        onError={(e) => { e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(post.company)}&background=F8FAFC&color=CBD5E1&bold=true&size=128`; e.target.className = "w-full h-full object-cover rounded-lg rotate-12 opacity-50"; }}
-                                                    />
-                                                </div>
-                                                <div>
-                                                    <p className="text-[1rem] font-black text-slate-900 group-hover:text-teal-600 transition-colors uppercase tracking-tight">{post.title}</p>
-                                                    <p className="text-[0.875rem] font-bold text-slate-400 uppercase tracking-widest">{post.company} · {post.location}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <span className="px-3 py-1.5 bg-slate-50 text-slate-500 rounded-lg border border-slate-100 text-[0.875rem] font-black uppercase tracking-widest group-hover:bg-slate-900 group-hover:text-white transition-all">
-                                                {post.category}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden shadow-inner flex-shrink-0">
-                                                    <div className="h-full bg-teal-500" style={{ width: `${(post.applicants / 150) * 100}%` }}></div>
-                                                </div>
-                                                <span className="text-sm font-semibold text-[#1E293B]">{post.applicants} <span className="text-[#64748B] text-[0.875rem] ml-1">Applicants</span></span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <div className="flex justify-end gap-2 text-right items-center">
-                                                <button
-                                                    onClick={(e) => { e.stopPropagation(); openEditModal(post); }}
-                                                    className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-teal-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm"
-                                                    title="Edit Listing"
-                                                >
-                                                    <span className="material-symbols-outlined text-[20px]">edit</span>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : (
-                        <div className="h-80 flex flex-col items-center justify-center text-center p-12">
-                            <div className="w-20 h-20 bg-slate-50 rounded-[30px] flex items-center justify-center mb-6 shadow-inner ring-1 ring-slate-100">
-                                <span className="material-symbols-outlined text-[40px] text-slate-200">post_add</span>
-                            </div>
-                            <h4 className="text-[1rem] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Registry Search Null</h4>
-                            <p className="text-[0.875rem] font-bold text-slate-300 uppercase tracking-widest max-w-[320px]">No internship nodes match the specified filtration criteria.</p>
+            <section className="mt-8">
+                {loading ? (
+                    <div className="flex min-h-[320px] items-center justify-center rounded-[2.5rem] border border-slate-200 bg-white shadow-sm">
+                        <Loader2 className="h-10 w-10 animate-spin text-[#14B8A6]" />
+                    </div>
+                ) : filteredPosts.length === 0 ? (
+                    <div className="flex min-h-[320px] flex-col items-center justify-center rounded-[2.5rem] border border-slate-200 bg-white px-8 text-center shadow-sm">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-[2rem] bg-slate-100 text-slate-400">
+                            <span className="material-symbols-outlined text-[34px]">work</span>
                         </div>
-                    )}
-                </div>
-            </div >
+                        <h2 className="mt-6 text-2xl font-black tracking-tight text-slate-900">No internships match your search.</h2>
+                        <p className="mt-3 max-w-md text-sm font-medium leading-6 text-slate-500">
+                            Try a different keyword or clear the search to browse the full set of available internship cards.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+                        {filteredPosts.map((post) => {
+                            const internshipId = resolveInternshipId(post);
+                            const companyName = resolveCompany(post);
+                            const stipend = resolveStipend(post);
+                            const image = resolveInternshipImage(post);
+                            const shortDescription = resolveShortDescription(post);
 
-            {/* DETAIL DRAWER */}
-            < AnimatePresence >
-                {selectedPost && (
-                    <>
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-[100]"
-                            onClick={() => setSelectedPost(null)}
-                        />
-                        <motion.div
-                            initial={{ x: '100%' }}
-                            animate={{ x: 0 }}
-                            exit={{ x: '100%' }}
-                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className="fixed top-0 right-0 w-[500px] h-full bg-white shadow-2xl z-[101] flex flex-col border-l border-slate-100"
-                        >
-                            <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-[#F8FAFC]">
-                                <div>
-                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">NODE SPECIFICATION</h2>
-                                    <p className="text-[0.875rem] font-black text-teal-600 uppercase tracking-[0.2em]">Deployment Details</p>
-                                </div>
-                                <button onClick={() => setSelectedPost(null)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-2xl transition-all shadow-sm">
-                                    <span className="material-symbols-outlined">close</span>
-                                </button>
-                            </div>
-
-                            <div className="flex-1 overflow-y-auto custom-scrollbar p-10">
-                                <div className="flex flex-col items-center text-center mb-12">
-                                    <div className="w-24 h-24 rounded-[32px] bg-white shadow-xl border border-slate-50 p-4 mb-6 ring-8 ring-slate-50/50">
-                                        <img src={selectedPost.logo} alt={selectedPost.company} className="w-full h-full object-contain" />
+                            return (
+                                <article
+                                    key={internshipId}
+                                    className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-[0_24px_55px_rgba(15,23,42,0.14)]"
+                                >
+                                    <div className="relative h-44 overflow-hidden bg-slate-100">
+                                        <img
+                                            src={image}
+                                            alt={post.title || 'Internship'}
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                            onError={(e) => {
+                                                e.currentTarget.src = DEFAULT_INTERNSHIP_IMAGE;
+                                            }}
+                                        />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-transparent" />
+                                        {post.type && (
+                                            <span className="absolute left-4 top-4 rounded-full border border-white/20 bg-white/15 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-white backdrop-blur-md">
+                                                {post.type}
+                                            </span>
+                                        )}
                                     </div>
-                                    <h3 className="text-3xl font-black text-slate-900 mb-1 uppercase tracking-tighter leading-tight">{selectedPost.title}</h3>
-                                    <p className="text-[0.875rem] font-black text-teal-600 mb-8 uppercase tracking-[0.3em]">{selectedPost.company} · MISSION NODE</p>
-                                    <div className="flex gap-4">
-                                        <span className={`px-4 py-2 rounded-xl text-[0.875rem] font-black uppercase tracking-widest border ${selectedPost.status === 'Active' ? 'bg-teal-50 text-teal-600 border-teal-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
-                                            {selectedPost.status} STATUS
-                                        </span>
-                                        <span className="px-4 py-2 bg-blue-50 text-blue-600 text-[0.875rem] font-black uppercase tracking-widest rounded-xl border border-blue-100">ID: {selectedPost.id}</span>
-                                    </div>
-                                </div>
 
-                                <div className="space-y-10">
-                                    <div className="grid grid-cols-2 gap-6">
-                                        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                                            <p className="text-[0.875rem] font-black text-slate-400 uppercase tracking-tighter mb-1">Sector Authority</p>
-                                            <p className="text-[1rem] font-black text-slate-900 uppercase">{selectedPost.category}</p>
+                                    <div className="flex flex-1 flex-col p-6">
+                                        <div>
+                                            <h2 className="text-xl font-black leading-tight tracking-tight text-slate-900">
+                                                {post.title || 'Untitled Internship'}
+                                            </h2>
+                                            <p className="mt-2 text-sm font-bold uppercase tracking-[0.12em] text-teal-700">
+                                                {companyName}
+                                            </p>
                                         </div>
-                                        <div className="p-5 bg-slate-50 rounded-2xl border border-slate-100">
-                                            <p className="text-[0.875rem] font-black text-slate-400 uppercase tracking-tighter mb-1">Work Mobility</p>
-                                            <p className="text-[1rem] font-black text-slate-900 uppercase">{selectedPost.type}</p>
-                                        </div>
-                                    </div>
 
-                                    <div>
-                                        <h4 className="text-[0.875rem] font-black text-slate-300 uppercase tracking-widest mb-4 flex items-center gap-3">
-                                            PROJECT SYNOPSIS
-                                            <div className="h-[2px] flex-1 bg-slate-50"></div>
-                                        </h4>
-                                        <p className="text-sm text-slate-600 font-bold leading-relaxed uppercase tracking-tight">
-                                            High-impact operational node focusing on large-scale infrastructure and distributed systems. Requires immediate deployment authorization.
+                                        <div className="mt-5 space-y-3 text-sm font-medium text-slate-600">
+                                            <div className="flex items-center gap-3">
+                                                <Wallet className="h-4 w-4 text-teal-600" />
+                                                <span>{stipend}</span>
+                                            </div>
+                                            {post.location && (
+                                                <div className="flex items-center gap-3">
+                                                    <MapPin className="h-4 w-4 text-teal-600" />
+                                                    <span>{post.location}</span>
+                                                </div>
+                                            )}
+                                            <div className="flex items-center gap-3">
+                                                <Briefcase className="h-4 w-4 text-teal-600" />
+                                                <span>{post.category || post.sector || 'Internship Opportunity'}</span>
+                                            </div>
+                                        </div>
+
+                                        <p className="mt-5 line-clamp-3 text-sm leading-6 text-slate-600">
+                                            {shortDescription}
                                         </p>
-                                    </div>
 
-                                    <div>
-                                        <h4 className="text-[0.875rem] font-black text-slate-300 uppercase tracking-widest mb-4 flex items-center gap-3">
-                                            GOVERNANCE ACTIONS
-                                            <div className="h-[2px] flex-1 bg-slate-50"></div>
-                                        </h4>
-                                        <div className="flex flex-col gap-4">
-                                            <button
-                                                onClick={() => {
-                                                    setPosts(posts.filter(p => p.id !== selectedPost.id));
-                                                    setSelectedPost(null);
-                                                    showToast(`Listing ${selectedPost.id} terminated from registry`, 'error');
-                                                }}
-                                                className="w-full p-4 bg-rose-50 hover:bg-rose-100 text-rose-500 rounded-2xl border border-rose-100 transition-all flex items-center gap-4 group/btn"
+                                        <div className="mt-6 pt-5">
+                                            <Link
+                                                to={`/internships/${internshipId}`}
+                                                className="inline-flex w-full items-center justify-center rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition-all hover:bg-[#14B8A6] hover:text-slate-900"
                                             >
-                                                <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center shadow-sm">
-                                                    <span className="material-symbols-outlined text-[24px]">delete_sweep</span>
-                                                </div>
-                                                <div className="text-left">
-                                                    <p className="text-[1rem] font-black uppercase tracking-widest leading-none mb-1">Shutdown Node</p>
-                                                    <p className="text-[0.875rem] font-bold opacity-60 uppercase">Permanent extraction from live system</p>
-                                                </div>
-                                            </button>
+                                                View More Details
+                                            </Link>
                                         </div>
                                     </div>
-                                </div>
-                            </div>
-
-                            <div className="p-10 bg-slate-50 border-t border-slate-100 flex gap-4">
-                                <button
-                                    onClick={() => openEditModal(selectedPost)}
-                                    className="flex-1 py-4 bg-white hover:bg-slate-100 text-slate-900 text-[1rem] font-black rounded-2xl border border-slate-100 shadow-sm transition-all uppercase tracking-widest"
-                                >
-                                    Modify Credentials
-                                </button>
-                            </div>
-                        </motion.div>
-                    </>
+                                </article>
+                            );
+                        })}
+                    </div>
                 )}
-            </AnimatePresence >
-
-            {/* CREATE / EDIT MODAL */}
-            < AnimatePresence >
-                {isModalOpen && (
-                    <>
-                        <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[200]"
-                            onClick={() => setIsModalOpen(false)}
-                        />
-                        <motion.div
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={{ opacity: 0, scale: 0.9 }}
-                            className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-[650px] bg-white rounded-[48px] shadow-2xl z-[201] overflow-hidden flex flex-col border border-slate-100"
-                        >
-                            <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-[#F8FAFC]">
-                                <div>
-                                    <h2 className="text-3xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">
-                                        {editingPost ? 'SYNCHRONIZE NODE' : 'DEPLOY NEW NODE'}
-                                    </h2>
-                                    <p className="text-[0.875rem] font-black text-teal-600 uppercase tracking-[0.3em]">{editingPost ? 'Modifying Live Registry Data' : 'Initializing Lifecycle Parameters'}</p>
-                                </div>
-                                <button onClick={() => setIsModalOpen(false)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-2xl transition-all shadow-sm">
-                                    <span className="material-symbols-outlined">close</span>
-                                </button>
-                            </div>
-
-                            <div className="p-10 space-y-8 max-h-[70vh] overflow-y-auto custom-scrollbar">
-                                <form onSubmit={handleSavePost} className="grid grid-cols-2 gap-8">
-                                    <div className="col-span-2 space-y-2">
-                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Listing Designation</label>
-                                        <input
-                                            value={formData.title}
-                                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                            className={`w-full bg-slate-50 border-2 rounded-2xl px-5 py-4 text-[1rem] font-bold text-slate-700 outline-none transition-all ${formErrors.title ? 'border-rose-100 ring-4 ring-rose-50' : 'border-transparent focus:border-teal-500/20 focus:ring-4 focus:ring-teal-500/10'}`}
-                                            placeholder="e.g. SYSTEMS ARCHITECT INTERN"
-                                        />
-                                        {formErrors.title && <p className="text-[0.875rem] font-black text-rose-500 uppercase tracking-widest mt-2 ml-2">{formErrors.title}</p>}
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Mission Sponsor</label>
-                                        <input
-                                            value={formData.company}
-                                            onChange={(e) => setFormData({ ...formData, company: e.target.value })}
-                                            className={`w-full bg-slate-50 border-2 rounded-2xl px-5 py-4 text-[1rem] font-bold text-slate-700 outline-none transition-all ${formErrors.company ? 'border-rose-100 ring-4 ring-rose-50' : 'border-transparent focus:border-teal-500/20'}`}
-                                            placeholder="SPONSORING ENTITY"
-                                        />
-                                        {formErrors.company && <p className="text-[0.875rem] font-black text-rose-500 uppercase tracking-widest mt-2 ml-2">{formErrors.company}</p>}
-                                    </div>
-
-                                    <div className="space-y-2">
-                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Operational Hub</label>
-                                        <input
-                                            value={formData.location}
-                                            onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                                            className={`w-full bg-slate-50 border-2 rounded-2xl px-5 py-4 text-[1rem] font-bold text-slate-700 outline-none transition-all ${formErrors.location ? 'border-rose-100 ring-4 ring-rose-50' : 'border-transparent focus:border-teal-500/20'}`}
-                                            placeholder="GEOGRAPHIC PARAMETER"
-                                        />
-                                        {formErrors.location && <p className="text-[0.875rem] font-black text-rose-500 uppercase tracking-widest mt-2 ml-2">{formErrors.location}</p>}
-                                    </div>
-
-                                    <div className="col-span-2 space-y-2">
-                                        <label className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-2">Technical Summary</label>
-                                        <textarea
-                                            value={formData.description}
-                                            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                                            rows="4"
-                                            className={`w-full bg-slate-50 border-2 rounded-2xl px-5 py-4 text-[1rem] font-bold text-slate-700 outline-none transition-all resize-none ${formErrors.description ? 'border-rose-100 ring-4 ring-rose-50' : 'border-transparent focus:border-teal-500/20'}`}
-                                            placeholder="NODE SCOPE AND CORE OBJECTIVES..."
-                                        />
-                                        {formErrors.description && <p className="text-[0.875rem] font-black text-rose-500 uppercase tracking-widest mt-2 ml-2">{formErrors.description}</p>}
-                                    </div>
-
-                                    <div className="col-span-2 flex items-center gap-3 p-5 bg-teal-50/50 rounded-2xl border border-teal-100/50">
-                                        <span className="material-symbols-outlined text-teal-600 text-[20px]">security_update_good</span>
-                                        <p className="text-[0.875rem] font-black text-teal-700 uppercase tracking-[0.2em]">Deployment requires direct validation from the core security module before live synchronization.</p>
-                                    </div>
-                                </form>
-                            </div>
-
-                            <div className="p-10 bg-slate-50 border-t border-slate-100 flex gap-4">
-                                <button
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 py-5 bg-white hover:bg-slate-100 text-slate-500 text-[1rem] font-black rounded-3xl border border-slate-100 transition-all uppercase tracking-widest"
-                                >
-                                    Abort Deployment
-                                </button>
-                                <button
-                                    onClick={handleSavePost}
-                                    className="flex-[2] py-5 bg-slate-900 hover:bg-slate-800 text-white text-[1rem] font-black rounded-3xl shadow-xl shadow-slate-200 transition-all active:scale-95 uppercase tracking-widest"
-                                >
-                                    {editingPost ? 'Synchronize Repository' : 'Authorize Deployment'}
-                                </button>
-                            </div>
-                        </motion.div>
-                    </>
-                )}
-            </AnimatePresence >
-        </div >
+            </section>
+        </div>
     );
-};
-
-export default InternshipPosts;
+}

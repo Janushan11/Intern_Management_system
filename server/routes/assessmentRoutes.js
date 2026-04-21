@@ -1,12 +1,10 @@
 const express = require('express');
-const router = express.Router();
-const {
-  saveAssessmentResult,
-  getMyHistory,
-} = require('../controllers/assessmentController');
-const { protect } = require('../middleware/authMiddleware');
+const { saveAssessmentResult, getMyAssessmentHistory } = require('../controllers/assessmentController');
+const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 
-router.post('/', protect, saveAssessmentResult);
-router.get('/my-history', protect, getMyHistory);
+const router = express.Router();
+
+router.post('/', verifyToken, requireRole('intern'), saveAssessmentResult);
+router.get('/my-history', verifyToken, requireRole('intern'), getMyAssessmentHistory);
 
 module.exports = router;

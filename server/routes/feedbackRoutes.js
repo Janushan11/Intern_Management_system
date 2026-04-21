@@ -1,12 +1,11 @@
 const express = require('express');
+const { getFeedback, submitFeedback, deleteFeedback } = require('../controllers/feedbackController');
+const { verifyToken, requireRole } = require('../middleware/authMiddleware');
+
 const router = express.Router();
-const { submitFeedback, getFeedback, deleteFeedback } = require('../controllers/feedbackController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
 
-router.route('/')
-    .get(protect, adminOnly, getFeedback)
-    .post(protect, submitFeedback);
-
-router.delete('/:id', protect, adminOnly, deleteFeedback);
+router.get('/', getFeedback);
+router.post('/', verifyToken, requireRole('intern'), submitFeedback);
+router.delete('/:id', verifyToken, deleteFeedback);
 
 module.exports = router;

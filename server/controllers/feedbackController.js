@@ -1,68 +1,91 @@
 const Feedback = require('../models/Feedback');
+const { logActivity } = require('../utils/logActivity');
 
-// @desc    Submit feedback
-// @route   POST /api/feedback
-// @access  Private
+const getFeedback = async (req, res) => {
+    try {
+        const feedback = await Feedback.find({ isPublic: true }).sort({ createdAt: -1 });
+        return res.json(feedback);
+    } catch (error) {
+        return res.status(500).json({ message: 'Failed to load feedback' });
+    }
+};
+
 const submitFeedback = async (req, res) => {
     try {
-        const { rating, content, workEnvironment, learningJourney } = req.body;
+        const rating = Number(req.body.rating);
+        const content = String(req.body.content || '').trim();
+        const workEnvironment = String(req.body.workEnvironment || '').trim();
+        const learningJourney = String(req.body.learningJourney || '').trim();
 
-        if (!rating || !content) {
-            return res.status(400).json({ message: 'Rating and content are required' });
+        if (!rating || rating < 1 || rating > 5) {
+            return res.status(400).json({ message: 'A rating between 1 and 5 is required' });
+        }
+
+        if (!content) {
+            return res.status(400).json({ message: 'Feedback content is required' });
         }
 
         const feedback = await Feedback.create({
-            intern: req.user._id,
+            userId: req.user._id,
+            userName: req.user.name,
+            role: req.user.role,
             rating,
             content,
             workEnvironment,
             learningJourney,
         });
 
-        res.status(201).json(feedback);
+        await logActivity(req, {
+            user: req.user,
+            action: 'SUBMIT_FEEDBACK',
+            module: 'feedback',
+            description: `${req.user.name} submitted platform feedback.`,
+            targetType: 'feedback',
+            targetId: feedback._id,
+            targetLabel: `Rating ${feedback.rating}`,
+            status: 'success',
+        });
+
+        return res.status(201).json(feedback);
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        return res.status(500).json({ message: 'Failed to submit feedback' });
     }
 };
 
-// @desc    Get feedback (admin: all | intern: own)
-// @route   GET /api/feedback
-// @access  Private
-const getFeedback = async (req, res) => {
-    try {
-        let feedbackList;
-        if (req.user.role === 'admin') {
-            feedbackList = await Feedback.find().populate('intern', 'name email').sort({ createdAt: -1 });
-        } else {
-            feedbackList = await Feedback.find({ intern: req.user._id }).sort({ createdAt: -1 });
-        }
-        res.json(feedbackList);
-    } catch (error) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-// @desc    Delete feedback
-// @route   DELETE /api/feedback/:id
-// @access  Private
 const deleteFeedback = async (req, res) => {
     try {
         const feedback = await Feedback.findById(req.params.id);
-        if (!feedback) return res.status(404).json({ message: 'Feedback not found' });
-        
-        if (feedback.intern.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-            return res.status(403).json({ message: 'Not authorized' });
+
+        if (!feedback) {
+            return res.status(404).json({ message: 'Feedback entry not found' });
         }
-        
+
+        const isOwner = String(feedback.userId) === String(req.user._id);
+        const isAdmin = req.user.role === 'admin';
+
+        if (!isOwner && !isAdmin) {
+            return res.status(403).json({ message: 'You do not have permission to delete this feedback' });
+        }
+
         await feedback.deleteOne();
-        res.json({ message: 'Feedback deleted' });
+        await logActivity(req, {
+            user: req.user,
+            action: 'DELETE_FEEDBACK',
+            module: 'feedback',
+            description: `${req.user.name} deleted a feedback entry.`,
+            targetType: 'feedback',
+            targetId: feedback._id,
+            targetLabel: `Rating ${feedback.rating}`,
+            status: 'success',
+        });
+        return res.json({ message: 'Feedback deleted successfully' });
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        return res.status(500).json({ message: 'Failed to delete feedback' });
     }
 };
 
 module.exports = {
-    submitFeedback,
     getFeedback,
+    submitFeedback,
     deleteFeedback,
 };

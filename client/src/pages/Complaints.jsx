@@ -1,5 +1,8 @@
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getFeedback, deleteFeedback } from '../services/api';
+import { useEngagement } from '../components/common/GlobalEngagement';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const Complaints = () => {
     const { showToast } = useEngagement();
@@ -26,7 +29,7 @@ const Complaints = () => {
             }));
             setTickets(mapped);
         } catch (err) {
-            showToast('Failed to fetch feedback stream', 'error');
+            showToast('Failed to fetch feedback stream', 'error', 'Load failed');
         } finally {
             setLoading(false);
         }
@@ -37,10 +40,10 @@ const Complaints = () => {
     }, []);
 
     const metrics = [
-        { label: 'Total Feedback', value: tickets.length.toString(), trend: 'System Ingress', icon: 'confirmation_number', color: 'text-blue-500', bg: 'bg-blue-50' },
-        { label: 'Critical Issues', value: tickets.filter(t => t.priority === 'High').length.toString(), trend: 'Action Required', icon: 'error_outline', color: 'text-rose-500', bg: 'bg-rose-50' },
-        { label: 'Average Rating', value: (tickets.reduce((acc, t) => acc + t.raw.rating, 0) / (tickets.length || 1)).toFixed(1), trend: 'Platform Health', icon: 'star', color: 'text-teal-500', bg: 'bg-teal-50' },
-        { label: 'Pending Review', value: tickets.length.toString(), trend: 'Unresolved Nodes', icon: 'published_with_changes', color: 'text-orange-500', bg: 'bg-orange-50' },
+        { label: 'TOTAL TICKETS', value: '432', trend: '+12 new today', icon: 'confirmation_number', color: 'text-blue-500', bg: 'bg-blue-50' },
+        { label: 'OPEN ANOMALIES', value: '84', trend: 'Action Required', icon: 'error_outline', color: 'text-rose-500', bg: 'bg-rose-50' },
+        { label: 'IN RESOLUTION', value: '156', trend: 'Handled by Staff', icon: 'published_with_changes', color: 'text-orange-500', bg: 'bg-orange-50' },
+        { label: 'RESOLUTION VELOCITY', value: '4.2h', trend: 'Sector Best', icon: 'verified_user', color: 'text-teal-500', bg: 'bg-teal-50' },
     ];
 
     const handleTicketStatus = async (ticketId, newStatus) => {
@@ -48,14 +51,14 @@ const Complaints = () => {
             if (!confirm('This will permanently archive the feedback. Proceed?')) return;
             try {
                 await deleteFeedback(ticketId);
-                showToast('Feedback record archived', 'success');
+                showToast('Feedback record archived', 'success', 'Feedback deleted');
                 fetchFeedbackSnapshot();
                 setSelectedTicket(null);
             } catch (err) {
-                showToast('Failed to archive feedback', 'error');
+                showToast('Failed to archive feedback', 'error', 'Delete failed');
             }
         } else {
-            showToast('Status transitions for feedback nodes are for UI simulation only', 'info');
+            showToast('Status transitions for feedback nodes are for UI simulation only', 'info', 'Demo notice');
         }
     };
 
@@ -69,8 +72,8 @@ const Complaints = () => {
         <div className="w-full animate-in fade-in duration-700">
             {/* LARGE COMMAND HEADER */}
             <div className="mb-10">
-                <h1 className="text-dashboard-title animate-in slide-in-from-left duration-700">Support Tickets</h1>
-                <p className="text-base font-medium text-[#475569] mt-2 ml-1">Track issues, assign priorities, and resolve support tickets</p>
+                <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-[0.8] animate-in slide-in-from-left duration-700">TICKET GOVERNANCE</h1>
+                <p className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] ml-1">Anomalies and Conflict Resolution Protocol</p>
             </div>
 
             {/* Premium Metrics Grid */}
@@ -82,12 +85,12 @@ const Complaints = () => {
                             <div className={`w-10 h-10 ${m.bg} ${m.color} rounded-[14px] flex items-center justify-center shadow-sm`}>
                                 <span className="material-symbols-outlined text-[20px] filled-icon">{m.icon}</span>
                             </div>
-                            <span className="text-[0.8125rem] font-black px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border border-teal-100">
+                            <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border border-teal-100">
                                 {m.trend.split(' ')[0]}
                             </span>
                         </div>
                         <div className="relative z-10 transition-transform group-hover:translate-x-1 duration-300">
-                            <p className="text-slate-400 text-[0.875rem] font-black uppercase tracking-[0.2em] mb-1.5 leading-none">{m.label}</p>
+                            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-1.5 leading-none">{m.label}</p>
                             <h3 className="text-3xl font-black text-slate-900 leading-none group-hover:text-[#0D9488] transition-colors tracking-tighter">{m.value}</h3>
                         </div>
                     </div>
@@ -100,8 +103,8 @@ const Complaints = () => {
                     <div className="relative flex-1 min-w-[320px]">
                         <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
                         <input
-                            className="w-full bg-slate-50 border-none rounded-2xl py-4 pl-14 pr-4 text-[1rem] font-bold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-inner"
-                            placeholder="Search by ticket ID, user, subject, or issue type"
+                            className="w-full bg-slate-50 border-none rounded-2xl py-3.5 pl-14 pr-4 text-xs font-bold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-inner"
+                            placeholder="Identify ticket ID, reporter node, or subject anomaly..."
                             type="text"
                         />
                     </div>
@@ -112,16 +115,16 @@ const Complaints = () => {
                                 <button
                                     key={cat}
                                     onClick={() => setSelectedCategory(cat)}
-                                    className={`px-5 py-2 rounded-xl text-[0.8125rem] font-black uppercase tracking-widest transition-all ${selectedCategory === cat ? 'bg-white text-slate-900 shadow-md border border-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
+                                    className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${selectedCategory === cat ? 'bg-white text-slate-900 shadow-md border border-slate-100' : 'text-slate-400 hover:text-slate-600'}`}
                                 >
                                     {cat}
                                 </button>
                             ))}
                         </div>
 
-                        <button className="flex items-center gap-2 bg-[#14B8A6] hover:bg-[#0D9488] text-white font-bold px-6 py-3.5 rounded-2xl text-[1rem] transition-all shadow-xl shadow-teal-100 active:scale-95 group">
+                        <button className="flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-black px-6 py-3.5 rounded-2xl text-[10px] uppercase tracking-widest transition-all shadow-xl shadow-slate-200 active:scale-95 group">
                             <span className="material-symbols-outlined text-[18px] group-hover:scale-110 transition-transform">add_task</span>
-                            Create Ticket
+                            Log Anomaly
                         </button>
                     </div>
                 </div>
@@ -131,81 +134,67 @@ const Complaints = () => {
             <div className="bg-white rounded-[40px] border border-slate-100 shadow-sm overflow-hidden mb-10 min-h-[400px]">
                 <div className="overflow-x-auto overflow-y-hidden">
                     <table className="w-full text-left">
-                        <thead className="bg-[#F8FAFC] text-[#64748B] text-[0.875rem] font-semibold border-b border-slate-50">
+                        <thead className="bg-[#F8FAFC] text-slate-400 text-[10px] font-black tracking-[0.2em] border-b border-slate-50 uppercase">
                             <tr>
-                                <th className="px-8 py-5">Reported By</th>
-                                <th className="px-8 py-5">Issue</th>
-                                <th className="px-8 py-5">Last Updated</th>
-                                <th className="px-8 py-5">Priority</th>
-                                <th className="px-8 py-5">Status</th>
-                                <th className="px-8 py-5 text-right">Actions</th>
+                                <th className="px-8 py-5">REPORTER NODE</th>
+                                <th className="px-8 py-5">ANOMALY CONTEXT</th>
+                                <th className="px-8 py-5">VELOCITY</th>
+                                <th className="px-8 py-5">PRIORITY</th>
+                                <th className="px-8 py-5">LIFECYCLE</th>
+                                <th className="px-8 py-5 text-right">SYSTEM ACTION</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-50">
-                            {loading ? (
-                                <tr>
-                                    <td colSpan="6" className="px-8 py-20 text-center font-black text-slate-400 uppercase tracking-[0.2em] animate-pulse">
-                                        Scanning feedback ingress...
+                            {filteredTickets.map((t) => (
+                                <tr key={t.id} onClick={() => setSelectedTicket(t)} className="group hover:bg-[#F1F7F6]/20 transition-all cursor-pointer">
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center gap-4">
+                                            <div className="relative">
+                                                <img src={t.avatar} alt={t.user} className="w-10 h-10 rounded-xl object-cover shadow-sm ring-1 ring-slate-100 group-hover:ring-rose-200 transition-all" />
+                                                <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 border-[3px] border-white rounded-full ${t.status === 'Open' ? 'bg-rose-500 animate-pulse' : 'bg-teal-500'}`}></div>
+                                            </div>
+                                            <div>
+                                                <p className="text-sm font-black text-slate-900 group-hover:text-rose-600 transition-colors uppercase tracking-tight">{t.user}</p>
+                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t.id} · {t.type}</p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <p className="text-[11px] font-black text-slate-700 uppercase tracking-tight leading-tight mb-1 line-clamp-1">{t.subject}</p>
+                                        <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest underline decoration-slate-200 underline-offset-4">{t.category}</p>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">{t.date}</span>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border transition-all ${t.priority === 'Urgent' ? 'bg-rose-50 text-rose-600 border-rose-100 shadow-sm' :
+                                            t.priority === 'High' ? 'bg-orange-50 text-orange-600 border-orange-100 shadow-sm' :
+                                                'bg-blue-50 text-blue-600 border-blue-100 shadow-sm'
+                                            }`}>
+                                            {t.priority}
+                                        </span>
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-2 h-2 rounded-full ${t.status === 'Open' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]' :
+                                                t.status === 'In Progress' ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.5)]' :
+                                                    'bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.5)]'
+                                                }`}></div>
+                                            <span className="text-[10px] font-black uppercase text-slate-900 tracking-widest uppercase">{t.status}</span>
+                                        </div>
+                                    </td>
+                                    <td className="px-8 py-6 text-right">
+                                        <button className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-rose-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm">
+                                            <span className="material-symbols-outlined text-[20px]">lan</span>
+                                        </button>
                                     </td>
                                 </tr>
-                            ) : filteredTickets.length === 0 ? (
-                                <tr>
-                                    <td colSpan="6" className="px-8 py-20 text-center font-black text-slate-400 uppercase tracking-[0.2em]">
-                                        No anomalies detected in this sector
-                                    </td>
-                                </tr>
-                            ) : (
-                                filteredTickets.map((t) => (
-                                    <tr key={t.id} onClick={() => setSelectedTicket(t)} className="group hover:bg-[#F1F7F6]/20 transition-all cursor-pointer">
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-4">
-                                                <div className="relative">
-                                                    <img src={t.avatar} alt={t.user} className="w-10 h-10 rounded-xl object-cover shadow-sm ring-1 ring-slate-100 group-hover:ring-rose-200 transition-all" />
-                                                    <div className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 border-[3px] border-white rounded-full ${t.status === 'Open' ? 'bg-rose-500' : 'bg-teal-500'}`}></div>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[1rem] font-black text-slate-900 group-hover:text-rose-600 transition-colors uppercase tracking-tight line-clamp-1">{t.user}</p>
-                                                    <p className="text-[0.8125rem] font-bold text-slate-400 uppercase tracking-widest leading-none mt-1">{t.id.substring(18)} · {t.type}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <p className="text-[0.875rem] font-black text-slate-700 uppercase tracking-tight leading-tight mb-1 line-clamp-1">{t.subject}</p>
-                                            <p className="text-[0.8125rem] font-bold text-slate-400 uppercase tracking-widest underline decoration-slate-200 underline-offset-4">{t.category}</p>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <span className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest italic">{t.date}</span>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <span className={`px-3 py-1.5 rounded-lg text-[0.875rem] font-black uppercase tracking-widest border transition-all ${t.priority === 'High' ? 'bg-rose-50 text-rose-600 border-rose-100 shadow-sm' :
-                                                t.priority === 'Medium' ? 'bg-blue-50 text-blue-600 border-blue-100 shadow-sm' :
-                                                    'bg-slate-50 text-slate-400 border-slate-100 shadow-sm'
-                                                }`}>
-                                                {t.priority}
-                                            </span>
-                                        </td>
-                                        <td className="px-8 py-6">
-                                            <div className="flex items-center gap-3">
-                                                <div className={`w-2 h-2 rounded-full ${t.status === 'Open' ? 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.5)]' :
-                                                    t.status === 'In Progress' ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.5)]' :
-                                                        'bg-teal-500 shadow-[0_0_8px_rgba(20,184,166,0.5)]'
-                                                    }`}></div>
-                                                <span className="text-[0.8125rem] font-black uppercase text-slate-900 tracking-widest">{t.status}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-8 py-6 text-right">
-                                            <button className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-rose-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm">
-                                                <span className="material-symbols-outlined text-[20px]">lan</span>
-                                            </button>
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
+                            ))}
                         </tbody>
                     </table>
                 </div>
 
-                <div className="px-8 py-5 border-t border-slate-50 flex justify-between items-center text-[0.8125rem] font-black text-slate-400 uppercase tracking-widest bg-slate-50/20">
+                <div className="px-8 py-5 border-t border-slate-50 flex justify-between items-center text-[10px] font-black text-slate-400 uppercase tracking-widest bg-slate-50/20">
                     <p>TOTAL DISCOVERED ANOMALIES: <span className="text-slate-900">{tickets.length}</span> ACTIVE NODES</p>
                     <div className="flex gap-3">
                         <button className="px-4 py-2 border border-slate-100 bg-white rounded-xl hover:bg-slate-50 transition-all opacity-50 uppercase shadow-xs group" disabled>PREV</button>
@@ -234,8 +223,8 @@ const Complaints = () => {
                         >
                             <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-[#F8FAFC]">
                                 <div>
-                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">Support Ticket Details</h2>
-                                    <p className="text-[0.875rem] font-black text-rose-600 uppercase tracking-[0.2em]">Resolution Protocol</p>
+                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">TICKET GOVERNANCE</h2>
+                                    <p className="text-[10px] font-black text-rose-600 uppercase tracking-[0.2em]">Resolution Protocol</p>
                                 </div>
                                 <button onClick={() => setSelectedTicket(null)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-2xl transition-all shadow-sm">
                                     <span className="material-symbols-outlined">close</span>
@@ -251,39 +240,28 @@ const Complaints = () => {
                                         </div>
                                         <div>
                                             <h3 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">{selectedTicket.user}</h3>
-                                            <p className="text-[0.8125rem] font-black text-slate-400 uppercase tracking-[0.2em]">{selectedTicket.id} · {selectedTicket.type} NODE</p>
+                                            <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{selectedTicket.id} · {selectedTicket.type} NODE</p>
                                         </div>
                                     </div>
 
                                     <div className="p-8 bg-slate-50 rounded-[40px] border border-slate-100 relative group overflow-hidden">
                                         <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 blur-3xl -mr-12 -mt-12 rounded-full"></div>
                                         <div className="flex items-center gap-3 mb-6 relative z-10">
-                                            <span className={`px-3 py-1 rounded-lg text-[0.8125rem] font-black uppercase tracking-widest border ${selectedTicket.priority === 'High' ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-900 text-white border-slate-900 shadow-md'}`}>
+                                            <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border ${selectedTicket.priority === 'Urgent' ? 'bg-rose-500 text-white border-rose-500' : 'bg-slate-900 text-white border-slate-900 shadow-md'}`}>
                                                 {selectedTicket.priority} PRIORITY
                                             </span>
-                                            <span className="text-[0.875rem] font-black text-slate-400 uppercase tracking-widest">{selectedTicket.category}</span>
+                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{selectedTicket.category}</span>
                                         </div>
-                                        <h4 className="text-xl font-black text-slate-900 mb-4 uppercase tracking-tight leading-tight relative z-10">General Content</h4>
-                                        <p className="text-[1rem] font-bold text-slate-600 leading-relaxed uppercase tracking-tight relative z-10 opacity-70 mb-6">
-                                            {selectedTicket.subject}
+                                        <h4 className="text-xl font-black text-slate-900 mb-4 uppercase tracking-tight leading-tight relative z-10">{selectedTicket.subject}</h4>
+                                        <p className="text-sm font-bold text-slate-600 leading-relaxed uppercase tracking-tight relative z-10 opacity-70">
+                                            Transmission error detected in core authentication module. Session tokens are failing validation checksums at regular intervals. Requires deep audit of token lifecycle governance.
                                         </p>
-                                        
-                                        <div className="space-y-4 relative z-10 border-t border-slate-200 pt-6">
-                                            <div>
-                                                <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mb-1 leading-none">Work Environment</p>
-                                                <p className="text-sm font-bold text-slate-800 uppercase tracking-tight">{selectedTicket.raw.workEnvironment || 'N/A'}</p>
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black text-rose-500 uppercase tracking-widest mb-1 leading-none">Learning Journey</p>
-                                                <p className="text-sm font-bold text-slate-800 uppercase tracking-tight">{selectedTicket.raw.learningJourney || 'N/A'}</p>
-                                            </div>
-                                        </div>
                                     </div>
                                 </div>
 
                                 <div className="space-y-12">
                                     <div>
-                                        <h4 className="text-[1rem] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
+                                        <h4 className="text-[11px] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
                                             RESOLUTION PIPELINE
                                             <div className="h-[2px] flex-1 bg-slate-50"></div>
                                         </h4>
@@ -293,33 +271,37 @@ const Complaints = () => {
                                                 className={`p-6 rounded-3xl border-2 transition-all flex flex-col items-center gap-3 group/opt ${selectedTicket.status === 'In Progress' ? 'bg-orange-50 border-orange-500 text-orange-600 shadow-xl shadow-orange-500/10' : 'bg-white border-slate-100 hover:border-orange-200 text-slate-400'}`}
                                             >
                                                 <span className={`material-symbols-outlined text-[24px] ${selectedTicket.status === 'In Progress' ? 'text-orange-600' : 'group-hover/opt:text-orange-500'}`}>published_with_changes</span>
-                                                <span className="text-[0.8125rem] font-black uppercase tracking-widest">Mark Active</span>
+                                                <span className="text-[10px] font-black uppercase tracking-widest">Mark Active</span>
                                             </button>
                                             <button
                                                 onClick={() => handleTicketStatus(selectedTicket.id, 'Resolved')}
                                                 className={`p-6 rounded-3xl border-2 transition-all flex flex-col items-center gap-3 group/opt ${selectedTicket.status === 'Resolved' ? 'bg-teal-50 border-teal-500 text-teal-600 shadow-xl shadow-teal-500/10' : 'bg-white border-slate-100 hover:border-teal-200 text-slate-400'}`}
                                             >
                                                 <span className={`material-symbols-outlined text-[24px] ${selectedTicket.status === 'Resolved' ? 'text-teal-600' : 'group-hover/opt:text-teal-500'}`}>task_alt</span>
-                                                <span className="text-[0.8125rem] font-black uppercase tracking-widest">Close Anomaly</span>
+                                                <span className="text-[10px] font-black uppercase tracking-widest">Close Anomaly</span>
                                             </button>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <h4 className="text-[1rem] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
+                                        <h4 className="text-[11px] font-black text-slate-300 uppercase tracking-widest mb-6 flex items-center gap-3">
                                             GOVERNANCE OVERRIDE
                                             <div className="h-[2px] flex-1 bg-slate-50"></div>
                                         </h4>
                                         <button
-                                            onClick={() => handleTicketStatus(selectedTicket.id, 'Resolved')}
+                                            onClick={() => {
+                                                setTickets(tickets.filter(t => t.id !== selectedTicket.id));
+                                                setSelectedTicket(null);
+                                                showToast(`Ticket ${selectedTicket.id} terminated and purged`, 'error');
+                                            }}
                                             className="w-full p-6 bg-slate-900 hover:bg-slate-800 text-white rounded-3xl transition-all flex items-center gap-5 group/btn shadow-2xl shadow-slate-200"
                                         >
                                             <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-md">
                                                 <span className="material-symbols-outlined text-white">delete_sweep</span>
                                             </div>
                                             <div className="text-left">
-                                                <p className="text-[1rem] font-black uppercase tracking-widest leading-none mb-1">Purge Anomaly</p>
-                                                <p className="text-[0.8125rem] font-bold opacity-60 uppercase">Archive feedback node and remove from live stream</p>
+                                                <p className="text-[11px] font-black uppercase tracking-widest leading-none mb-1">Purge Anomaly</p>
+                                                <p className="text-[9px] font-bold opacity-60 uppercase">Erase all records of this mission failure</p>
                                             </div>
                                         </button>
                                     </div>
@@ -327,7 +309,10 @@ const Complaints = () => {
                             </div>
 
                             <div className="p-10 bg-slate-50 border-t border-slate-100">
-                                <button className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-[1rem] font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white">
+                                <button
+                                    onClick={() => showToast('A reply request has been sent to the feedback reporter.', 'info', 'Reply sent')}
+                                    className="w-full py-5 bg-white border-2 border-slate-900 text-slate-900 text-[1rem] font-black rounded-3xl transition-all active:scale-95 uppercase tracking-widest hover:bg-slate-900 hover:text-white"
+                                >
                                     Request Reporter Clarification
                                 </button>
                             </div>

@@ -1,61 +1,103 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 
 const userSchema = new mongoose.Schema(
     {
         name: {
             type: String,
-            required: [true, 'Name is required'],
+            required: true,
             trim: true,
         },
         email: {
             type: String,
-            required: [true, 'Email is required'],
+            required: true,
             unique: true,
             lowercase: true,
             trim: true,
         },
         password: {
             type: String,
-            required: [true, 'Password is required'],
-            minlength: 6,
+            required: true,
         },
         role: {
             type: String,
-            enum: ['intern', 'admin'],
-            default: 'intern',
+            required: true,
+            trim: true,
+            lowercase: true,
+            // Removed enum to support dynamic custom roles
         },
-        university: {
-            type: String,
-            default: '',
+        roleId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'Role',
+            default: null,
+        },
+        isActive: {
+            type: Boolean,
+            default: true,
         },
         phone: {
             type: String,
+            trim: true,
             default: '',
         },
-        studentId: {
+        profilePicture: {
             type: String,
+            trim: true,
             default: '',
         },
-        bio: {
+        location: {
             type: String,
+            trim: true,
+            default: '',
+        },
+        yearOrSemester: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        headline: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        university: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        degreeField: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        academicYear: {
+            type: String,
+            trim: true,
             default: '',
         },
         skills: {
             type: [String],
             default: [],
         },
-        socialLinks: {
-            github: { type: String, default: '' },
-            linkedin: { type: String, default: '' },
-            twitter: { type: String, default: '' },
+        technicalSkills: {
+            type: [String],
+            default: [],
+        },
+        softSkills: {
+            type: [String],
+            default: [],
+        },
+        tools: {
+            type: [String],
+            default: [],
+        },
+        cvFileName: {
+            type: String,
+            trim: true,
+            default: '',
         },
         cvPath: {
             type: String,
-            default: '',
-        },
-        profilePicture: {
-            type: String,
+            trim: true,
             default: '',
         },
         connectionStatus: {
@@ -63,20 +105,208 @@ const userSchema = new mongoose.Schema(
             enum: ['none', 'pending', 'accepted', 'declined'],
             default: 'none',
         },
+        companyId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        hiredCompanyId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        supervisorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User',
+            default: null,
+        },
+        supervisorEmail: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        bio: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        careerObjective: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        internshipInterests: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        socialLinks: {
+            linkedin: {
+                type: String,
+                trim: true,
+                default: '',
+            },
+            github: {
+                type: String,
+                trim: true,
+                default: '',
+            },
+            portfolio: {
+                type: String,
+                trim: true,
+                default: '',
+            },
+        },
+        education: {
+            type: [
+                new mongoose.Schema(
+                    {
+                        universityName: { type: String, trim: true, default: '' },
+                        degree: { type: String, trim: true, default: '' },
+                        department: { type: String, trim: true, default: '' },
+                        startYear: { type: String, trim: true, default: '' },
+                        endYear: { type: String, trim: true, default: '' },
+                        gpa: { type: String, trim: true, default: '' },
+                    },
+                    { _id: false },
+                ),
+            ],
+            default: [],
+        },
+        projects: {
+            type: [
+                new mongoose.Schema(
+                    {
+                        title: { type: String, trim: true, default: '' },
+                        description: { type: String, trim: true, default: '' },
+                        technologies: { type: [String], default: [] },
+                        experience: { type: String, trim: true, default: '' },
+                    },
+                    { _id: false },
+                ),
+            ],
+            default: [],
+        },
+        certificates: {
+            type: [
+                new mongoose.Schema(
+                    {
+                        name: { type: String, trim: true, default: '' },
+                        url: { type: String, trim: true, default: '' },
+                    },
+                    { _id: false },
+                ),
+            ],
+            default: [],
+        },
+        supportingDocuments: {
+            type: [
+                new mongoose.Schema(
+                    {
+                        name: { type: String, trim: true, default: '' },
+                        url: { type: String, trim: true, default: '' },
+                    },
+                    { _id: false },
+                ),
+            ],
+            default: [],
+        },
+        organization: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        jobTitle: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        department: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        employeeId: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        areaOfSupervision: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        workLocation: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        hrDepartment: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        companyAddress: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        industryType: {
+            type: String,
+            trim: true,
+            default: '',
+        },
+        isFirstLogin: {
+            type: Boolean,
+            default: true,
+        },
+        isVisibleToEmployees: {
+            type: Boolean,
+            default: false,
+        },
+        adminPreferences: {
+            theme: {
+                type: String,
+                enum: ['light', 'dark', 'system'],
+                default: 'light',
+            },
+            language: {
+                type: String,
+                enum: ['en', 'ta', 'si'],
+                default: 'en',
+            },
+            dashboardCards: {
+                type: [
+                    new mongoose.Schema(
+                        {
+                            id: { type: String, trim: true, required: true },
+                            visible: { type: Boolean, default: true },
+                        },
+                        { _id: false },
+                    ),
+                ],
+                default: [
+                    { id: 'summary', visible: true },
+                    { id: 'pendingApprovals', visible: true },
+                    { id: 'alerts', visible: true },
+                    { id: 'rejected', visible: true },
+                ],
+            },
+            dashboardOrder: {
+                type: [String],
+                default: ['summary', 'pendingApprovals', 'alerts', 'rejected'],
+            },
+        },
+        resetPasswordCode: String,
+        resetPasswordCodeExpires: Date,
+        resetPasswordCodeVerified: {
+            type: Boolean,
+            default: false,
+        },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+    },
 );
-
-// Hash password before saving
-userSchema.pre('save', async function () {
-    if (!this.isModified('password')) return;
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-});
-
-// Compare entered password with stored hash
-userSchema.methods.matchPassword = async function (enteredPassword) {
-    return await bcrypt.compare(enteredPassword, this.password);
-};
 
 module.exports = mongoose.model('User', userSchema);

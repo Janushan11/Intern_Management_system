@@ -1,12 +1,10 @@
 const express = require('express');
-const router = express.Router();
-const {
-  applyForInternship,
-  getMyApplications,
-} = require('../controllers/applicationController');
-const { protect } = require('../middleware/authMiddleware');
+const { applyForInternship, getMyApplications } = require('../controllers/applicationController');
+const { verifyToken, requireRole } = require('../middleware/authMiddleware');
 
-router.post('/', protect, applyForInternship);
-router.get('/my-applications', protect, getMyApplications);
+const router = express.Router();
+
+router.post('/', verifyToken, requireRole('intern'), applyForInternship);
+router.get('/my-applications', verifyToken, requireRole('intern'), getMyApplications);
 
 module.exports = router;

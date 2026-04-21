@@ -7,9 +7,9 @@ const Footer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-16">
                     {/* About Section */}
                     <div className="space-y-4">
-                        <h3 className="text-lg font-bold uppercase tracking-wider">About SKILL NEST</h3>
+                        <h3 className="text-lg font-bold uppercase tracking-wider">About Skill Nest</h3>
                         <p className="text-sm text-white/70 leading-relaxed max-w-xs">
-                            SKILL NEST is a digital internship management platform designed to streamline placement, monitoring, skill evaluation, and intern performance tracking.
+                            Skill Nest is a platform that helps students, supervisors, and companies manage internships more easily.
                         </p>
                     </div>
 
@@ -62,7 +62,7 @@ const Footer = () => {
                 </div>
                 <div className="border-t border-white/10 pt-8 text-center">
                     <p className="text-xs text-white/50 tracking-wider">
-                        © 2026 SKILL NEST | Internship Management System. All Rights Reserved.
+                        © 2026 Skill Nest | Internship Platform. All rights reserved.
                     </p>
                 </div>
             </div>

@@ -1,26 +1,44 @@
 const express = require('express');
-const router = express.Router();
 const {
-    createBlog,
     getBlogs,
     getBlogById,
+    createBlog,
     updateBlog,
     deleteBlog,
     likeBlog,
-    addComment,
+    commentBlog,
 } = require('../controllers/blogController');
-const { protect, adminOnly } = require('../middleware/authMiddleware');
+const { verifyToken, requireRole } = require('../middleware/authMiddleware');
+const { requireFeatureFlag } = require('../middleware/featureFlagMiddleware');
+const User = require('../models/User');
 
-router.route('/')
-    .get(getBlogs)
-    .post(protect, createBlog);
+const router = express.Router();
 
-router.route('/:id')
-    .get(getBlogById)
-    .put(protect, updateBlog)
-    .delete(protect, deleteBlog);
+const attachOptionalUser = async (req, res, next) => {
+    try {
+        const authHeader = req.headers.authorization || '';
+        if (authHeader.startsWith('Bearer ')) {
+            const token = authHeader.split(' ')[1];
+            const jwt = require('jsonwebtoken');
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const user = await User.findById(decoded.id).select('-password');
+            if (user) {
+                req.user = user;
+            }
+        }
+    } catch (error) {
+        req.user = null;
+    }
 
-router.post('/:id/like', protect, likeBlog);
-router.post('/:id/comment', protect, addComment);
+    return next();
+};
+
+router.get('/', requireFeatureFlag('blog_system'), attachOptionalUser, getBlogs);
+router.get('/:id', requireFeatureFlag('blog_system'), attachOptionalUser, getBlogById);
+router.post('/', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), createBlog);
+router.put('/:id', verifyToken, requireFeatureFlag('blog_system'), updateBlog);
+router.delete('/:id', verifyToken, requireFeatureFlag('blog_system'), deleteBlog);
+router.post('/:id/like', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), likeBlog);
+router.post('/:id/comment', verifyToken, requireRole('intern'), requireFeatureFlag('blog_system'), commentBlog);
 
 module.exports = router;

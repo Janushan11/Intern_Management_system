@@ -1,0 +1,17 @@
+{
+  "name": "itpm-project",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Root runner for client and server",
+  "main": "index.js",
+  "scripts": {
+    "client": "npm run dev --prefix client",
+    "server": "npm run dev --prefix server",
+    "dev": "node scripts/dev-runner.cjs",
+    "dev:concurrently": "concurrently -k -n server,client -c yellow,cyan \"npm run server\" \"npm run client\"",
+    "install-all": "npm install && npm install --prefix client && npm install --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

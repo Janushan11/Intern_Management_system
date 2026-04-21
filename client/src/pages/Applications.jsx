@@ -4,15 +4,15 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const Applications = () => {
     const { showToast } = useEngagement();
-    const [activeTab, setActiveTab] = useState('All Applications');
+    const [activeTab, setActiveTab] = useState('All Nodes');
     const [selectedApp, setSelectedApp] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
 
     const metrics = [
-        { label: 'Total Applications', value: '8,421', trend: '+18% growth', icon: 'description', color: 'text-blue-500', bg: 'bg-blue-50' },
-        { label: 'New Applications', value: '156', trend: 'Flash growth', icon: 'new_releases', color: 'text-emerald-500', bg: 'bg-emerald-50' },
-        { label: 'Under Review', value: '1,240', trend: 'Action Required', icon: 'fact_check', color: 'text-orange-500', bg: 'bg-orange-50' },
-        { label: 'Conversion Rate', value: '64%', trend: 'Sector Peak', icon: 'stars', color: 'text-teal-500', bg: 'bg-teal-50' },
+        { label: 'TOTAL SUBMISSIONS', value: '8,421', trend: '+18% growth', icon: 'description', color: 'text-blue-500', bg: 'bg-blue-50' },
+        { label: 'NEW INGRESS', value: '156', trend: 'Flash growth', icon: 'new_releases', color: 'text-emerald-500', bg: 'bg-emerald-50' },
+        { label: 'UNDER ANALYSIS', value: '1,240', trend: 'Action Required', icon: 'fact_check', color: 'text-orange-500', bg: 'bg-orange-50' },
+        { label: 'CONVERSION RATE', value: '64%', trend: 'Sector Peak', icon: 'stars', color: 'text-teal-500', bg: 'bg-teal-50' },
     ];
 
     const [apps, setApps] = useState([
@@ -48,11 +48,11 @@ const Applications = () => {
         }
     ]);
 
-    const tabs = ['All Applications', 'New', 'Shortlisted', 'Interviewed', 'Hired', 'Rejected'];
+    const tabs = ['All Nodes', 'New', 'Shortlisted', 'Interviewed', 'Hired', 'Rejected'];
 
     const handleStatusUpdate = (appId, newStatus) => {
         setApps(apps.map(app => app.id === appId ? { ...app, status: newStatus } : app));
-        showToast(`Application ${appId} transition to ${newStatus} authorized`, 'success');
+        showToast(`Application ${appId} transition to ${newStatus} authorized`, 'success', 'Application updated');
         if (selectedApp && selectedApp.id === appId) {
             setSelectedApp({ ...selectedApp, status: newStatus });
         }
@@ -62,7 +62,7 @@ const Applications = () => {
         const matchesSearch = app.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
             app.internship.toLowerCase().includes(searchQuery.toLowerCase()) ||
             app.company.toLowerCase().includes(searchQuery.toLowerCase());
-        const matchesTab = activeTab === 'All Applications' || app.status === activeTab || (activeTab === 'New' && app.status === 'Under Review');
+        const matchesTab = activeTab === 'All Nodes' || app.status === activeTab || (activeTab === 'New' && app.status === 'Under Review');
         return matchesSearch && matchesTab;
     });
 
@@ -70,8 +70,8 @@ const Applications = () => {
         <div className="w-full animate-in fade-in duration-700">
             {/* LARGE COMMAND HEADER */}
             <div className="mb-10">
-                <h1 className="text-dashboard-title animate-in slide-in-from-left duration-700">Applications</h1>
-                <p className="text-base font-medium text-[#475569] mt-2 ml-1">Track applications, review progress, and hiring stages</p>
+                <h1 className="text-6xl font-black text-slate-900 tracking-tighter mb-2 uppercase leading-[0.8] animate-in slide-in-from-left duration-700">SUBMISSION PIPELINE</h1>
+                <p className="text-slate-400 font-black text-[10px] uppercase tracking-[0.3em] ml-1">Candidate Ingress and Qualification Governance</p>
             </div>
 
             {/* Premium Metrics Grid */}
@@ -83,12 +83,12 @@ const Applications = () => {
                             <div className={`w-10 h-10 ${m.bg} ${m.color} rounded-[14px] flex items-center justify-center shadow-sm`}>
                                 <span className="material-symbols-outlined text-[20px] filled-icon">{m.icon}</span>
                             </div>
-                            <span className="text-[0.875rem] font-black px-3 py-1 rounded-full bg-teal-50 text-teal-600 border border-teal-100">
+                            <span className="text-[9px] font-black px-2 py-0.5 rounded-full bg-teal-50 text-teal-600 border border-teal-100">
                                 {m.trend.split(' ')[0]}
                             </span>
                         </div>
                         <div className="relative z-10 transition-transform group-hover:translate-x-1 duration-300">
-                            <p className="text-slate-400 text-[0.875rem] font-black uppercase tracking-[0.2em] mb-1.5 leading-none">{m.label}</p>
+                            <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.2em] mb-1.5 leading-none">{m.label}</p>
                             <h3 className="text-3xl font-black text-slate-900 leading-none group-hover:text-[#0D9488] transition-colors tracking-tighter">{m.value}</h3>
                         </div>
                     </div>
@@ -105,11 +105,11 @@ const Applications = () => {
                     </div>
 
                     {[
-                        { label: 'Applied', count: '4,820', icon: 'login', active: true },
-                        { label: 'Under Review', count: '1,420', icon: 'analytics', active: true },
-                        { label: 'Shortlisted', count: '620', icon: 'verified', active: true },
-                        { label: 'Interview', count: '210', icon: 'forum', active: false },
-                        { label: 'Hired', count: '95', icon: 'done_all', highlight: true }
+                        { label: 'INGRESS', count: '4,820', icon: 'login', active: true },
+                        { label: 'ANALYSIS', count: '1,420', icon: 'analytics', active: true },
+                        { label: 'QUALIFIED', count: '620', icon: 'verified', active: true },
+                        { label: 'DIALOGUE', count: '210', icon: 'forum', active: false },
+                        { label: 'FINALIZED', count: '95', icon: 'done_all', highlight: true }
                     ].map((step, i) => (
                         <div key={i} className="flex flex-col items-center gap-5 relative z-10 transition-all hover:scale-105 duration-300">
                             <div className={`w-14 h-14 rounded-[20px] flex items-center justify-center transition-all duration-300 border ${step.highlight ? 'bg-slate-900 border-slate-800 shadow-2xl shadow-slate-200' :
@@ -121,7 +121,7 @@ const Applications = () => {
                             </div>
                             <div className="text-center">
                                 <p className={`text-sm font-black uppercase tracking-tighter leading-none mb-1 ${step.active || step.highlight ? 'text-slate-900' : 'text-slate-300'}`}>{step.count}</p>
-                                <p className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.2em] leading-none">{step.label}</p>
+                                <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] leading-none">{step.label}</p>
                             </div>
                         </div>
                     ))}
@@ -134,8 +134,8 @@ const Applications = () => {
                     <div className="relative flex-1 min-w-[320px]">
                         <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px]">search</span>
                         <input
-                            className="w-full bg-slate-50 border-none rounded-2xl py-4 pl-14 pr-4 text-[1rem] font-bold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-inner"
-                            placeholder="Search by applicant name, application ID, position, or company"
+                            className="w-full bg-slate-50 border-none rounded-2xl py-3.5 pl-14 pr-4 text-xs font-bold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/10 transition-all shadow-inner"
+                            placeholder="Identify applicant nodes, ID, or sponsorship entity..."
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -143,8 +143,8 @@ const Applications = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <select className="bg-slate-50 border-none rounded-2xl px-5 py-4 text-[0.875rem] font-black text-slate-500 uppercase tracking-widest outline-none min-w-[150px] cursor-pointer hover:bg-slate-100 transition-all shadow-sm">
-                            <option>All Categories</option>
+                        <select className="bg-slate-50 border-none rounded-2xl px-5 py-3.5 text-[11px] font-black text-slate-500 uppercase tracking-widest outline-none min-w-[150px] cursor-pointer hover:bg-slate-100 transition-all shadow-sm">
+                            <option>Mission Scope</option>
                             <option>Engineering</option>
                             <option>Design</option>
                         </select>
@@ -178,13 +178,13 @@ const Applications = () => {
                 <div className="overflow-x-auto overflow-y-hidden">
                     {filteredApps.length > 0 ? (
                         <table className="w-full text-left">
-                            <thead className="bg-[#F8FAFC] text-[#64748B] text-sm font-semibold border-b border-slate-50">
+                            <thead className="bg-[#F8FAFC] text-slate-400 text-[10px] font-black tracking-[0.2em] border-b border-slate-50 uppercase">
                                 <tr>
-                                    <th className="px-8 py-5">Applicant</th>
-                                    <th className="px-8 py-5">Position</th>
-                                    <th className="px-8 py-5">Match Score</th>
-                                    <th className="px-8 py-5">Stage</th>
-                                    <th className="px-8 py-5 text-right">Actions</th>
+                                    <th className="px-8 py-5">CANDIDATE PROFILE</th>
+                                    <th className="px-8 py-5">MISSION PARAMETERS</th>
+                                    <th className="px-8 py-5">QUALIFICATION</th>
+                                    <th className="px-8 py-5">GOVERNANCE</th>
+                                    <th className="px-8 py-5 text-right">SYSTEM ACTION</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-50">
@@ -223,14 +223,9 @@ const Applications = () => {
                                             </span>
                                         </td>
                                         <td className="px-8 py-6 text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <button title="View details" className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-teal-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm">
-                                                    <span className="material-symbols-outlined text-[20px]">visibility</span>
-                                                </button>
-                                                <button title="Download CV" className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-teal-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm">
-                                                    <span className="material-symbols-outlined text-[20px]">download</span>
-                                                </button>
-                                            </div>
+                                            <button className="w-10 h-10 rounded-xl hover:bg-white text-slate-200 hover:text-teal-500 transition-all border border-transparent hover:border-slate-100 flex items-center justify-center group/btn shadow-sm">
+                                                <span className="material-symbols-outlined text-[20px]">assignment_ind</span>
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}
@@ -268,8 +263,8 @@ const Applications = () => {
                         >
                             <div className="p-10 border-b border-slate-50 flex justify-between items-center bg-[#F8FAFC]">
                                 <div>
-                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">Application Details</h2>
-                                    <p className="text-[10px] font-black text-teal-600 uppercase tracking-[0.2em]">Review progress and status</p>
+                                    <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter leading-none mb-1">CANDIDATE ANALYSIS</h2>
+                                    <p className="text-[10px] font-black text-teal-600 uppercase tracking-[0.2em]">Qualification Deep Dive</p>
                                 </div>
                                 <button onClick={() => setSelectedApp(null)} className="w-12 h-12 flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white rounded-2xl transition-all shadow-sm">
                                     <span className="material-symbols-outlined">close</span>
@@ -342,7 +337,7 @@ const Applications = () => {
                                                 className={`col-span-2 p-5 rounded-3xl border-2 transition-all flex items-center justify-center gap-4 group/opt ${selectedApp.status === 'Hired' ? 'bg-slate-900 border-slate-900 text-white shadow-xl' : 'bg-white border-slate-100 hover:border-slate-900 text-slate-400 hover:text-slate-900'}`}
                                             >
                                                 <span className="material-symbols-outlined text-[24px]">task_alt</span>
-                                                <span className="text-[11px] font-black uppercase tracking-widest tracking-[0.2em]">Authorize Placement</span>
+                                                <span className="text-[11px] font-black uppercase tracking-widest tracking-[0.2em]">Mark as Hired</span>
                                             </button>
                                         </div>
                                     </div>
@@ -355,10 +350,10 @@ const Applications = () => {
                                     className="flex-1 py-4 bg-white border border-rose-100 text-rose-500 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-rose-50 transition-all flex items-center justify-center gap-2"
                                 >
                                     <span className="material-symbols-outlined text-[18px]">cancel</span>
-                                    Terminate
+                                    Reject
                                 </button>
                                 <button className="flex-[2] py-4 bg-slate-900 text-white rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all shadow-xl shadow-slate-200">
-                                    Send Transmission
+                                    Send Message
                                 </button>
                             </div>
                         </motion.div>

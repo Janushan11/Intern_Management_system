@@ -17,6 +17,17 @@ export const AuthProvider = ({ children }) => {
         setLoading(false);
     }, []);
 
+    useEffect(() => {
+        const handleSessionExpired = () => {
+            localStorage.removeItem('userInfo');
+            setUser(null);
+            setToken(null);
+        };
+
+        window.addEventListener('auth:logout', handleSessionExpired);
+        return () => window.removeEventListener('auth:logout', handleSessionExpired);
+    }, []);
+
     const login = (userData) => {
         localStorage.setItem('userInfo', JSON.stringify(userData));
         setUser(userData);

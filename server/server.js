@@ -1,50 +1,77 @@
+require('dotenv').config();
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
-const dotenv = require('dotenv');
-
 const path = require('path');
-
+const authRoutes = require('./routes/authRoutes');
+const adminRoutes = require('./routes/adminRoutes');
+const hrRoutes = require('./routes/hrRoutes');
+const supervisorRoutes = require('./routes/supervisorRoutes');
+const internshipRoutes = require('./routes/internshipRoutes');
+const applicationRoutes = require('./routes/applicationRoutes');
+const feedbackRoutes = require('./routes/feedbackRoutes');
+const blogRoutes = require('./routes/blogRoutes');
+const profileRoutes = require('./routes/profileRoutes');
+const assessmentRoutes = require('./routes/assessmentRoutes');
+const roleRoutes = require('./routes/roleRoutes');
+const diaryRoutes = require('./routes/diaryRoutes');
+const connectionRoutes = require('./routes/connectionRoutes');
+const leaveRoutes = require('./routes/leaveRoutes');
+const featureFlagRoutes = require('./routes/featureFlagRoutes');
+const seedRoles = require('./utils/seedRoles');
+const seedFeatureFlags = require('./utils/seedFeatureFlags');
 const connectDB = require('./config/db');
 
-dotenv.config();
-
-// Connect to Database
-connectDB();
-
-const authRoutes = require('./routes/authRoutes');
-const blogRoutes = require('./routes/blogRoutes');
-const feedbackRoutes = require('./routes/feedbackRoutes');
-const profileRoutes = require('./routes/profileRoutes');
-const internshipRoutes = require('./routes/internshipRoutes');
-const contactRoutes = require('./routes/contactRoutes');
-const assessmentRoutes = require('./routes/assessmentRoutes');
-const applicationRoutes = require('./routes/applicationRoutes');
-const connectionRoutes = require('./routes/connectionRoutes');
-
 const app = express();
+const PORT = process.env.PORT || 5000;
 
-// Middleware
+if (!process.env.MONGODB_URI) {
+    throw new Error('Missing MONGODB_URI in server environment');
+}
+
+if (!process.env.JWT_SECRET) {
+    throw new Error('Missing JWT_SECRET in server environment');
+}
+
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Routes
 app.use('/api/auth', authRoutes);
-app.use('/api/blogs', blogRoutes);
-app.use('/api/feedback', feedbackRoutes);
-app.use('/api/profile', profileRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/hr', hrRoutes);
+app.use('/api/supervisor', supervisorRoutes);
+app.use('/api/supervisors', supervisorRoutes);
 app.use('/api/internships', internshipRoutes);
-app.use('/api/contact', contactRoutes);
-app.use('/api/assessments', assessmentRoutes);
 app.use('/api/applications', applicationRoutes);
+app.use('/api/feedback', feedbackRoutes);
+app.use('/api/blogs', blogRoutes);
+app.use('/api/profile', profileRoutes);
+app.use('/api/assessments', assessmentRoutes);
+app.use('/api/admin/roles', roleRoutes);
+app.use('/api/diary', diaryRoutes);
 app.use('/api/connections', connectionRoutes);
+app.use('/api/leave', leaveRoutes);
+app.use('/api/feature-flags', featureFlagRoutes);
 
-// Basic Route
 app.get('/', (req, res) => {
-    res.send('Skill Nest API is running...');
+    res.send('Server is running');
 });
 
-const PORT = process.env.PORT || 5000;
+app.get('/api/health', (req, res) => {
+    res.status(200).json({ status: 'ok', version: 'admin-stabilized-v1' });
+});
 
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+connectDB()
+    .then(async () => {
+        await seedRoles();
+        await seedFeatureFlags();
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error('MongoDB connection error:', error);
+        process.exit(1);
+    });

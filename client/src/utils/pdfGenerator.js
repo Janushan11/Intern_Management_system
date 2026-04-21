@@ -1,81 +1,87 @@
 import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import autoTable from 'jspdf-autotable';
 
-export const generateDashboardPDF = (stats, approvals, issues) => {
+export const generateDashboardPDF = (stats, pending, issues) => {
     const doc = new jsPDF();
-    
-    // Title
+
+    // Header
     doc.setFontSize(22);
-    doc.setTextColor('#0F172A');
-    doc.text('Skill Nest System Report', 14, 20);
-    
+    doc.setTextColor(13, 148, 136); // Teal
+    doc.text('SKILL NEST: ADMIN PERFORMANCE REPORT', 14, 22);
+
     doc.setFontSize(10);
-    doc.setTextColor('#64748B');
-    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 28);
+    doc.setTextColor(100);
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 30);
+    doc.text('Confidential Administrative Document', 14, 35);
 
-    // Stats Section
+    // Summary Section
     doc.setFontSize(14);
-    doc.setTextColor('#0F172A');
-    doc.text('Key Metrics', 14, 40);
-    
-    const statsData = stats.map(s => [s.label, s.value, s.trend]);
-    doc.autoTable({
-        startY: 45,
-        head: [['Metric', 'Value', 'Trend']],
-        body: statsData,
-        theme: 'striped',
-        headStyles: { fillColor: '#0F172A' }
-    });
+    doc.setTextColor(0);
+    doc.text('Executive Summary', 14, 50);
 
-    // Approvals Section
-    let finalY = doc.lastAutoTable.finalY + 15;
-    doc.text('Pending Approvals', 14, finalY);
-    
-    const approvalsData = approvals.map(a => [a.title, a.company, a.date]);
-    doc.autoTable({
-        startY: finalY + 5,
-        head: [['Position', 'Company', 'Date']],
-        body: approvalsData,
+    const summaryData = stats.map(s => [s.label, s.value, s.trend]);
+
+    autoTable(doc, {
+        startY: 55,
+        head: [['Metric', 'Current Value', 'Trend/Status']],
+        body: summaryData,
         theme: 'grid',
-        headStyles: { fillColor: '#14B8A6' }
+        headStyles: { fillStyle: [13, 148, 136] }
     });
 
-    // Issues Section
-    finalY = doc.lastAutoTable.finalY + 15;
-    doc.text('Critical System Issues', 14, finalY);
-    
-    const issuesData = issues.map(i => [i.type, i.detail, i.status]);
-    doc.autoTable({
-        startY: finalY + 5,
-        head: [['Type', 'Detail', 'Status']],
-        body: issuesData,
-        theme: 'grid',
-        headStyles: { fillColor: '#EF4444' }
-    });
+    // Pending Items
+    if (pending && pending.length > 0) {
+        doc.setFontSize(14);
+        doc.text('Pending Approvals', 14, doc.lastAutoTable.finalY + 15);
 
-    doc.save('Skill_Nest_Dashboard_Report.pdf');
+        const pendingData = pending.map(p => [p.id, p.title, p.company, p.date]);
+        autoTable(doc, {
+            startY: doc.lastAutoTable.finalY + 20,
+            head: [['ID', 'Title', 'Company', 'Submitted']],
+            body: pendingData,
+            theme: 'striped'
+        });
+    }
+
+    doc.save('SkillNest_Dashboard_Report.pdf');
 };
 
 export const generateUserReportPDF = (users) => {
     const doc = new jsPDF();
-    
+
+    // Header
     doc.setFontSize(22);
-    doc.setTextColor('#0F172A');
-    doc.text('Skill Nest User Registry', 14, 20);
-    
+    doc.setTextColor(13, 148, 136);
+    doc.text('USER DIRECTORY: SKILL NEST', 14, 22);
+
     doc.setFontSize(10);
-    doc.setTextColor('#64748B');
-    doc.text(`Total Users: ${users.length} | Generated: ${new Date().toLocaleString()}`, 14, 28);
+    doc.setTextColor(100);
+    doc.text(`Total Records: ${users.length}`, 14, 30);
+    doc.text(`Export Date: ${new Date().toLocaleDateString()}`, 14, 35);
 
-    const tableData = users.map(u => [u.name, u.email, u.role, u.org, u.status]);
-    doc.autoTable({
-        startY: 35,
-        head: [['Name', 'Email', 'Role', 'Organization', 'Status']],
-        body: tableData,
-        theme: 'striped',
-        headStyles: { fillColor: '#14B8A6' }
-    });
+    if (users.length === 0) {
+        doc.setFontSize(12);
+        doc.setTextColor(75, 85, 99);
+        doc.text('No users found for the current filters.', 14, 48);
+    } else {
+        const tableData = users.map(u => [u.id, u.name, u.role, u.email, u.status]);
 
-    doc.save('Skill_Nest_User_Registry.pdf');
+        autoTable(doc, {
+            startY: 45,
+            head: [['ID', 'Name', 'Role', 'Email', 'Status']],
+            body: tableData,
+            theme: 'striped',
+            headStyles: { fillStyle: [13, 148, 136] }
+        });
+    }
+
+    doc.save('SkillNest_User_Records.pdf');
 };
 
+export const generateApplicationPDF = (apps) => {
+    const doc = new jsPDF();
+    doc.setFontSize(20);
+    doc.text('APPLICATION TRACKING LOG', 14, 22);
+
+    doc.save('SkillNest_Applications_Report.pdf');
+};

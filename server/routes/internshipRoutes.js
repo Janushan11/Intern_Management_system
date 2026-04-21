@@ -1,14 +1,22 @@
 const express = require('express');
-const router = express.Router();
 const {
-  getInternships,
-  getInternshipById,
-  createInternship,
+    getInternships,
+    getInternshipById,
+    createInternship,
+    getCommentsByInternshipId,
+    addCommentToInternship,
 } = require('../controllers/internshipController');
-const { protect } = require('../middleware/authMiddleware');
+const { verifyToken, requireRole } = require('../middleware/authMiddleware');
+const { requireFeatureFlag } = require('../middleware/featureFlagMiddleware');
 
-router.get('/', getInternships);
-router.get('/:id', getInternshipById);
-router.post('/', protect, createInternship); // We should ideally add an admin check here later
+const router = express.Router();
+
+router.get('/', requireFeatureFlag('internship_posting'), getInternships);
+router.get('/:id', requireFeatureFlag('internship_posting'), getInternshipById);
+router.get('/:id/comments', requireFeatureFlag('internship_posting'), getCommentsByInternshipId);
+router.post('/:id/comments', verifyToken, requireFeatureFlag('internship_posting'), addCommentToInternship);
+
+// HR and admin can publish internships if this endpoint is used elsewhere.
+router.post('/', verifyToken, requireRole('admin', 'hr'), requireFeatureFlag('internship_posting'), createInternship);
 
 module.exports = router;

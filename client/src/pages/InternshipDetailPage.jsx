@@ -1,295 +1,533 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams, Link } from 'react-router-dom';
+import {
+    ArrowLeft,
+    Briefcase,
+    Calendar,
+    Clock3,
+    Copy,
+    Loader2,
+    MapPin,
+    MessageSquare,
+    Send,
+    Wallet,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Badge } from '../components/ui/badge';
-import { Textarea } from '../components/ui/textarea';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog';
-import { Label } from '../components/ui/label';
-import { MapPin, Clock, Calendar, Briefcase, ArrowLeft, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
-import { getInternship, applyForInternship, getMyApplications } from '../services/api';
+import {
+    addInternshipComment,
+    applyForInternship,
+    getInternship,
+    getInternshipComments,
+    getInternships,
+    getMyApplications,
+} from '../services/api';
+import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
+import { ROLES } from '../utils/authRoles';
+import { DEFAULT_INTERNSHIP_IMAGE } from '../utils/internshipCatalog';
+
+const formatDate = (value) => {
+    if (!value) return 'Not specified';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Not specified';
+    return date.toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+    });
+};
+
+const normalizeList = (value) => {
+    if (Array.isArray(value)) {
+        return value.filter(Boolean);
+    }
+
+    if (typeof value === 'string' && value.trim()) {
+        return value
+            .split('\n')
+            .map((item) => item.replace(/^[-*]\s*/, '').trim())
+            .filter(Boolean);
+    }
+
+    return [];
+};
+
+const getAvatarText = (name = 'User') =>
+    name
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase())
+        .join('') || 'U';
 
 export default function InternshipDetailPage() {
-  const { id } = useParams();
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const [internship, setInternship] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [hasApplied, setHasApplied] = useState(false);
-  const [coverLetter, setCoverLetter] = useState('');
-  const [applyDialogOpen, setApplyDialogOpen] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [internshipRes, applicationsRes] = await Promise.all([
-          getInternship(id),
-          user ? getMyApplications() : Promise.resolve({ data: [] })
-        ]);
-        setInternship(internshipRes.data);
-        if (user) {
-          setHasApplied(applicationsRes.data.some((app) => app.internshipId._id === id || app.internshipId === id));
+    const [internship, setInternship] = useState(null);
+    const [relatedInternships, setRelatedInternships] = useState([]);
+    const [comments, setComments] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [commentsLoading, setCommentsLoading] = useState(true);
+    const [hasApplied, setHasApplied] = useState(false);
+    const [commentText, setCommentText] = useState('');
+    const [submittingApplication, setSubmittingApplication] = useState(false);
+    const [postingComment, setPostingComment] = useState(false);
+    const hasShownDetailsErrorRef = useRef(false);
+    const hasShownCommentsWarningRef = useRef(false);
+
+    useEffect(() => {
+        const fetchDetails = async () => {
+            setLoading(true);
+
+            try {
+                const requests = [getInternship(id), getInternships()];
+
+                if (user?.role === ROLES.INTERN) {
+                    requests.push(getMyApplications());
+                }
+
+                const [internshipRes, internshipsRes, applicationsRes] = await Promise.all(requests);
+                const currentInternship = internshipRes.data;
+                const allInternships = Array.isArray(internshipsRes.data) ? internshipsRes.data : [];
+
+                setInternship(currentInternship);
+                setRelatedInternships(
+                    allInternships
+                        .filter((post) => post._id !== currentInternship._id)
+                        .filter(
+                            (post) =>
+                                post.category === currentInternship.category ||
+                                post.companyName === currentInternship.companyName
+                        )
+                        .slice(0, 3),
+                );
+
+                if (applicationsRes?.data) {
+                    setHasApplied(
+                        applicationsRes.data.some((application) => {
+                            const internshipId = application.internshipId?._id || application.internshipId;
+                            return internshipId === id;
+                        }),
+                    );
+                } else {
+                    setHasApplied(false);
+                }
+            } catch (error) {
+                if (!hasShownDetailsErrorRef.current) {
+                    hasShownDetailsErrorRef.current = true;
+                    notifyError(error.response?.data?.message || 'Unable to load internship details right now.', 'Details load failed');
+                }
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        hasShownDetailsErrorRef.current = false;
+        fetchDetails();
+    }, [id, user]);
+
+    useEffect(() => {
+        const fetchComments = async () => {
+            setCommentsLoading(true);
+
+            try {
+                const { data } = await getInternshipComments(id);
+                setComments(Array.isArray(data) ? data : []);
+            } catch (error) {
+                setComments([]);
+                if (!hasShownCommentsWarningRef.current) {
+                    hasShownCommentsWarningRef.current = true;
+                    notifyWarning('Comments are temporarily unavailable for this internship.', 'Comments unavailable');
+                }
+            } finally {
+                setCommentsLoading(false);
+            }
+        };
+
+        hasShownCommentsWarningRef.current = false;
+        fetchComments();
+    }, [id]);
+
+    const requirementItems = useMemo(
+        () => normalizeList(internship?.requirements),
+        [internship],
+    );
+
+    const responsibilityItems = useMemo(
+        () => normalizeList(internship?.responsibilities),
+        [internship],
+    );
+
+    const skillItems = useMemo(() => normalizeList(internship?.skills), [internship]);
+
+    const handleApply = async () => {
+        if (!user) {
+            notifyWarning('Please sign in before applying for an internship.', 'Login required');
+            navigate('/login', { state: { from: `/internships/${id}` } });
+            return;
         }
-      } catch (error) {
-        console.error('Failed to fetch internship details:', error);
-      } finally {
-        setLoading(false);
-      }
+
+        if (user.role !== ROLES.INTERN) {
+            notifyError('Only intern accounts can apply for internships.', 'Access denied');
+            return;
+        }
+
+        setSubmittingApplication(true);
+        try {
+            await applyForInternship({ internshipId: id });
+            setHasApplied(true);
+            notifySuccess('Your internship application was submitted successfully.', 'Application submitted');
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Failed to submit application.', 'Application failed');
+        } finally {
+            setSubmittingApplication(false);
+        }
     };
-    fetchData();
-  }, [id, user]);
 
-  if (!internship) {
+    const handleShare = async () => {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            notifySuccess('Internship link copied to your clipboard.', 'Link copied');
+        } catch (error) {
+            notifyWarning('Unable to copy the internship link automatically.', 'Copy failed');
+        }
+    };
+
+    const handlePostComment = async () => {
+        if (!user) {
+            notifyWarning('Please sign in to post a comment.', 'Login required');
+            navigate('/login', { state: { from: `/internships/${id}` } });
+            return;
+        }
+
+        if (!commentText.trim()) {
+            notifyWarning('Comment cannot be empty.', 'Validation');
+            return;
+        }
+
+        setPostingComment(true);
+        try {
+            const { data } = await addInternshipComment(id, commentText.trim());
+            setComments((currentComments) => [data, ...currentComments]);
+            setCommentText('');
+            notifySuccess('Your comment was posted.', 'Comment added');
+        } catch (error) {
+            notifyError(error.response?.data?.message || 'Failed to post comment.', 'Comment failed');
+        } finally {
+            setPostingComment(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex justify-center py-24">
+                <Loader2 className="h-10 w-10 animate-spin text-[#18C08F]" />
+            </div>
+        );
+    }
+
+    if (!internship) {
+        return (
+            <div className="mx-auto max-w-4xl px-4 py-16 text-center">
+                <h1 className="text-3xl font-black text-slate-900">Internship not found</h1>
+                <p className="mt-3 text-slate-500">The internship you selected could not be matched to a valid post.</p>
+                <button
+                    type="button"
+                    onClick={() => navigate('/internships')}
+                    className="mt-6 rounded-2xl bg-[#0F172A] px-6 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"
+                >
+                    Back to Internships
+                </button>
+            </div>
+        );
+    }
+
     return (
-      <div className="container mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl mb-4">Internship not found</h1>
-        <Button onClick={() => navigate('/internships')}>
-          Back to Internships
-        </Button>
-      </div>
-    );
-  }
+        <div className="mx-auto w-full max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
+            <button
+                type="button"
+                onClick={() => navigate('/internships')}
+                className="mb-6 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-700"
+            >
+                <ArrowLeft className="h-4 w-4" />
+                Back to Internships
+            </button>
 
-  const handleApply = async () => {
-    if (!user) {
-      toast.error('Please login to apply');
-      navigate('/login');
-      return;
-    }
+            <section className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_20px_60px_rgba(15,23,42,0.08)]">
+                <div className="relative h-[260px] w-full sm:h-[340px] lg:h-[420px]">
+                    <img
+                        src={internship.image || internship.thumbnail || internship.logo || internship.companyLogo || DEFAULT_INTERNSHIP_IMAGE}
+                        alt={internship.title}
+                        className="h-full w-full object-cover"
+                        onError={(event) => {
+                            event.currentTarget.src = DEFAULT_INTERNSHIP_IMAGE;
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/70 to-slate-950/35" />
 
-    if (user.role !== 'intern') { // Janushan uses 'intern' role
-      toast.error('Only interns can apply for internships');
-      return;
-    }
-
-    if (!coverLetter.trim()) {
-      toast.error('Please provide a cover letter');
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await applyForInternship({ internshipId: id, coverLetter });
-      toast.success('Application submitted successfully!');
-      setApplyDialogOpen(false);
-      setCoverLetter('');
-      setHasApplied(true);
-    } catch (error) {
-      toast.error(error.response?.data?.message || 'Failed to submit application');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="flex justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-[#18C08F]" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="py-12">
-      <div className="container mx-auto px-4">
-        <Button
-          variant="ghost"
-          className="mb-6"
-          onClick={() => navigate('/internships')}
-        >
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Internships
-        </Button>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <CardTitle className="text-3xl mb-2">{internship.title}</CardTitle>
-                    <CardDescription className="flex items-center gap-2 text-lg">
-                      <Briefcase className="h-5 w-5" />
-                      {internship.companyName}
-                    </CardDescription>
-                  </div>
-                  <Badge
-                    className={
-                      internship.status === 'open'
-                        ? 'bg-[#18C08F] text-white'
-                        : 'bg-[#D92D20] text-white'
-                    }
-                  >
-                    {internship.status === 'open' ? 'Open' : 'Closed'}
-                  </Badge>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {internship.skills.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="bg-[#18C08F]/10 text-[#18C08F]">
-                      {skill}
-                    </Badge>
-                  ))}
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                <div>
-                  <h3 className="text-xl font-semibold mb-3 text-[#1F2A37]">
-                    Job Description
-                  </h3>
-                  <p className="text-[#5B667A] whitespace-pre-line">
-                    {internship.description}
-                  </p>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-semibold mb-3 text-[#1F2A37]">
-                    Required Skills
-                  </h3>
-                  <ul className="space-y-2">
-                    {internship.skills.map((skill) => (
-                      <li key={skill} className="flex items-center gap-2 text-[#5B667A]">
-                        <div className="w-2 h-2 bg-[#18C08F] rounded-full" />
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="text-xl font-semibold mb-3 text-[#1F2A37]">
-                    What You'll Learn
-                  </h3>
-                  <ul className="space-y-2 text-[#5B667A]">
-                    <li className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-[#18C08F] rounded-full mt-2" />
-                      Hands-on experience with real-world projects
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-[#18C08F] rounded-full mt-2" />
-                      Mentorship from experienced professionals
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-[#18C08F] rounded-full mt-2" />
-                      Industry best practices and workflows
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <div className="w-2 h-2 bg-[#18C08F] rounded-full mt-2" />
-                      Networking opportunities
-                    </li>
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="lg:col-span-1">
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle>Internship Details</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex items-center gap-3 text-[#5B667A]">
-                  <MapPin className="h-5 w-5 text-[#18C08F]" />
-                  <div>
-                    <p className="text-sm text-[#9AA4B2]">Location</p>
-                    <p className="font-medium text-[#1F2A37]">{internship.location}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-[#5B667A]">
-                  <Briefcase className="h-5 w-5 text-[#18C08F]" />
-                  <div>
-                    <p className="text-sm text-[#9AA4B2]">Type</p>
-                    <p className="font-medium text-[#1F2A37] capitalize">{internship.type}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-[#5B667A]">
-                  <Clock className="h-5 w-5 text-[#18C08F]" />
-                  <div>
-                    <p className="text-sm text-[#9AA4B2]">Duration</p>
-                    <p className="font-medium text-[#1F2A37]">{internship.duration}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 text-[#5B667A]">
-                  <Calendar className="h-5 w-5 text-[#18C08F]" />
-                  <div>
-                    <p className="text-sm text-[#9AA4B2]">Application Deadline</p>
-                    <p className="font-medium text-[#1F2A37]">
-                      {new Date(internship.deadline).toLocaleDateString('en-US', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-4">
-                  {hasApplied ? (
-                    <Button className="w-full" disabled>
-                      Already Applied
-                    </Button>
-                  ) : internship.status === 'closed' ? (
-                    <Button className="w-full" disabled>
-                      Applications Closed
-                    </Button>
-                  ) : (
-                    <Dialog open={applyDialogOpen} onOpenChange={setApplyDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button className="w-full bg-[#18C08F] hover:bg-[#15a87c]">
-                          Apply Now
-                        </Button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogHeader>
-                          <DialogTitle>Apply for {internship.title}</DialogTitle>
-                          <DialogDescription>
-                            Complete your application to submit to {internship.companyName}
-                          </DialogDescription>
-                        </DialogHeader>
-                        <div className="space-y-4 py-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="coverLetter">Cover Letter</Label>
-                            <Textarea
-                              id="coverLetter"
-                              placeholder="Tell us why you're interested in this position..."
-                              rows={6}
-                              value={coverLetter}
-                              onChange={(e) => setCoverLetter(e.target.value)}
-                            />
-                          </div>
-                          <p className="text-sm text-[#9AA4B2]">
-                            Your profile CV will be automatically attached to the application.
-                          </p>
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 lg:p-10">
+                        <div className="inline-block max-w-5xl rounded-[1.75rem] border border-white/10 bg-slate-950/45 p-5 shadow-[0_20px_50px_rgba(0,0,0,0.35)] backdrop-blur-md sm:p-6 lg:p-7">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <span className="rounded-full bg-white/15 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-white backdrop-blur-md">
+                                    {internship.internshipType || internship.type || 'Internship'}
+                                </span>
+                                <span className="rounded-full bg-teal-400/20 px-4 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-teal-100 backdrop-blur-md">
+                                    {internship.category || 'Internship Opportunity'}
+                                </span>
+                            </div>
+                            <h1
+                                className="mt-5 max-w-4xl text-3xl font-black tracking-tight !text-white [text-shadow:0_6px_24px_rgba(0,0,0,0.7)] sm:text-4xl lg:text-5xl"
+                                style={{ color: '#ffffff' }}
+                            >
+                                {internship.title}
+                            </h1>
+                            <p
+                                className="mt-3 text-sm font-bold uppercase tracking-[0.2em] !text-teal-100 [text-shadow:0_4px_18px_rgba(0,0,0,0.65)]"
+                                style={{ color: '#ccfbf1' }}
+                            >
+                                {internship.companyName}
+                            </p>
                         </div>
-                        <div className="flex gap-3">
-                          <Button
-                            variant="outline"
-                            className="flex-1"
-                            onClick={() => setApplyDialogOpen(false)}
-                          >
-                            Cancel
-                          </Button>
-                          <Button
-                            className="flex-1 bg-[#18C08F] hover:bg-[#15a87c]"
-                            onClick={handleApply}
-                            disabled={submitting}
-                          >
-                            {submitting ? 'Submitting...' : 'Submit Application'}
-                          </Button>
-                        </div>
-                      </DialogContent>
-                    </Dialog>
-                  )}
+                    </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+
+                <div className="grid gap-8 p-6 lg:grid-cols-[minmax(0,2fr)_360px] lg:p-8">
+                    <div className="space-y-8">
+                        <section className="rounded-[1.75rem] border border-slate-200 bg-slate-50 p-5 sm:p-6">
+                            <h2 className="text-xl font-black text-slate-900">Full Job Description</h2>
+                            <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
+                                {internship.description || 'No detailed description is available for this internship yet.'}
+                            </p>
+                        </section>
+
+                        <div className="grid gap-6 xl:grid-cols-2">
+                            <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <h2 className="text-xl font-black text-slate-900">Requirements / Qualifications</h2>
+                                {requirementItems.length > 0 ? (
+                                    <ul className="mt-4 space-y-3">
+                                        {requirementItems.map((item) => (
+                                            <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                                                <span className="mt-2 h-2.5 w-2.5 rounded-full bg-teal-500" />
+                                                <span>{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-4 text-sm leading-7 text-slate-500">No requirements have been added for this internship yet.</p>
+                                )}
+                            </section>
+
+                            <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <h2 className="text-xl font-black text-slate-900">Responsibilities</h2>
+                                {responsibilityItems.length > 0 ? (
+                                    <ul className="mt-4 space-y-3">
+                                        {responsibilityItems.map((item) => (
+                                            <li key={item} className="flex items-start gap-3 text-sm leading-6 text-slate-600">
+                                                <span className="mt-2 h-2.5 w-2.5 rounded-full bg-[#0F172A]" />
+                                                <span>{item}</span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="mt-4 text-sm leading-7 text-slate-500">No responsibilities have been added for this internship yet.</p>
+                                )}
+                            </section>
+                        </div>
+
+                        <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <h2 className="text-xl font-black text-slate-900">Company Overview</h2>
+                            <p className="mt-4 text-sm leading-7 text-slate-600">
+                                {internship.companyOverview || 'No company overview has been added for this internship yet.'}
+                            </p>
+                        </section>
+
+                        <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                            <div className="flex items-center gap-3">
+                                <MessageSquare className="h-5 w-5 text-teal-600" />
+                                <h2 className="text-xl font-black text-slate-900">Comments</h2>
+                            </div>
+
+                            <div className="mt-5 rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                                <textarea
+                                    rows={4}
+                                    value={commentText}
+                                    onChange={(event) => setCommentText(event.target.value)}
+                                    placeholder={user ? 'Write your comment about this internship...' : 'Sign in to join the discussion...'}
+                                    className="w-full resize-none rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-teal-400"
+                                />
+                                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                    <p className="text-sm text-slate-500">
+                                        {user ? 'Your comment will appear immediately under this internship post.' : 'You can read comments now, but you need to log in to post.'}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={handlePostComment}
+                                        disabled={postingComment}
+                                        className="inline-flex min-w-[150px] items-center justify-center gap-2 rounded-2xl bg-[#0F172A] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] !text-white transition hover:bg-[#14B8A6] hover:!text-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
+                                        style={{ color: '#ffffff' }}
+                                    >
+                                        {postingComment ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                                        Post Comment
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="mt-6 space-y-4">
+                                {commentsLoading ? (
+                                    <div className="flex justify-center py-8">
+                                        <Loader2 className="h-8 w-8 animate-spin text-[#18C08F]" />
+                                    </div>
+                                ) : comments.length === 0 ? (
+                                    <div className="rounded-[1.5rem] border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center text-sm font-medium text-slate-500">
+                                        No comments yet. Be the first to comment.
+                                    </div>
+                                ) : (
+                                    comments.map((comment) => (
+                                        <article
+                                            key={comment._id}
+                                            className="rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+                                        >
+                                            <div className="flex items-start gap-4">
+                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white">
+                                                    {getAvatarText(comment.userName)}
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                                                        <h3 className="text-sm font-black uppercase tracking-[0.12em] text-slate-900">
+                                                            {comment.userName}
+                                                        </h3>
+                                                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
+                                                            {formatDate(comment.createdAt)}
+                                                        </p>
+                                                    </div>
+                                                    <p className="mt-3 text-sm leading-7 text-slate-600">{comment.commentText}</p>
+                                                </div>
+                                            </div>
+                                        </article>
+                                    ))
+                                )}
+                            </div>
+                        </section>
+
+                        {relatedInternships.length > 0 && (
+                            <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                                <h2 className="text-xl font-black text-slate-900">Related Internships</h2>
+                                <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                                    {relatedInternships.map((post) => (
+                                        <Link
+                                            key={post._id}
+                                            to={`/internships/${post._id}`}
+                                            className="rounded-[1.5rem] border border-slate-200 bg-slate-50 p-4 transition hover:border-teal-300 hover:bg-white"
+                                        >
+                                            <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700">
+                                                {post.category || 'Internship'}
+                                            </p>
+                                            <h3 className="mt-2 text-lg font-black text-slate-900">{post.title}</h3>
+                                            <p className="mt-1 text-sm font-semibold text-slate-500">{post.companyName}</p>
+                                            <p className="mt-3 text-sm text-slate-600">{post.location || 'Location not specified'}</p>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                    </div>
+
+                    <aside className="space-y-6">
+                        <section className="sticky top-24 rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-[0_16px_45px_rgba(15,23,42,0.08)] sm:p-6">
+                            <h2 className="text-xl font-black text-slate-900">Internship Snapshot</h2>
+
+                            <div className="mt-6 space-y-4">
+                                <div className="flex items-start gap-3 text-sm text-slate-600">
+                                    <Wallet className="mt-0.5 h-5 w-5 text-teal-600" />
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Salary / Stipend</p>
+                                        <p className="mt-1 font-semibold text-slate-900">{internship.stipend || 'Not specified'}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3 text-sm text-slate-600">
+                                    <MapPin className="mt-0.5 h-5 w-5 text-teal-600" />
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Location</p>
+                                        <p className="mt-1 font-semibold text-slate-900">{internship.location || 'Not specified'}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3 text-sm text-slate-600">
+                                    <Briefcase className="mt-0.5 h-5 w-5 text-teal-600" />
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Job Type</p>
+                                        <p className="mt-1 font-semibold text-slate-900">{internship.internshipType || internship.type || 'Not specified'}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3 text-sm text-slate-600">
+                                    <Clock3 className="mt-0.5 h-5 w-5 text-teal-600" />
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Duration</p>
+                                        <p className="mt-1 font-semibold text-slate-900">{internship.duration || 'Not specified'}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex items-start gap-3 text-sm text-slate-600">
+                                    <Calendar className="mt-0.5 h-5 w-5 text-teal-600" />
+                                    <div>
+                                        <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Application Deadline</p>
+                                        <p className="mt-1 font-semibold text-slate-900">{formatDate(internship.applicationDeadline || internship.deadline)}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {skillItems.length > 0 && (
+                                <div className="mt-6">
+                                    <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Skills / Keywords</p>
+                                    <div className="mt-3 flex flex-wrap gap-2">
+                                        {skillItems.map((skill) => (
+                                            <span
+                                                key={skill}
+                                                className="rounded-full bg-teal-50 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700"
+                                            >
+                                                {skill}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            <div className="mt-8 space-y-3">
+                                {hasApplied ? (
+                                    <button
+                                        type="button"
+                                        disabled
+                                        className="inline-flex w-full items-center justify-center rounded-2xl bg-slate-200 px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-500"
+                                    >
+                                        Already Applied
+                                    </button>
+                                ) : (
+                                    <button
+                                        type="button"
+                                        onClick={handleApply}
+                                        disabled={submittingApplication || internship.status !== 'approved'}
+                                        className="inline-flex w-full items-center justify-center rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-[#0F172A] hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+                                    >
+                                        {submittingApplication ? 'Submitting...' : internship.status !== 'approved' ? 'Awaiting Approval' : 'Apply Now'}
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={handleShare}
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-700 transition hover:border-teal-300 hover:text-teal-700"
+                                >
+                                    <Copy className="h-4 w-4" />
+                                    Share Internship
+                                </button>
+                            </div>
+                        </section>
+                    </aside>
+                </div>
+            </section>
         </div>
-      </div>
-    </div>
-  );
+    );
 }

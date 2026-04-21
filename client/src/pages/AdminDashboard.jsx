@@ -1,279 +1,255 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useDashboardData } from '../hooks/useDashboardData';
 import { generateDashboardPDF } from '../utils/pdfGenerator';
-import { CHART_DATA, SECTOR_DATA } from '../utils/dummyData';
+import { useAdminPreferences } from '../context/AdminPreferencesContext';
+import { useLanguage } from '../context/LanguageContext';
 
 const AdminDashboard = () => {
-    const { stats, pendingApprovals, issues, actions } = useDashboardData();
-    const [chartMode, setChartMode] = useState('monthly');
+    const { loading, stats, pendingApprovals, notifications, issues, actions } = useDashboardData();
+    const { preferences } = useAdminPreferences();
+    const { t } = useLanguage();
 
-    const currentChartData = CHART_DATA[chartMode];
+    const widgetVisibility = Object.fromEntries((preferences?.dashboardCards || []).map((card) => [card.id, card.visible !== false]));
+    const visibleWidgets = (preferences?.dashboardOrder || ['summary', 'pendingApprovals', 'alerts', 'rejected'])
+        .filter((widgetId) => widgetVisibility[widgetId] !== false);
 
-    return (
-        <div className="w-full animate-in fade-in duration-1000 font-manrope">
-            {/* Header Section */}
-            <div className="mb-12">
-                <h1 className="text-dashboard-title">Dashboard</h1>
-                <p className="text-base font-medium text-[#475569] mt-2 ml-1">Comprehensive system analytics and operational performance</p>
-            </div>
+    const localizedLabels = {
+        users: t('admin.dashboard.summary.totalUsers'),
+        interns: t('admin.dashboard.summary.internAccounts'),
+        articles: t('admin.dashboard.summary.totalArticles'),
+        pending: t('admin.dashboard.summary.pendingReview'),
+    };
 
-            {/* Row 1: Premium Summary Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-12">
-                {stats.map((m, i) => (
-                    <div key={i} className="bg-white p-8 rounded-[40px] border border-slate-100 shadow-[0_10px_30px_-15px_rgba(0,0,0,0.05)] flex flex-col justify-between group hover:border-teal-500/30 transition-all cursor-default relative overflow-hidden">
-                        <div className="flex justify-between items-start mb-6">
-                            <div className="w-12 h-12 bg-slate-900 rounded-2xl flex items-center justify-center shadow-lg shadow-slate-200">
-                                <span className="material-symbols-outlined text-white text-[20px]">{m.icon}</span>
-                            </div>
-                            <div className={`px-3 py-1.5 rounded-xl font-bold ${String(m.trend).includes('-') ? 'bg-red-100 text-red-700' : 'bg-teal-100 text-teal-700'} text-[0.875rem] uppercase tracking-tight`}>
-                                {m.trend}
-                            </div>
+    const renderSummary = () => (
+        <div key="summary" className="mb-12 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {stats.map((item) => (
+                <div key={item.id} className="group relative overflow-hidden rounded-[28px] border border-slate-200/70 bg-white/90 p-7 shadow-[0_18px_40px_rgba(15,23,42,0.06)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_26px_55px_rgba(15,23,42,0.1)]">
+                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-teal-500 via-emerald-300 to-transparent opacity-80" />
+                    <div className="mb-6 flex items-start justify-between">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-[18px] bg-teal-50 text-teal-600 shadow-inner ring-1 ring-teal-100 transition-all duration-300 group-hover:scale-105 group-hover:bg-teal-500 group-hover:text-white">
+                            <span className="material-symbols-outlined text-[22px]">{item.icon}</span>
                         </div>
-                        <div>
-                            <p className="text-card-label mb-2">{m.label}</p>
-                            <h3 className="text-card-value">{m.value}</h3>
-                        </div>
-                        <div className="absolute -right-4 -bottom-4 opacity-[0.03] scale-150 rotate-12 transition-transform group-hover:scale-[1.7] duration-700">
-                            <span className="material-symbols-outlined text-[80px]">{m.icon}</span>
+                        <div className="rounded-full border border-teal-100 bg-teal-50 px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-teal-600 shadow-sm">
+                            {item.trend}
                         </div>
                     </div>
-                ))}
-            </div>
+                    <p className="mb-2 text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">{localizedLabels[item.id] || item.label}</p>
+                    <h3 className="text-[2rem] font-black leading-none tracking-tighter text-slate-950 uppercase">{item.value}</h3>
+                </div>
+            ))}
+        </div>
+    );
 
-            {/* Row 2: Balanced Analytics Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
-                {/* Performance Card */}
-                <div className="lg:col-span-2 bg-white p-10 rounded-[48px] border border-slate-100 shadow-sm relative group">
-                    <div className="flex justify-between items-center mb-10">
-                        <div>
-                            <h4 className="text-2xl font-bold text-[#0F172A] leading-none mb-3">Performance Overview</h4>
-                            <p className="text-[1rem] font-medium text-slate-500">System throughput for {chartMode}</p>
-                        </div>
-                        <div className="flex items-center gap-6">
-                            <button
-                                onClick={() => generateDashboardPDF(stats, pendingApprovals, issues)}
-                                className="flex items-center gap-2 text-slate-400 hover:text-slate-900 transition-all"
-                            >
-                                <span className="material-symbols-outlined text-[20px]">print</span>
-                                <span className="text-[0.875rem] font-semibold uppercase tracking-wider">Generate SV Report</span>
-                            </button>
-                            <div className="flex bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
-                                <button
-                                    onClick={() => setChartMode('monthly')}
-                                    className={`px-6 py-2.5 text-[0.875rem] font-bold uppercase tracking-wider rounded-xl transition-all ${chartMode === 'monthly' ? 'text-white bg-slate-900 shadow-lg' : 'text-slate-500 hover:text-slate-700'}`}
-                                >
-                                    Monthly
-                                </button>
-                                <button
-                                    onClick={() => setChartMode('yearly')}
-                                    className={`px-6 py-2.5 text-[0.875rem] font-bold uppercase tracking-wider rounded-xl transition-all ${chartMode === 'yearly' ? 'text-white bg-slate-900 shadow-lg' : 'text-slate-500 hover:text-slate-700'}`}
-                                >
-                                    Yearly
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="h-64 flex items-end justify-between gap-4 px-4 relative z-10">
-                        {currentChartData.map((d, i) => {
-                            const maxVal = Math.max(...currentChartData.map(x => x.value));
-                            const heightPercentage = (d.value / maxVal) * 100;
-                            return (
-                                <div key={i} className="flex-1 flex flex-col items-center gap-4 group/bar h-full justify-end">
-                                    <div
-                                        className={`w-full ${heightPercentage > 80 ? 'bg-teal-500 shadow-[0_0_20px_rgba(45,212,191,0.2)]' : 'bg-slate-900/10'} rounded-2xl transition-all duration-700 group-hover:scale-y-105 origin-bottom relative`}
-                                        style={{ height: `${heightPercentage}%` }}
-                                    >
-                                        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-slate-950 text-white text-[0.875rem] font-black px-3 py-1.5 rounded-xl opacity-0 group-hover/bar:opacity-100 transition-all translate-y-2 group-hover/bar:translate-y-0 shadow-xl">
-                                            {d.value}
+    const renderPendingApprovals = () => (
+        <div key="pendingApprovals" className="mb-12 overflow-hidden rounded-[36px] border border-slate-200/70 bg-white/90 shadow-[0_18px_45px_rgba(15,23,42,0.06)] ring-1 ring-white/60">
+            <div className="flex flex-col gap-5 border-b border-slate-100 bg-[linear-gradient(180deg,rgba(248,250,252,0.95),rgba(255,255,255,0.7))] px-8 py-7 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">Blog Review</p>
+                    <h4 className="text-2xl font-black uppercase tracking-tighter text-slate-950">{t('admin.dashboard.section.pending')} ({pendingApprovals.length})</h4>
+                </div>
+                <button
+                    onClick={() => generateDashboardPDF(stats, pendingApprovals, issues)}
+                    className="inline-flex items-center justify-center rounded-2xl bg-teal-500 px-6 py-3 text-[10px] font-black uppercase tracking-[0.18em] text-white shadow-[0_16px_28px_rgba(20,184,166,0.24)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-teal-600 active:translate-y-0"
+                >
+                    {t('admin.dashboard.section.download')}
+                </button>
+            </div>
+            <div className="overflow-x-auto">
+                {pendingApprovals.length > 0 ? (
+                    <table className="w-full text-left">
+                        <thead className="border-b border-slate-100 bg-slate-50/90 text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">
+                            <tr>
+                                <th className="px-8 py-5">Article</th>
+                                <th className="px-8 py-5">Submitted</th>
+                                <th className="px-8 py-5 text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100/80">
+                            {pendingApprovals.map((post, index) => (
+                                <tr key={post.id} className={`group transition-all duration-200 hover:bg-teal-50/40 ${index % 2 === 0 ? 'bg-white' : 'bg-slate-50/35'}`}>
+                                    <td className="px-8 py-6">
+                                        <div className="flex items-center gap-5">
+                                            <div className="flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-slate-100 bg-white p-2 shadow-sm transition-all duration-300 group-hover:shadow-md">
+                                                <img src={post.logo} alt={post.company} className="h-full w-full object-contain" />
+                                            </div>
+                                            <div>
+                                                <p className="text-[13px] font-black leading-tight uppercase tracking-tight text-slate-950">{post.title}</p>
+                                                <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 opacity-70">{post.company}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <span className="text-[0.875rem] font-bold text-slate-500 uppercase tracking-wider group-hover/bar:bg-slate-100 px-2 py-1 rounded-lg transition-all">{d.label}</span>
-                                </div>
-                            );
-                        })}
+                                    </td>
+                                    <td className="px-8 py-6">
+                                        <div className="flex flex-col gap-2">
+                                            <span className="text-[11px] font-black uppercase tracking-tight text-slate-500 italic opacity-80">{post.date}</span>
+                                            <span className="inline-flex w-fit rounded-full border border-amber-100 bg-amber-50 px-3 py-1 text-[9px] font-black uppercase tracking-[0.18em] text-amber-600">
+                                                Pending
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td className="px-8 py-6 text-right">
+                                        <div className="flex justify-end gap-3">
+                                            <button
+                                                onClick={() => actions.approvePost(post.id)}
+                                                className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-white shadow-[0_14px_24px_rgba(20,184,166,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-teal-600 active:translate-y-0"
+                                            >
+                                                <span className="material-symbols-outlined text-[16px]">check</span>
+                                                Approve
+                                            </button>
+                                            <button
+                                                onClick={() => actions.rejectPost(post.id)}
+                                                className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-5 py-3 text-[9px] font-black uppercase tracking-[0.18em] text-rose-500 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-rose-50 hover:text-rose-600 active:translate-y-0"
+                                            >
+                                                <span className="material-symbols-outlined text-[16px]">close</span>
+                                                Reject
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                ) : (
+                    <div className="flex flex-col items-center gap-4 px-8 py-20 text-center">
+                        <div className="flex h-20 w-20 items-center justify-center rounded-[28px] bg-teal-50 shadow-inner ring-1 ring-teal-100">
+                            <span className="material-symbols-outlined text-[40px] text-teal-400">task_alt</span>
+                        </div>
+                        <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">{t('admin.dashboard.empty.pending')}</p>
+                        <p className="max-w-md text-sm font-medium leading-7 text-slate-400">New blog posts will appear here when they need approval.</p>
                     </div>
+                )}
+            </div>
+        </div>
+    );
+
+    const renderAlerts = () => (
+        <div key="alerts" className="min-h-[320px] rounded-[36px] border border-slate-200/70 bg-white/90 p-8 shadow-[0_18px_45px_rgba(15,23,42,0.06)] transition-all duration-300 hover:shadow-[0_26px_55px_rgba(15,23,42,0.08)]">
+            <div className="mb-8 flex items-center justify-between">
+                <div>
+                    <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">{t('admin.dashboard.section.alerts')}</p>
+                    <h4 className="mb-1 text-2xl font-black uppercase tracking-tighter leading-none text-slate-950">{t('admin.dashboard.section.alerts')}</h4>
+                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 opacity-60">{t('admin.dashboard.section.alertsSubtitle')}</p>
                 </div>
-
-                {/* Sector Distribution */}
-                <div className="bg-white p-10 rounded-[48px] border border-slate-100 shadow-sm flex flex-col justify-between">
-                    <div>
-                        <h4 className="text-2xl font-bold text-[#0F172A] uppercase tracking-tight leading-none mb-3">Sectors</h4>
-                        <p className="text-[1rem] font-medium text-slate-500 uppercase tracking-widest">Volumetric Distribution</p>
-                    </div>
-
-                    <div className="relative w-44 h-44 mx-auto my-8">
-                        <svg className="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
-                            <circle cx="18" cy="18" r="16" fill="none" stroke="#F8FAFC" strokeWidth="4.5"></circle>
-                            <circle cx="18" cy="18" r="16" fill="none" stroke="#0F172A" strokeWidth="4.5" strokeDasharray="72, 100" strokeLinecap="round"></circle>
-                        </svg>
-                        <div className="absolute inset-0 flex flex-col items-center justify-center">
-                            <span className="text-3xl font-black text-slate-950 tracking-tighter italic">48.2%</span>
-                            <span className="text-[0.875rem] font-black text-slate-400 uppercase tracking-[0.3em] mt-1">Aggregate</span>
+                <span className="rounded-full bg-orange-50 px-4 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-orange-600 ring-1 ring-orange-100 shadow-sm">{notifications.length} Pending</span>
+            </div>
+            <div className="space-y-4">
+                {notifications.length > 0 ? notifications.map((notification) => (
+                    <div key={notification.id} className="relative flex gap-5 overflow-hidden rounded-[28px] border border-slate-100 bg-slate-50/70 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md">
+                        <div className="absolute left-0 top-0 h-full w-1.5 bg-orange-400"></div>
+                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/50 bg-orange-50 text-orange-500 shadow-inner">
+                            <span className="material-symbols-outlined text-[24px] filled-icon">notification_important</span>
+                        </div>
+                        <div className="flex-1">
+                            <div className="mb-1 flex items-start justify-between gap-4">
+                                <h5 className="text-[13px] font-black uppercase tracking-tight italic text-slate-950">{notification.title}</h5>
+                                <span className="text-[9px] font-black uppercase tracking-widest text-slate-300">{notification.time}</span>
+                            </div>
+                            <p className="text-[11px] font-bold text-slate-400">{notification.desc}</p>
                         </div>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                        {SECTOR_DATA.map((item, i) => (
-                            <div key={i} className="flex items-center justify-between p-5 bg-slate-50 rounded-[24px] border border-slate-100 hover:bg-white hover:shadow-xl hover:shadow-slate-100 transition-all cursor-default group">
-                                <span className="text-[0.875rem] font-bold text-slate-500 uppercase tracking-wider group-hover:text-teal-600 transition-colors">{item.label}</span>
-                                <span className="text-[1rem] font-bold text-[#0F172A]">{item.val}</span>
-                            </div>
-                        ))}
+                )) : (
+                    <div className="flex h-full flex-col items-center justify-center rounded-[28px] border border-dashed border-slate-200 bg-slate-50/70 px-6 py-16 text-center">
+                        <span className="material-symbols-outlined mb-4 text-[48px] text-slate-300">notifications_off</span>
+                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">{t('admin.dashboard.empty.alerts')}</p>
+                        <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">New alerts will appear here when something needs attention.</p>
                     </div>
-                </div>
+                )}
             </div>
+        </div>
+    );
 
-            {/* Row 3: Pending Approvals */}
-            <div className="bg-white rounded-[48px] border border-slate-100 shadow-sm mb-12 overflow-hidden ring-1 ring-slate-100">
-                <div className="px-10 py-10 flex justify-between items-center bg-slate-50/40 border-b border-slate-100">
-                    <h4 className="text-xl font-bold text-[#0F172A] uppercase tracking-tight">Pending Synchronizations ({pendingApprovals.length})</h4>
-                    <button className="px-8 py-3 bg-slate-900 text-white rounded-2xl text-[1rem] font-bold uppercase tracking-wider hover:bg-black transition-all shadow-xl shadow-slate-200">View Registry</button>
-                </div>
-                <div className="overflow-x-auto">
-                    {pendingApprovals.length > 0 ? (
-                        <table className="w-full text-left">
-                            <thead className="bg-[#F8FAFC]/50 text-slate-400 text-[0.875rem] font-black tracking-[0.2em] border-b border-slate-50 uppercase">
-                                <tr>
-                                    <th className="px-10 py-5">System Entity / Module</th>
-                                    <th className="px-10 py-5">Timestamp</th>
-                                    <th className="px-10 py-5 text-right">Operational Logic</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-50">
-                                {pendingApprovals.map((post, i) => (
-                                    <tr key={post.id} className="group hover:bg-slate-50/50 transition-all border-b border-slate-50/50 animate-in slide-in-from-left duration-500" style={{ animationDelay: `${i * 100}ms` }}>
-                                        <td className="px-10 py-6">
-                                            <div className="flex items-center gap-5">
-                                                <div className="w-12 h-12 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center overflow-hidden p-2 group-hover:scale-110 transition-transform">
-                                                    <img src={post.logo} alt={post.company} className="w-full h-full object-contain grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 transition-all" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-[1rem] font-bold text-[#0F172A] leading-tight uppercase tracking-tight">{post.title}</p>
-                                                    <p className="text-[0.875rem] font-semibold text-slate-500 uppercase tracking-wider mt-1.5">{post.company}</p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td className="px-10 py-6 text-[0.875rem] font-black text-slate-500 uppercase tracking-tighter italic opacity-80">{post.date}</td>
-                                        <td className="px-10 py-6 text-right">
-                                            <div className="flex justify-end gap-3">
-                                                <button
-                                                    onClick={() => actions.approvePost(post.id)}
-                                                    className="px-5 py-2.5 bg-teal-500 text-white rounded-xl flex items-center gap-2 hover:bg-teal-600 transition-all shadow-lg shadow-teal-500/10 text-[0.875rem] font-black uppercase tracking-widest"
-                                                >
-                                                    <span className="material-symbols-outlined text-[16px]">check</span>
-                                                    Commence
-                                                </button>
-                                                <button
-                                                    onClick={() => actions.rejectPost(post.id)}
-                                                    className="px-5 py-2.5 bg-slate-100 text-slate-400 rounded-xl flex items-center gap-2 hover:bg-red-50 hover:text-red-500 transition-all text-[0.875rem] font-black uppercase tracking-widest border border-slate-200"
-                                                >
-                                                    <span className="material-symbols-outlined text-[16px]">close</span>
-                                                    Abort
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    ) : (
-                        <div className="p-24 text-center flex flex-col items-center gap-6 animate-in fade-in zoom-in duration-700">
-                            <div className="w-20 h-20 bg-teal-50 rounded-[32px] flex items-center justify-center shadow-inner">
-                                <span className="material-symbols-outlined text-[40px] text-teal-400">task_alt</span>
+    const renderRejected = () => (
+        <div key="rejected" className="relative overflow-hidden rounded-[36px] border border-slate-800 bg-[linear-gradient(140deg,rgba(15,23,42,1),rgba(30,41,59,0.98))] p-8 shadow-[0_28px_60px_rgba(15,23,42,0.28)] transition-all duration-300 hover:shadow-[0_34px_70px_rgba(15,23,42,0.34)]">
+            <div className="absolute right-0 top-0 h-40 w-40 rounded-full bg-rose-500/10 blur-3xl" />
+            <div className="relative z-10 flex h-full flex-col">
+                <p className="mb-2 text-[10px] font-black uppercase tracking-[0.28em] text-rose-300">{t('admin.dashboard.section.rejected')}</p>
+                <h4 className="mb-2 text-2xl font-black uppercase tracking-tighter leading-none text-white">{t('admin.dashboard.section.rejected')}</h4>
+                <p className="mb-8 text-[10px] font-black uppercase tracking-[0.3em] text-slate-500">{t('admin.dashboard.section.rejectedSubtitle')}</p>
+                <div className="flex-1 space-y-4">
+                    {issues.length > 0 ? issues.map((issue) => (
+                        <div key={issue.id} className="rounded-[26px] border border-white/10 bg-white/5 p-5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/10">
+                            <div className="mb-3 flex items-center justify-between gap-4">
+                                <p className="rounded-full bg-rose-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-rose-300 ring-1 ring-rose-400/20">{issue.type}</p>
+                                <span className="text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">{issue.time}</span>
                             </div>
-                            <p className="text-[1rem] font-black text-slate-400 uppercase tracking-[0.3em] opacity-80">Synchronized State: No Actions Required</p>
+                            <p className="text-sm font-bold leading-7 text-white">{issue.detail}</p>
+                        </div>
+                    )) : (
+                        <div className="flex h-full flex-col items-center justify-center rounded-[28px] border border-white/10 bg-white/5 p-8 text-center">
+                            <span className="material-symbols-outlined mb-4 text-[42px] text-slate-500">verified</span>
+                            <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">{t('admin.dashboard.empty.rejected')}</p>
+                            <p className="mt-3 max-w-sm text-sm font-medium leading-7 text-slate-400">Rejected or flagged content will appear here when needed.</p>
                         </div>
                     )}
                 </div>
             </div>
+        </div>
+    );
 
-            {/* Row 4: Activity & Issues */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                <div className="bg-white p-10 rounded-[48px] border border-slate-100 shadow-sm min-h-[400px]">
-                    <div className="flex justify-between items-center mb-10">
-                        <div>
-                            <h4 className="text-2xl font-bold text-[#0F172A] uppercase tracking-tight mb-2">System Alerts</h4>
-                            <p className="text-[1rem] font-semibold text-slate-500 uppercase tracking-widest">High Priority Interrupts</p>
-                        </div>
-                        <span className="bg-red-500 text-white text-[0.875rem] font-bold px-5 py-2 rounded-full uppercase tracking-wider shadow-lg shadow-red-200">{issues.length} Critical</span>
-                    </div>
-                    <div className="space-y-4">
-                        {issues.length > 0 ? issues.map((iss, i) => (
-                            <div key={iss.id} className="p-6 bg-slate-50/30 rounded-[32px] border border-slate-50 flex gap-6 hover:bg-white hover:border-teal-500/20 hover:shadow-[0_20px_40px_rgba(0,0,0,0.05)] transition-all cursor-pointer group/item relative overflow-hidden">
-                                {iss.status === 'in-progress' && <div className="absolute left-0 top-0 w-2 h-full bg-orange-400"></div>}
-                                <div className={`w-14 h-14 rounded-2xl ${iss.status === 'resolved' ? 'bg-teal-50 text-teal-500' : 'bg-red-50 text-red-500'} flex items-center justify-center shadow-inner border border-white/50`}>
-                                    <span className="material-symbols-outlined text-[24px] filled-icon">{iss.status === 'resolved' ? 'verified' : 'security_update_warning'}</span>
-                                </div>
-                                <div className="flex-1">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <h5 className="text-[1rem] font-bold text-[#0F172A] uppercase tracking-tight italic">{iss.type}</h5>
-                                        <span className="text-[0.875rem] font-semibold text-slate-400 uppercase tracking-wider">{iss.time}</span>
-                                    </div>
-                                    <p className="text-[1rem] font-medium text-slate-600 line-clamp-1 mb-5">{iss.detail}</p>
-                                    <div className="flex gap-4">
-                                        {iss.status !== 'resolved' && (
-                                            <button
-                                                onClick={(e) => { e.stopPropagation(); actions.updateIssueStatus(iss.id, 'in-progress'); }}
-                                                className="text-[0.875rem] font-bold text-orange-600 uppercase tracking-wider hover:underline underline-offset-4"
-                                            >
-                                                Initialize Response
-                                            </button>
-                                        )}
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); actions.updateIssueStatus(iss.id, 'resolved'); }}
-                                            className="text-[0.875rem] font-bold text-teal-600 uppercase tracking-wider hover:underline underline-offset-4"
-                                        >
-                                            {iss.status === 'resolved' ? 'Archive log' : 'Secure system'}
-                                        </button>
-                                        <button
-                                            onClick={(e) => { e.stopPropagation(); actions.deleteIssue(iss.id); }}
-                                            className="text-[0.875rem] font-bold text-slate-400 hover:text-red-500 uppercase tracking-wider ml-auto"
-                                        >
-                                            Purge
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        )) : (
-                            <div className="h-full flex flex-col items-center justify-center py-16 opacity-30 italic">
-                                <span className="material-symbols-outlined text-[50px] mb-4">gpp_good</span>
-                                <p className="text-[0.875rem] font-black uppercase tracking-[0.5em]">System Integrity Nominal</p>
-                            </div>
-                        )}
-                    </div>
+    const renderedSections = [];
+    const widgetRenderers = {
+        summary: renderSummary,
+        pendingApprovals: renderPendingApprovals,
+        alerts: renderAlerts,
+        rejected: renderRejected,
+    };
+
+    visibleWidgets.forEach((widgetId, index) => {
+        if (widgetId === 'alerts') {
+            const nextWidgetId = visibleWidgets[index + 1];
+            if (nextWidgetId === 'rejected') {
+                renderedSections.push(
+                    <div key="alerts-rejected-row" className="grid grid-cols-1 gap-8 xl:grid-cols-2">
+                        {renderAlerts()}
+                        {renderRejected()}
+                    </div>,
+                );
+                return;
+            }
+        }
+
+        if (widgetId === 'rejected' && visibleWidgets[index - 1] === 'alerts') {
+            return;
+        }
+
+        const renderer = widgetRenderers[widgetId];
+        if (renderer) {
+            renderedSections.push(renderer());
+        }
+    });
+
+    if (loading) {
+        return (
+            <div className="w-full animate-in fade-in duration-700 font-manrope">
+                <div className="mb-10 rounded-[36px] border border-white/70 bg-white/75 px-8 py-9 shadow-[0_20px_50px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+                    <div className="mb-5 h-1.5 w-20 rounded-full bg-gradient-to-r from-teal-500 to-emerald-300" />
+                    <h2 className="text-[44px] font-black leading-none tracking-tighter text-slate-950 uppercase">{t('admin.dashboard.title')}</h2>
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">Admin overview</p>
                 </div>
-
-                <div className="bg-slate-900 p-10 rounded-[48px] border border-slate-800 shadow-2xl relative overflow-hidden group">
-                    <div className="relative z-10 flex flex-col h-full text-white">
-                        <h4 className="text-2xl font-bold uppercase tracking-tight mb-2">Operation Stream</h4>
-                        <p className="text-[1rem] font-semibold text-slate-400 uppercase tracking-[0.2em] mb-12">Real-time Global Sync</p>
-
-                        <div className="relative pl-8 space-y-10 before:absolute before:inset-y-0 before:left-[11px] before:w-[2px] before:bg-white/5 overflow-hidden flex-1">
-                            {[
-                                { title: 'Security Protocol Alpha', desc: 'Secure blockchain backup segment 42 completed.', time: '09:00 AM', color: 'bg-teal-400' },
-                                { title: 'Credential Validation', desc: 'Batch approval of 12 supervisor nodes verified.', time: 'Yesterday', color: 'bg-blue-400' },
-                                { title: 'Data Ingestion', desc: 'High-fidelity telemetry report deployed to S3 root.', time: '2 Days Ago', color: 'bg-purple-400' }
-                            ].map((act, i) => (
-                                <div key={i} className="relative group/stream animate-in slide-in-from-bottom duration-500" style={{ animationDelay: `${i * 150}ms` }}>
-                                    <div className={`absolute -left-[27px] top-1.5 w-5 h-5 rounded-full border-[4px] border-slate-900 ${act.color} shadow-[0_0_15px_rgba(45,212,191,0.3)] group-hover/stream:scale-125 transition-transform`}></div>
-                                    <div>
-                                        <p className="text-[1rem] font-bold text-white uppercase tracking-tight group-hover/stream:text-teal-400 transition-colors">{act.title}</p>
-                                        <p className="text-[1rem] font-medium text-slate-400 leading-tight mt-2">{act.desc}</p>
-                                        <span className="text-[0.875rem] font-bold text-slate-300 uppercase mt-4 tracking-wider inline-block border border-slate-700 px-3 py-1 rounded-xl">{act.time}</span>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        <button className="mt-12 w-full py-5 bg-white/10 border border-white/20 rounded-[28px] text-[1rem] font-bold text-white uppercase tracking-[0.2em] hover:bg-white hover:text-slate-900 transition-all shadow-xl">
-                            Access Global Logs
-                        </button>
-                    </div>
-                    <div className="absolute -right-20 -bottom-20 opacity-5 scale-150 rotate-45 pointer-events-none">
-                        <span className="material-symbols-outlined text-[300px] text-white">dns</span>
-                    </div>
+                <div className="rounded-[36px] border border-slate-100 bg-white/80 p-16 text-center text-sm font-black uppercase tracking-[0.2em] text-slate-400 shadow-[0_18px_40px_rgba(15,23,42,0.05)]">
+                    Loading dashboard...
                 </div>
             </div>
+        );
+    }
+
+    return (
+        <div className="w-full animate-in fade-in duration-1000 font-manrope">
+            <div className="mb-12 grid gap-6 xl:grid-cols-[minmax(0,1.3fr)_340px]">
+                <div className="rounded-[36px] border border-white/70 bg-white/80 px-8 py-9 shadow-[0_20px_50px_rgba(15,23,42,0.06)] backdrop-blur-sm">
+                    <div className="mb-5 h-1.5 w-20 rounded-full bg-gradient-to-r from-teal-500 to-emerald-300" />
+                    <h2 className="text-[44px] font-black leading-none tracking-tighter text-slate-950 uppercase">{t('admin.dashboard.title')}</h2>
+                    <p className="mt-3 text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 opacity-80">{t('admin.dashboard.subtitle')}</p>
+                </div>
+                <div className="rounded-[36px] border border-slate-200/80 bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(30,41,59,0.96))] px-8 py-8 text-white shadow-[0_24px_60px_rgba(15,23,42,0.22)]">
+                    <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-300">Admin Panel</p>
+                    <h3 className="mt-4 text-2xl font-black uppercase tracking-tight">{t('admin.dashboard.quickOverview')}</h3>
+                    <p className="mt-4 text-sm font-medium leading-7 text-slate-300">
+                        {t('admin.dashboard.quickOverviewBody')}
+                    </p>
+                </div>
+            </div>
+
+            {renderedSections}
         </div>
     );
 };

@@ -1,48 +1,69 @@
 const mongoose = require('mongoose');
 
-const commentSchema = new mongoose.Schema(
+const blogCommentSchema = new mongoose.Schema(
     {
-        user: {
+        userId: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
             required: true,
         },
-        userName: { type: String, required: true },
-        text: { type: String, required: true, trim: true },
+        userName: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+        text: {
+            type: String,
+            required: true,
+            trim: true,
+        },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+    },
 );
 
 const blogSchema = new mongoose.Schema(
     {
+        title: {
+            type: String,
+            required: true,
+            trim: true,
+        },
+        content: {
+            type: String,
+            required: true,
+            trim: true,
+        },
         author: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
             required: true,
         },
-        title: {
-            type: String,
-            required: [true, 'Title is required'],
-            trim: true,
-        },
-        content: {
-            type: String,
-            required: [true, 'Content is required'],
-        },
         status: {
             type: String,
-            enum: ['pending', 'approved', 'rejected'],
+            enum: ['approved', 'pending', 'rejected'],
             default: 'pending',
         },
-        likes: [
-            {
-                type: mongoose.Schema.Types.ObjectId,
-                ref: 'User',
-            },
-        ],
-        comments: [commentSchema],
+        likes: {
+            type: [mongoose.Schema.Types.ObjectId],
+            ref: 'User',
+            default: [],
+        },
+        comments: {
+            type: [blogCommentSchema],
+            default: [],
+        },
     },
-    { timestamps: true }
+    {
+        timestamps: true,
+    },
 );
+
+blogSchema.pre('save', function enforceDefaultModeration() {
+    if (this.isNew && !this.status) {
+        this.status = 'pending';
+    }
+});
 
 module.exports = mongoose.model('Blog', blogSchema);

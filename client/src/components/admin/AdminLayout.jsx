@@ -1,187 +1,195 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useDashboardData } from '../../hooks/useDashboardData';
-import { useAuth } from '../../context/AuthContext';
 import LogoutModal from '../modals/LogoutModal';
+import { useAuth } from '../../context/AuthContext';
+import { useFeatureFlags } from '../../context/FeatureFlagContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { useTheme } from '../../context/ThemeContext';
 
 const AdminLayout = ({ children }) => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { logout } = useAuth();
-    const { notifications, profile, actions } = useDashboardData();
+    const { user, logout } = useAuth();
+    const { isEnabled } = useFeatureFlags();
+    const { t } = useLanguage();
+    const { resolvedTheme } = useTheme();
     const [showLogoutModal, setShowLogoutModal] = useState(false);
     const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
-
-    const unreadNotifications = notifications.filter(n => n.unread).length;
     const [searchQuery, setSearchQuery] = useState('');
     const [isSearchFocused, setIsSearchFocused] = useState(false);
 
-    const searchResults = searchQuery.length > 2 ? [
-        { label: 'Users Registry', path: '/admin/users', icon: 'group' },
-        { label: 'Internship Hub', path: '/admin/internships', icon: 'business_center' },
-        { label: 'Applications', path: '/admin/applications', icon: 'description' },
-        { label: 'Audit Reports', path: '/admin/reports', icon: 'analytics' },
-    ].filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase())) : [];
+    const navItems = [
+        { path: '/admin', label: t('admin.nav.dashboard'), icon: 'dashboard' },
+        { path: '/admin/users', label: t('admin.nav.users'), icon: 'group' },
+        ...(isEnabled('internship_posting') ? [{ path: '/admin/internships', label: t('admin.nav.internships'), icon: 'business_center' }] : []),
+        ...(isEnabled('blog_system') ? [{ path: '/admin/blogs', label: t('admin.nav.blogs'), icon: 'feedback' }] : []),
+        { path: '/admin/logs', label: t('admin.nav.logs'), icon: 'receipt_long' },
+        { path: '/admin/roles', label: t('admin.nav.roles'), icon: 'shield_person' },
+        { path: '/admin/features', label: t('admin.nav.features'), icon: 'toggle_on' },
+    ];
+
+    const searchResults = searchQuery.length > 2
+        ? [...navItems, { path: '/admin/settings', label: t('admin.nav.profile'), icon: 'person' }]
+            .filter((item) => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
+        : [];
+
+    const adminName = user?.name || 'Admin User';
+    const adminRole = user?.role === 'admin' ? 'Admin' : (user?.role || 'Admin');
+    const adminAvatar = user?.profilePicture
+        || `https://ui-avatars.com/api/?name=${encodeURIComponent(adminName)}&background=0F172A&color=fff&bold=true`;
 
     const handleLogout = () => {
-        localStorage.removeItem('skillnest_admin_data');
         logout();
         setShowLogoutModal(false);
-        window.location.href = '/login';
+        navigate('/', { replace: true });
     };
 
     const getNavLinkClass = (path) => {
         const isActive = location.pathname === path;
-        return `flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-300 group relative ${isActive
-            ? 'bg-white/10 text-white shadow-sm border border-white/10'
-            : 'text-slate-400 hover:text-white hover:bg-white/5'
+        return `group relative flex items-center gap-3 rounded-xl px-4 py-3 transition-all duration-300 ${isActive
+            ? 'border border-white/10 bg-white/10 text-white shadow-sm'
+            : 'text-slate-400 hover:bg-white/5 hover:text-white'
             }`;
     };
 
     const getNavIconClass = (path) => {
         const isActive = location.pathname === path;
-        return `material-symbols-outlined transition-colors ${isActive ? 'text-[#2DD4BF] filled-icon' : 'text-slate-500 group-hover:text-white'
+        return `material-symbols-outlined transition-colors ${isActive ? 'filled-icon text-[#2DD4BF]' : 'text-slate-500 group-hover:text-white'
             }`;
     };
 
     return (
-        <div className="flex min-h-screen bg-[#F8FAFC] overflow-x-hidden font-manrope selection:bg-teal-100 selection:text-teal-900">
-            {/* Sidebar */}
-            <aside className="fixed left-0 top-0 w-72 h-full bg-[#0B1730] text-slate-400 z-50 flex flex-col border-r border-white/5 shadow-[20px_0_60px_-15px_rgba(0,0,0,0.3)]">
+        <div data-admin-theme={resolvedTheme} className="admin-shell relative flex min-h-screen overflow-x-hidden bg-[radial-gradient(circle_at_top_left,_rgba(45,212,191,0.08),_transparent_26%),radial-gradient(circle_at_top_right,_rgba(15,23,42,0.06),_transparent_28%),linear-gradient(180deg,#f8fafc_0%,#f1f5f9_100%)] font-manrope selection:bg-teal-100 selection:text-teal-900">
+            <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                <div className="absolute left-72 top-0 h-72 w-72 rounded-full bg-teal-200/25 blur-3xl" />
+                <div className="absolute bottom-10 right-10 h-80 w-80 rounded-full bg-slate-300/20 blur-3xl" />
+            </div>
+
+            <aside className="fixed left-0 top-0 z-50 flex h-full w-72 flex-col border-r border-white/5 bg-[#0F172A] text-slate-400 shadow-[20px_0_60px_-15px_rgba(0,0,0,0.3)]">
                 <div className="p-10 pb-12">
-                    <h1 className="text-3xl font-black tracking-tighter text-white flex flex-col gap-0 leading-[0.8]">
+                    <h1 className="flex flex-col gap-0 text-3xl font-black leading-[0.8] tracking-tighter text-white">
                         Skill Nest
-                        <span className="text-xs text-teal-400 font-bold uppercase tracking-[0.2em] mt-3 opacity-90">Admin Console</span>
+                        <span className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-teal-400 opacity-80">Admin Console</span>
                     </h1>
                 </div>
 
-                <nav className="flex-1 px-6 flex flex-col gap-2 overflow-y-auto custom-scrollbar">
-                    <p className="px-4 pt-2 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">Demo flow</p>
-                    <Link className={getNavLinkClass('/admin')} to="/admin">
-                        <span className={getNavIconClass('/admin')}>dashboard</span>
-                        <span className="text-[1rem] font-medium leading-normal">Dashboard Overview</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/users')} to="/admin/users">
-                        <span className={getNavIconClass('/admin/users')}>group</span>
-                        <span className="text-[1rem] font-medium leading-normal">User Management</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/internships')} to="/admin/internships">
-                        <span className={getNavIconClass('/admin/internships')}>business_center</span>
-                        <span className="text-[1rem] font-medium leading-normal">Job Posts</span>
-                    </Link>
-                    <p className="px-4 pt-4 pb-1 text-[10px] font-black uppercase tracking-[0.2em] text-slate-600">Monitoring & Reports</p>
-                    <Link className={getNavLinkClass('/admin/reports')} to="/admin/reports">
-                        <span className={getNavIconClass('/admin/reports')}>analytics</span>
-                        <span className="text-[1rem] font-medium leading-normal">Analytics & Reports</span>
-                    </Link>
-                    <Link className={getNavLinkClass('/admin/blogs')} to="/admin/blogs">
-                        <span className={getNavIconClass('/admin/blogs')}>article</span>
-                        <span className="text-[1rem] font-medium leading-normal">Blog Moderation</span>
-                    </Link>
-
-                    <div className="mt-auto mb-6 pt-10 px-0 space-y-2">
-                        <Link className={getNavLinkClass('/admin/settings')} to="/admin/settings">
-                            <span className={getNavIconClass('/admin/settings')}>settings</span>
-                            <span className="text-[1rem] font-medium leading-normal">Profile Settings</span>
+                <nav className="custom-scrollbar flex flex-1 flex-col gap-2 overflow-y-auto px-6">
+                    {navItems.map((item) => (
+                        <Link key={item.path} className={getNavLinkClass(item.path)} to={item.path}>
+                            <span className={getNavIconClass(item.path)}>{item.icon}</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{item.label}</span>
                         </Link>
-                        <button onClick={() => setShowLogoutModal(true)} className="flex items-center gap-4 px-5 py-4 rounded-2xl text-[#F87171] hover:bg-red-500/10 transition-all group w-full text-left">
+                    ))}
+
+                    <div className="mt-auto mb-6 space-y-2 px-0 pt-10">
+                        <Link className={getNavLinkClass('/admin/settings')} to="/admin/settings">
+                            <span className={getNavIconClass('/admin/settings')}>person</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{t('admin.nav.profile')}</span>
+                        </Link>
+                        <button onClick={() => setShowLogoutModal(true)} className="flex w-full items-center gap-4 rounded-2xl px-5 py-4 text-left text-[#F87171] transition-all hover:bg-red-500/10 group">
                             <span className="material-symbols-outlined text-[20px] text-inherit group-hover:filled-icon">logout</span>
-                            <span className="text-[1rem] font-medium leading-normal">Sign out</span>
+                            <span className="text-[11px] font-black uppercase tracking-widest">{t('admin.nav.signOut')}</span>
                         </button>
                     </div>
                 </nav>
             </aside>
 
-            {/* Logout Modal */}
             <LogoutModal
                 isOpen={showLogoutModal}
                 onClose={() => setShowLogoutModal(false)}
                 onConfirm={handleLogout}
             />
 
-            <header className="fixed top-0 right-0 w-[calc(100%-18rem)] h-24 z-40 bg-white/80 backdrop-blur-xl border-b border-slate-100 flex justify-between items-center px-12 font-manrope">
-                <div className="relative w-[420px] flex items-center group">
-                    <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 text-[20px] group-focus-within:text-teal-500 transition-colors">search</span>
-                    <input
-                        className="w-full bg-slate-50 border-none rounded-[20px] py-4 pl-14 pr-6 text-[1rem] font-bold text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:ring-teal-500/10 transition-all"
-                        placeholder="Search by name, ID, or position..."
-                        type="text"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onFocus={() => setIsSearchFocused(true)}
-                        onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
-                    />
+            <header className="fixed top-0 right-0 z-40 flex h-28 w-[calc(100%-18rem)] items-center justify-between border-b border-white/60 bg-white/70 px-10 shadow-[0_14px_40px_rgba(15,23,42,0.05)] backdrop-blur-2xl supports-[backdrop-filter]:bg-white/55">
+                <div className="flex flex-1 items-center gap-6">
+                    <div className="hidden lg:flex flex-col">
+                        <p className="text-[10px] font-black uppercase tracking-[0.32em] text-teal-600">{t('admin.header.area')}</p>
+                        <div className="mt-2 h-px w-20 bg-gradient-to-r from-teal-500/60 to-transparent" />
+                    </div>
 
-                    {/* Quick Search Overlay */}
-                    {isSearchFocused && searchQuery.length > 0 && (
-                        <div className="absolute top-full left-0 w-full mt-4 bg-white rounded-[32px] shadow-[0_20px_50px_rgba(0,0,0,0.15)] border border-slate-100 py-4 z-50 animate-in slide-in-from-top-2 duration-300">
-                            {searchResults.length > 0 ? (
-                                searchResults.map((res, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() => { navigate(res.path); setSearchQuery(''); }}
-                                        className="w-full flex items-center gap-4 px-6 py-4 hover:bg-slate-50 text-slate-600 transition-all group"
-                                    >
-                                        <div className="w-10 h-10 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-white shadow-inner">
-                                            <span className="material-symbols-outlined text-[18px] group-hover:text-teal-500 transition-colors">{res.icon}</span>
-                                        </div>
-                                        <div className="text-left">
-                                            <p className="text-[0.9375rem] font-black uppercase tracking-widest leading-none mb-1">Go to {res.label}</p>
-                                            <p className="text-[0.875rem] font-bold text-slate-400 uppercase tracking-tighter opacity-70">Core administrative node</p>
-                                        </div>
-                                    </button>
-                                ))
-                            ) : (
-                                <div className="px-8 py-6 text-center opacity-40">
-                                    <span className="material-symbols-outlined text-[32px] mb-2">find_in_page</span>
-                                    <p className="text-[0.875rem] font-black uppercase tracking-[0.3em]">No matching nodes</p>
-                                </div>
-                            )}
-                        </div>
-                    )}
+                    <div className="relative flex w-full max-w-[460px] items-center group">
+                        <span className="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400 transition-colors group-focus-within:text-teal-500">search</span>
+                        <input
+                            className="w-full rounded-[22px] border border-white/70 bg-slate-50/90 py-4 pl-14 pr-6 text-xs font-bold text-slate-700 placeholder:text-slate-400 shadow-[0_12px_28px_rgba(15,23,42,0.05)] outline-none transition-all focus:border-teal-200 focus:bg-white focus:ring-4 focus:ring-teal-500/10"
+                            placeholder={t('admin.header.searchPlaceholder')}
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onFocus={() => setIsSearchFocused(true)}
+                            onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                        />
+
+                        {isSearchFocused && searchQuery.length > 0 && (
+                            <div className="absolute top-full left-0 z-50 mt-4 w-full rounded-[32px] border border-slate-100 bg-white py-4 shadow-[0_20px_50px_rgba(0,0,0,0.15)] animate-in slide-in-from-top-2 duration-300">
+                                {searchResults.length > 0 ? (
+                                    searchResults.map((res, i) => (
+                                        <button
+                                            key={i}
+                                            onClick={() => { navigate(res.path); setSearchQuery(''); }}
+                                            className="group flex w-full items-center gap-4 px-6 py-4 text-slate-600 transition-all hover:bg-slate-50"
+                                        >
+                                            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-50 shadow-inner transition-all group-hover:bg-white">
+                                                <span className="material-symbols-outlined text-[18px] transition-colors group-hover:text-teal-500">{res.icon}</span>
+                                            </div>
+                                            <div className="text-left">
+                                                <p className="mb-1 text-[11px] font-black uppercase tracking-widest leading-none">Open {res.label}</p>
+                                                <p className="text-[9px] font-bold uppercase tracking-tighter text-slate-400 opacity-70">Admin page</p>
+                                            </div>
+                                        </button>
+                                    ))
+                                ) : (
+                                    <div className="px-8 py-6 text-center opacity-40">
+                                        <span className="material-symbols-outlined mb-2 text-[32px]">find_in_page</span>
+                                        <p className="text-[10px] font-black uppercase tracking-[0.3em]">No results</p>
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-8">
-                    {/* Removed Create Entry Button */}
+                <div className="flex items-center gap-6">
+                    <div className="hidden xl:flex items-center gap-3 rounded-[24px] border border-white/70 bg-white/70 px-5 py-3 shadow-[0_12px_24px_rgba(15,23,42,0.05)]">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-teal-50 text-teal-600 shadow-inner">
+                            <span className="material-symbols-outlined text-[20px]">shield_person</span>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-black uppercase tracking-[0.25em] text-slate-400">{t('admin.header.status')}</p>
+                            <p className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-slate-900">{t('admin.header.online')}</p>
+                        </div>
+                    </div>
 
                     <div className="relative">
                         <div
-                            className="flex items-center gap-4 pl-8 border-l border-slate-100 cursor-pointer group"
+                            className="group flex cursor-pointer items-center gap-4 rounded-[26px] border border-white/70 bg-white/75 px-5 py-3 shadow-[0_12px_24px_rgba(15,23,42,0.05)] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_32px_rgba(15,23,42,0.08)]"
                             onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)}
                         >
                             <div className="text-right">
-                                <p className="text-[1rem] font-bold text-[#0F172A] leading-none group-hover:text-teal-600 transition-all">{profile.name}</p>
-                                <p className="text-[0.875rem] font-medium text-slate-500 mt-1.5">{profile.designation}</p>
+                                <p className="text-xs font-black uppercase tracking-tight text-slate-900 transition-all group-hover:text-teal-600">{adminName}</p>
+                                <p className="mt-1.5 text-[9px] font-black uppercase tracking-widest text-slate-400 opacity-70">{adminRole}</p>
                             </div>
-                            <div className="w-12 h-12 rounded-[18px] border-2 border-slate-100 p-0.5 group-hover:border-teal-500 transition-all shadow-sm">
-                                <img src="https://ui-avatars.com/api/?name=Admin+User&background=0F172A&color=fff&bold=true" alt="Admin" className="w-full h-full rounded-[14px] object-cover" />
+                            <div className="w-12 rounded-[18px] border-2 border-slate-100 p-0.5 shadow-sm transition-all group-hover:border-teal-500 h-12">
+                                <img src={adminAvatar} alt="Admin" className="h-full w-full rounded-[14px] object-cover" />
                             </div>
                         </div>
 
-                        {/* Profile Dropdown */}
                         {isProfileDropdownOpen && (
-                            <div className="absolute right-0 mt-6 w-64 bg-white rounded-[32px] shadow-[0_20px_50_rgba(0,0,0,0.1)] border border-slate-100 py-4 z-[60] animate-in slide-in-from-top-4 duration-300">
-                                <Link to="/admin/settings" className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 text-slate-600 transition-all group/item">
-                                    <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center group-hover/item:bg-white shadow-inner">
-                                        <span className="material-symbols-outlined text-[18px]">settings</span>
-                                    </div>
-                                    <span className="text-[13px] font-semibold">Workspace</span>
-                                </Link>
-                                <a href="#" className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 text-slate-600 transition-all group/item">
-                                    <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center group-hover/item:bg-white shadow-inner">
+                            <div className="absolute right-0 z-[60] mt-6 w-64 rounded-[32px] border border-slate-100 bg-white py-4 shadow-[0_20px_50px_rgba(0,0,0,0.1)] animate-in slide-in-from-top-4 duration-300">
+                                <Link to="/admin/settings" className="group/item flex items-center gap-4 px-6 py-4 text-slate-600 transition-all hover:bg-slate-50">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-slate-50 shadow-inner transition-all group-hover/item:bg-white">
                                         <span className="material-symbols-outlined text-[18px]">person</span>
                                     </div>
-                                    <span className="text-[13px] font-semibold">Profile</span>
-                                </a>
-                                <div className="h-px bg-slate-50 my-3 mx-6" />
+                                    <span className="text-[10px] font-black uppercase tracking-widest">{t('admin.header.profile')}</span>
+                                </Link>
+                                <div className="mx-6 my-3 h-px bg-slate-50" />
                                 <button
                                     onClick={() => { setShowLogoutModal(true); setIsProfileDropdownOpen(false); }}
-                                    className="flex items-center gap-4 px-6 py-4 hover:bg-red-50 text-red-500 transition-all w-full text-left group/item"
+                                    className="group/item flex w-full items-center gap-4 px-6 py-4 text-left text-red-500 transition-all hover:bg-red-50"
                                 >
-                                    <div className="w-8 h-8 rounded-xl bg-red-50/50 flex items-center justify-center group-hover/item:bg-white shadow-inner">
+                                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-50/50 shadow-inner transition-all group-hover/item:bg-white">
                                         <span className="material-symbols-outlined text-[18px]">logout</span>
                                     </div>
-                                    <span className="text-[13px] font-semibold">Sign out</span>
+                                    <span className="text-[10px] font-black uppercase tracking-widest">{t('admin.header.logOut')}</span>
                                 </button>
                             </div>
                         )}
@@ -189,8 +197,10 @@ const AdminLayout = ({ children }) => {
                 </div>
             </header>
 
-            <main className="ml-72 pt-36 pb-16 px-12 w-[calc(100%-18rem)] min-h-screen">
-                {children}
+            <main className="relative ml-72 min-h-screen w-[calc(100%-18rem)] px-8 pb-16 pt-36 xl:px-10">
+                <div className="mx-auto w-full max-w-[1580px]">
+                    {children}
+                </div>
             </main>
         </div>
     );

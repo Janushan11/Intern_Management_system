@@ -1,356 +1,345 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { BellRing, Camera, FileText, GraduationCap, Loader2, MapPin, Pencil, Phone, Plus, Trash2, Upload, UserRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getProfile, updateProfile, uploadPhoto, uploadCV } from '../services/api';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Label } from '../components/ui/label';
-import { Textarea } from '../components/ui/textarea';
-import { Badge } from '../components/ui/badge';
-import { User, Mail, Phone, FileText, Plus, X, Camera, Upload, Loader2, CheckCircle2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { dismissToast, notifyError, notifyLoading, notifySuccess } from '../utils/toast';
+import { getMyApplications, getProfile, resolveAssetUrl, updateProfile, uploadCV, uploadPhoto } from '../services/api';
+
+const blankEducation = () => ({ universityName: '', degree: '', department: '', startYear: '', endYear: '', gpa: '' });
+const blankProject = () => ({ title: '', description: '', technologiesText: '', experience: '' });
+const csv = (value) => (Array.isArray(value) ? value.join(', ') : '');
+const splitCsv = (value) => String(value || '').split(',').map((item) => item.trim()).filter(Boolean);
+const fileToDataUrl = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+});
+const imageFileToCompressedDataUrl = (file, maxSize = 720, quality = 0.82) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        const image = new Image();
+
+        image.onload = () => {
+            const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+            const width = Math.max(1, Math.round(image.width * scale));
+            const height = Math.max(1, Math.round(image.height * scale));
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+
+            if (!context) {
+                reject(new Error('Canvas is not supported in this browser'));
+                return;
+            }
+
+            canvas.width = width;
+            canvas.height = height;
+            context.drawImage(image, 0, 0, width, height);
+
+            resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+
+        image.onerror = () => reject(new Error('Selected image could not be processed'));
+        image.src = reader.result;
+    };
+
+    reader.onerror = () => reject(new Error('Selected image could not be read'));
+    reader.readAsDataURL(file);
+});
+
+const shell = 'rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm';
+const input = 'rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white';
+const label = 'text-[11px] font-black uppercase tracking-[0.18em] text-slate-400';
+
+const Section = ({ title, subtitle, icon: Icon, children }) => (
+    <section className={shell}>
+        <div className="flex items-start gap-4">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-500"><Icon className="h-5 w-5" /></div>
+            <div className="min-w-0 flex-1">
+                <h2 className="text-xl font-black tracking-tight text-slate-900">{title}</h2>
+                <p className="mt-2 text-sm font-medium text-slate-500">{subtitle}</p>
+            </div>
+        </div>
+        <div className="mt-6">{children}</div>
+    </section>
+);
+
+const CardValue = ({ title, value, empty = 'Not added yet' }) => (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
+        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{title}</p>
+        <p className="mt-2 text-sm font-semibold text-slate-700">{value || empty}</p>
+    </div>
+);
 
 export default function ProfilePage() {
     const { user, updateUser } = useAuth();
     const [loading, setLoading] = useState(true);
-    const [submitting, setSubmitting] = useState(false);
+    const [saving, setSaving] = useState(false);
     const [editing, setEditing] = useState(false);
-    const [profileData, setProfileData] = useState(null);
-    const [formData, setFormData] = useState({
-        name: '',
-        phone: '',
-        bio: '',
-        skills: [],
-        github: '',
-        linkedin: ''
+    const [profile, setProfile] = useState(null);
+    const [form, setForm] = useState(null);
+    const [applications, setApplications] = useState([]);
+
+    useEffect(() => { loadProfile(); }, []);
+
+    const normalize = (data) => ({
+        ...data,
+        socialLinks: { linkedin: data.socialLinks?.linkedin || '', github: data.socialLinks?.github || '', portfolio: data.socialLinks?.portfolio || '' },
+        technicalSkillsText: csv(data.technicalSkills || data.skills || []),
+        softSkillsText: csv(data.softSkills || []),
+        toolsText: csv(data.tools || []),
+        education: data.education?.length ? data.education : [blankEducation()],
+        projects: data.projects?.length ? data.projects.map((item) => ({ ...item, technologiesText: csv(item.technologies) })) : [blankProject()],
+        certificates: data.certificates || [],
+        supportingDocuments: data.supportingDocuments || [],
     });
-    const [newSkill, setNewSkill] = useState('');
 
-    useEffect(() => {
-        fetchProfile();
-    }, []);
-
-    const fetchProfile = async () => {
+    const loadProfile = async () => {
         try {
-            const { data } = await getProfile();
-            setProfileData(data);
-            setFormData({
-                name: data.name || '',
-                phone: data.phone || '',
-                bio: data.bio || '',
-                skills: data.skills || [],
-                github: data.github || '',
-                linkedin: data.linkedin || ''
-            });
-        } catch (error) {
-            toast.error('Failed to load profile');
+            const [{ data: profileData }, appRes] = await Promise.all([
+                getProfile(),
+                user?.role === 'intern' ? getMyApplications() : Promise.resolve({ data: [] }),
+            ]);
+            const next = normalize(profileData);
+            setProfile(next);
+            setForm(next);
+            setApplications(Array.isArray(appRes.data) ? appRes.data : []);
+        } catch {
+            notifyError('We could not load your profile details.', 'Profile load failed');
         } finally {
             setLoading(false);
         }
     };
 
-    const handleUpdateProfile = async (e) => {
-        e.preventDefault();
-        setSubmitting(true);
+    const messages = useMemo(
+        () => applications.filter((item) => item.hrResponseMessage).sort((a, b) => new Date(b.respondedAt || b.updatedAt || 0) - new Date(a.respondedAt || a.updatedAt || 0)),
+        [applications],
+    );
+
+    const setField = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+    const setSocial = (field, value) => setForm((current) => ({ ...current, socialLinks: { ...current.socialLinks, [field]: value } }));
+    const setNested = (section, index, field, value) =>
+        setForm((current) => ({ ...current, [section]: current[section].map((item, i) => (i === index ? { ...item, [field]: value } : item)) }));
+    const addItem = (section, template) => setForm((current) => ({ ...current, [section]: [...current[section], template()] }));
+    const removeItem = (section, index) => setForm((current) => ({ ...current, [section]: current[section].filter((_, i) => i !== index) }));
+
+    const handleSave = async (event) => {
+        event.preventDefault();
+        setSaving(true);
         try {
-            const { data } = await updateProfile(formData);
-            setProfileData(data);
-            updateUser(data); // Update AuthContext
+            const payload = {
+                name: form.name,
+                phone: form.phone,
+                location: form.location,
+                university: form.university,
+                degreeField: form.degreeField,
+                yearOrSemester: form.yearOrSemester,
+                headline: form.headline,
+                bio: form.bio,
+                careerObjective: form.careerObjective,
+                internshipInterests: form.internshipInterests,
+                socialLinks: form.socialLinks,
+                technicalSkills: splitCsv(form.technicalSkillsText),
+                softSkills: splitCsv(form.softSkillsText),
+                tools: splitCsv(form.toolsText),
+                education: form.education,
+                projects: form.projects.map((item) => ({ ...item, technologies: splitCsv(item.technologiesText) })),
+                certificates: form.certificates,
+                supportingDocuments: form.supportingDocuments,
+                cvPath: form.cvPath,
+                cvFileName: form.cvFileName,
+                profilePicture: form.profilePicture,
+            };
+            const { data } = await updateProfile(payload);
+            const next = normalize(data);
+            setProfile(next);
+            setForm(next);
+            updateUser({ name: data.name, phone: data.phone, profilePicture: data.profilePicture });
             setEditing(false);
-            toast.success('Profile updated successfully!');
+            notifySuccess('Your intern profile was updated successfully.', 'Profile updated');
         } catch (error) {
-            toast.error(error.response?.data?.message || 'Update failed');
+            notifyError(error.response?.data?.message || 'Failed to update profile.', 'Profile update failed');
         } finally {
-            setSubmitting(false);
+            setSaving(false);
         }
     };
 
-    const handlePhotoUpload = async (e) => {
-        const file = e.target.files[0];
+    const handlePhoto = async (event) => {
+        const file = event.target.files?.[0];
         if (!file) return;
-
-        const fData = new FormData();
-        fData.append('photo', file);
-
+        const toastId = notifyLoading('Uploading profile photo...', 'Please wait');
         try {
-            toast.loading('Uploading photo...');
-            const { data } = await uploadPhoto(fData);
-            setProfileData(prev => ({ ...prev, profilePicture: data.profilePicture }));
+            if (!file.type.startsWith('image/')) {
+                throw new Error('Please select an image file');
+            }
+
+            const profilePicture = await imageFileToCompressedDataUrl(file);
+            const { data } = await uploadPhoto({ profilePicture });
+            setProfile((current) => ({ ...current, profilePicture: data.profilePicture }));
+            setForm((current) => ({ ...current, profilePicture: data.profilePicture }));
             updateUser({ profilePicture: data.profilePicture });
-            toast.dismiss();
-            toast.success('Photo updated!');
+            dismissToast(toastId);
+            notifySuccess('Profile photo updated.', 'Photo saved');
         } catch (error) {
-            toast.dismiss();
-            toast.error('Photo upload failed');
+            dismissToast(toastId);
+            notifyError(error.response?.data?.message || error.message || 'Unable to upload profile photo right now.', 'Upload failed');
+        } finally {
+            event.target.value = '';
         }
     };
 
-    const handleCVUpload = async (e) => {
-        const file = e.target.files[0];
+    const handleResume = async (event) => {
+        const file = event.target.files?.[0];
         if (!file) return;
-
-        const fData = new FormData();
-        fData.append('cv', file);
-
+        const toastId = notifyLoading('Uploading resume...', 'Please wait');
         try {
-            toast.loading('Uploading CV...');
-            const { data } = await uploadCV(fData);
-            setProfileData(prev => ({ ...prev, cv: data.cv }));
-            toast.dismiss();
-            toast.success('CV uploaded successfully!');
-        } catch (error) {
-            toast.dismiss();
-            toast.error('CV upload failed');
+            const cvPath = await fileToDataUrl(file);
+            const { data } = await uploadCV({ cvPath, cvFileName: file.name });
+            setProfile((current) => ({ ...current, cvPath: data.cvPath, cvFileName: data.cvFileName }));
+            setForm((current) => ({ ...current, cvPath: data.cvPath, cvFileName: data.cvFileName }));
+            dismissToast(toastId);
+            notifySuccess('Resume uploaded successfully.', 'Resume saved');
+        } catch {
+            dismissToast(toastId);
+            notifyError('Unable to upload resume right now.', 'Upload failed');
         }
     };
 
-    const addSkill = () => {
-        if (newSkill.trim() && !formData.skills.includes(newSkill.trim())) {
-            setFormData({ ...formData, skills: [...formData.skills, newSkill.trim()] });
-            setNewSkill('');
-        }
+    const handleDocs = async (section, files) => {
+        if (!files?.length) return;
+        const docs = await Promise.all(Array.from(files).map(async (file) => ({ name: file.name, url: await fileToDataUrl(file) })));
+        setForm((current) => ({ ...current, [section]: [...current[section], ...docs] }));
     };
 
-    const removeSkill = (skill) => {
-        setFormData({ ...formData, skills: formData.skills.filter((s) => s !== skill) });
-    };
-
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="h-10 w-10 animate-spin text-brand-primary" />
-            </div>
-        );
+    if (loading || !profile || !form) {
+        return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-[#14B8A6]" /></div>;
     }
 
     return (
-        <div className="max-w-5xl mx-auto space-y-8 animate-in fade-in duration-700">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row items-center gap-8 bg-white p-8 rounded-[32px] border border-slate-100 shadow-sm">
-                <div className="relative group">
-                    <div className="w-32 h-32 rounded-[24px] bg-slate-100 overflow-hidden border-4 border-white shadow-xl">
-                        {profileData?.profilePicture ? (
-                            <img 
-                                src={`http://localhost:5000/${profileData.profilePicture}`} 
-                                alt="Profile" 
-                                className="w-full h-full object-cover"
-                            />
-                        ) : (
-                            <div className="w-full h-full flex items-center justify-center text-3xl font-bold text-slate-300">
-                                {profileData?.name?.charAt(0).toUpperCase()}
+        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+            <section className={shell}>
+                <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="flex flex-col gap-6 sm:flex-row">
+                        <div className="relative">
+                            <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-[28px] border-4 border-white bg-slate-100 shadow-xl">
+                                {profile.profilePicture ? <img src={resolveAssetUrl(profile.profilePicture)} alt="Profile" className="h-full w-full object-cover" /> : <span className="text-4xl font-black text-slate-300">{profile.name?.charAt(0)?.toUpperCase() || 'I'}</span>}
                             </div>
-                        )}
-                    </div>
-                    <label className="absolute -bottom-2 -right-2 w-10 h-10 bg-brand-primary text-white rounded-xl flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform">
-                        <Camera className="h-5 w-5" />
-                        <input type="file" className="hidden" accept="image/*" onChange={handlePhotoUpload} />
-                    </label>
-                </div>
-                <div className="flex-1 text-center md:text-left">
-                    <h1 className="text-3xl font-black text-slate-900 tracking-tight uppercase mb-1">
-                        {profileData?.name}
-                    </h1>
-                    <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 mt-2">
-                        <Badge variant="outline" className="bg-slate-50 border-slate-200 text-slate-500 font-bold px-3 py-1">
-                            {profileData?.role?.toUpperCase()}
-                        </Badge>
-                        <div className="flex items-center gap-2 text-slate-400 text-sm font-medium">
-                            <Mail className="h-4 w-4" />
-                            {profileData?.email}
+                            <label className="absolute -bottom-2 -right-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl bg-[#14B8A6] text-white shadow-lg"><Camera className="h-5 w-5" /><input type="file" accept="image/*" className="hidden" onChange={handlePhoto} /></label>
+                        </div>
+                        <div>
+                            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-teal-600">Intern Profile</p>
+                            <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-900">{profile.name}</h1>
+                            <p className="mt-2 text-sm font-semibold text-slate-500">{profile.headline || 'No professional headline added yet'}</p>
+                            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                                <CardValue title="Email" value={profile.email} />
+                                <CardValue title="Phone" value={profile.phone} empty="No phone number added yet" />
+                                <CardValue title="Role" value={profile.role?.toUpperCase()} />
+                                <CardValue title="Location" value={profile.location} />
+                                <CardValue title="University" value={profile.university} />
+                                <CardValue title="Degree" value={profile.degreeField} />
+                                <CardValue title="Current Year / Semester" value={profile.yearOrSemester || profile.academicYear} />
+                            </div>
                         </div>
                     </div>
+                    <button type="button" onClick={() => setEditing((current) => !current)} className="inline-flex items-center gap-2 rounded-2xl bg-[#0F172A] px-6 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"><Pencil className="h-4 w-4" />{editing ? 'Close Editor' : 'Edit Profile'}</button>
                 </div>
-                <Button 
-                    onClick={() => setEditing(!editing)}
-                    variant={editing ? "outline" : "default"}
-                    className={!editing ? "bg-slate-900 hover:bg-slate-800 rounded-2xl px-8" : "rounded-2xl px-8"}
-                >
-                    {editing ? 'View Profile' : 'Edit Profile'}
-                </Button>
-            </div>
+            </section>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Main Content Area */}
-                <div className="lg:col-span-2 space-y-8">
+            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+                <div className="space-y-8">
                     {editing ? (
-                        <Card className="rounded-[32px] border-slate-100 overflow-hidden shadow-sm">
-                            <CardHeader className="bg-slate-50/50 border-b border-slate-100 p-8">
-                                <CardTitle className="text-xl font-black uppercase tracking-tight">Modify Identity</CardTitle>
-                                <CardDescription className="font-medium">Update your core profile information and professional persona.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="p-8">
-                                <form onSubmit={handleUpdateProfile} className="space-y-6">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Full Name</Label>
-                                            <Input 
-                                                value={formData.name}
-                                                onChange={(e) => setFormData({...formData, name: e.target.value})}
-                                                className="rounded-xl bg-slate-50 border-none focus:ring-4 focus:ring-brand-primary/10"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Phone Connection</Label>
-                                            <Input 
-                                                value={formData.phone}
-                                                onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                                                className="rounded-xl bg-slate-50 border-none focus:ring-4 focus:ring-brand-primary/10"
-                                            />
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="space-y-2">
-                                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Personal Bio</Label>
-                                        <Textarea 
-                                            value={formData.bio}
-                                            onChange={(e) => setFormData({...formData, bio: e.target.value})}
-                                            rows={4}
-                                            className="rounded-2xl bg-slate-50 border-none focus:ring-4 focus:ring-brand-primary/10 resize-none"
-                                            placeholder="Introduce your skills and mission..."
-                                        />
-                                    </div>
+                        <form onSubmit={handleSave} className="space-y-8">
+                            <Section title="Profile Details" subtitle="Save your latest intern details to MongoDB and show them immediately." icon={UserRound}>
+                                <div className="grid gap-4 md:grid-cols-2">
+                                    {['name','phone','location','university','degreeField','yearOrSemester','headline'].map((field) => (
+                                        <label key={field} className="flex flex-col gap-2"><span className={label}>{field.replace(/([A-Z])/g, ' $1')}</span><input value={form[field] || ''} onChange={(e) => setField(field, e.target.value)} className={input} /></label>
+                                    ))}
+                                    <label className="flex flex-col gap-2 md:col-span-2"><span className={label}>Email</span><input value={form.email || ''} disabled className="rounded-2xl border border-slate-200 bg-slate-100 px-4 py-3 text-sm font-semibold text-slate-500" /></label>
+                                </div>
+                            </Section>
 
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">GitHub Profile</Label>
-                                            <Input 
-                                                value={formData.github}
-                                                onChange={(e) => setFormData({...formData, github: e.target.value})}
-                                                className="rounded-xl bg-slate-50 border-none placeholder:text-slate-300"
-                                                placeholder="github.com/username"
-                                            />
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">LinkedIn Profile</Label>
-                                            <Input 
-                                                value={formData.linkedin}
-                                                onChange={(e) => setFormData({...formData, linkedin: e.target.value})}
-                                                className="rounded-xl bg-slate-50 border-none placeholder:text-slate-300"
-                                                placeholder="linkedin.com/in/username"
-                                            />
-                                        </div>
-                                    </div>
+                            <Section title="About Me" subtitle="Bio, objective, and internship interests." icon={FileText}>
+                                <div className="grid gap-4">{['bio','careerObjective','internshipInterests'].map((field) => (<label key={field} className="flex flex-col gap-2"><span className={label}>{field.replace(/([A-Z])/g, ' $1')}</span><textarea rows={4} value={form[field] || ''} onChange={(e) => setField(field, e.target.value)} className={input} /></label>))}</div>
+                            </Section>
 
-                                    <div className="flex justify-end gap-3 pt-4">
-                                        <Button 
-                                            type="submit" 
-                                            disabled={submitting}
-                                            className="bg-brand-primary hover:bg-[#13A97D] text-white rounded-2xl px-10 shadow-lg shadow-brand-primary/20"
-                                        >
-                                            {submitting ? 'Propagating Changes...' : 'Save Profile'}
-                                        </Button>
-                                    </div>
-                                </form>
-                            </CardContent>
-                        </Card>
+                            <Section title="Contact & Social Links" subtitle="Keep your public professional links current." icon={MapPin}>
+                                <div className="grid gap-4 md:grid-cols-2">{['linkedin','github','portfolio'].map((field) => (<label key={field} className="flex flex-col gap-2"><span className={label}>{field}</span><input value={form.socialLinks?.[field] || ''} onChange={(e) => setSocial(field, e.target.value)} className={input} /></label>))}</div>
+                            </Section>
+
+                            <Section title="Skills" subtitle="Separate technical skills, soft skills, and tools." icon={Upload}>
+                                <div className="grid gap-4">{[['technicalSkillsText','Technical Skills'],['softSkillsText','Soft Skills'],['toolsText','Tools / Technologies']].map(([field,title]) => (<label key={field} className="flex flex-col gap-2"><span className={label}>{title}</span><input value={form[field] || ''} onChange={(e) => setField(field, e.target.value)} placeholder="Separate values with commas" className={input} /></label>))}</div>
+                            </Section>
+
+                            <Section title="Education" subtitle="Add university and academic information." icon={GraduationCap}>
+                                <div className="space-y-4">
+                                    {form.education.map((item, index) => (
+                                        <div key={index} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+                                            <div className="mb-4 flex items-center justify-between"><p className="text-sm font-black text-slate-700">Education {index + 1}</p>{form.education.length > 1 && <button type="button" onClick={() => removeItem('education', index)} className="text-rose-500"><Trash2 className="h-4 w-4" /></button>}</div>
+                                            <div className="grid gap-4 md:grid-cols-2">{[['universityName','University Name'],['degree','Degree'],['department','Department'],['startYear','Start Year'],['endYear','End Year / Present'],['gpa','GPA']].map(([field,title]) => (<label key={field} className="flex flex-col gap-2"><span className={label}>{title}</span><input value={item[field] || ''} onChange={(e) => setNested('education', index, field, e.target.value)} className={input} /></label>))}</div>
+                                        </div>
+                                    ))}
+                                    <button type="button" onClick={() => addItem('education', blankEducation)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700"><Plus className="h-4 w-4" />Add Education</button>
+                                </div>
+                            </Section>
+
+                            <Section title="Projects / Experience" subtitle="Show projects, technologies, and any internship experience." icon={FileText}>
+                                <div className="space-y-4">
+                                    {form.projects.map((item, index) => (
+                                        <div key={index} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+                                            <div className="mb-4 flex items-center justify-between"><p className="text-sm font-black text-slate-700">Project {index + 1}</p>{form.projects.length > 1 && <button type="button" onClick={() => removeItem('projects', index)} className="text-rose-500"><Trash2 className="h-4 w-4" /></button>}</div>
+                                            <div className="grid gap-4"><label className="flex flex-col gap-2"><span className={label}>Project Title</span><input value={item.title || ''} onChange={(e) => setNested('projects', index, 'title', e.target.value)} className={input} /></label><label className="flex flex-col gap-2"><span className={label}>Project Description</span><textarea rows={4} value={item.description || ''} onChange={(e) => setNested('projects', index, 'description', e.target.value)} className={input} /></label><label className="flex flex-col gap-2"><span className={label}>Technologies Used</span><input value={item.technologiesText || ''} onChange={(e) => setNested('projects', index, 'technologiesText', e.target.value)} className={input} /></label><label className="flex flex-col gap-2"><span className={label}>Internship Experience</span><textarea rows={3} value={item.experience || ''} onChange={(e) => setNested('projects', index, 'experience', e.target.value)} className={input} /></label></div>
+                                        </div>
+                                    ))}
+                                    <button type="button" onClick={() => addItem('projects', blankProject)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700"><Plus className="h-4 w-4" />Add Project</button>
+                                </div>
+                            </Section>
+
+                            <Section title="Documents" subtitle="Upload your resume and supporting files." icon={Upload}>
+                                <div className="space-y-5">
+                                    <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><p className="text-sm font-black text-slate-700">Resume / CV</p><p className="mt-2 text-sm font-medium text-slate-500">{form.cvFileName || 'No resume uploaded yet'}</p></div><label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-[#14B8A6] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white"><Upload className="h-4 w-4" />Upload Resume<input type="file" accept=".pdf,.doc,.docx" className="hidden" onChange={handleResume} /></label></div></div>
+                                    <div className="grid gap-4 lg:grid-cols-2">{[['certificates','Certificates'],['supportingDocuments','Supporting Documents']].map(([section,title]) => (<div key={section} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><div className="flex items-center justify-between"><p className="text-sm font-black text-slate-700">{title}</p><label className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700"><Plus className="h-4 w-4" />Add<input type="file" multiple className="hidden" onChange={(e) => handleDocs(section, e.target.files)} /></label></div><div className="mt-4 space-y-2">{form[section].length > 0 ? form[section].map((doc, index) => (<div key={index} className="flex items-center justify-between rounded-2xl bg-white px-4 py-3"><p className="truncate text-sm font-semibold text-slate-700">{doc.name || `${title} ${index + 1}`}</p><button type="button" onClick={() => removeItem(section, index)} className="text-rose-500"><Trash2 className="h-4 w-4" /></button></div>)) : <p className="text-sm font-medium text-slate-500">No files added yet</p>}</div></div>))}</div>
+                                </div>
+                            </Section>
+
+                            <div className="flex justify-end"><button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-2xl bg-[#14B8A6] px-6 py-4 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#0F172A] disabled:opacity-60">{saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}Save Profile</button></div>
+                        </form>
                     ) : (
-                        <div className="space-y-8">
-                            <Card className="rounded-[32px] border-slate-100 overflow-hidden shadow-sm">
-                                <CardHeader className="p-8 pb-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400">
-                                            <FileText className="h-5 w-5" />
-                                        </div>
-                                        <div>
-                                            <CardTitle className="text-lg font-black uppercase tracking-tight">About Me</CardTitle>
-                                        </div>
-                                    </div>
-                                </CardHeader>
-                                <CardContent className="p-8 pt-0">
-                                    <p className="text-slate-600 font-medium leading-relaxed">
-                                        {profileData?.bio || 'Establishing a professional presence. No bio provided yet.'}
-                                    </p>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8 p-6 bg-slate-50 rounded-2xl">
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-2 bg-white rounded-lg shadow-sm">
-                                                <Phone className="h-4 w-4 text-brand-primary" />
-                                            </div>
-                                            <div>
-                                                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Hotline</p>
-                                                <p className="text-sm font-bold text-slate-700">{profileData?.phone || 'N/A'}</p>
-                                            </div>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="p-2 bg-white rounded-lg shadow-sm">
-                                                <span className="material-symbols-outlined text-[18px] text-brand-primary">share</span>
-                                            </div>
-                                            <div className="flex gap-3">
-                                                {profileData?.github && <a href={`https://${profileData.github}`} target="_blank" className="text-xs font-bold text-slate-500 hover:text-brand-primary transition-colors">GITHUB</a>}
-                                                {profileData?.linkedin && <a href={`https://${profileData.linkedin}`} target="_blank" className="text-xs font-bold text-slate-500 hover:text-brand-primary transition-colors">LINKEDIN</a>}
-                                                {!profileData?.github && !profileData?.linkedin && <p className="text-sm font-bold text-slate-400 italic">No social links</p>}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                        <>
+                            <Section title="About Me" subtitle="Saved student information and internship direction." icon={FileText}><div className="grid gap-4"><CardValue title="Bio" value={profile.bio} empty="No bio added yet" /><CardValue title="Career Objective" value={profile.careerObjective} empty="No career objective added yet" /><CardValue title="Internship Interests" value={profile.internshipInterests} empty="No internship interests added yet" /></div></Section>
+                            <Section title="Contact & Social Links" subtitle="Professional links and direct contact details." icon={MapPin}><div className="grid gap-4 md:grid-cols-2"><CardValue title="Phone Number" value={profile.phone} empty="No phone number added yet" /><CardValue title="Email" value={profile.email} /><CardValue title="LinkedIn" value={profile.socialLinks?.linkedin} empty="No LinkedIn URL added yet" /><CardValue title="GitHub" value={profile.socialLinks?.github} empty="No GitHub URL added yet" /><CardValue title="Portfolio" value={profile.socialLinks?.portfolio} empty="No portfolio URL added yet" /></div></Section>
+                            <Section title="Skills" subtitle="Technical, soft, and tool-based skills." icon={Upload}><div className="space-y-4">{[['Technical Skills', profile.technicalSkills], ['Soft Skills', profile.softSkills], ['Tools / Technologies', profile.tools]].map(([title, items]) => (<div key={title}><p className={label}>{title}</p><div className="mt-3 flex flex-wrap gap-2">{items?.length ? items.map((item) => <span key={`${title}-${item}`} className="rounded-full bg-teal-50 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-teal-700">{item}</span>) : <p className="text-sm font-medium text-slate-500">No skills added yet</p>}</div></div>))}</div></Section>
+                            <Section title="Education" subtitle="Academic history saved on your profile." icon={GraduationCap}><div className="space-y-4">{profile.education?.length ? profile.education.map((item, index) => (<div key={index} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><h3 className="text-lg font-black text-slate-900">{item.degree || 'No degree added yet'}</h3><p className="mt-2 text-sm font-semibold text-teal-700">{item.universityName || 'No university added yet'}</p><div className="mt-4 grid gap-3 md:grid-cols-2"><CardValue title="Department" value={item.department} /><CardValue title="Timeline" value={[item.startYear, item.endYear].filter(Boolean).join(' - ')} empty="No dates added yet" /><CardValue title="GPA" value={item.gpa} empty="No GPA added yet" /></div></div>)) : <p className="text-sm font-medium text-slate-500">No education details added yet</p>}</div></Section>
+                            <Section title="Projects / Experience" subtitle="Saved projects, technologies, and experience notes." icon={FileText}><div className="space-y-4">{profile.projects?.length ? profile.projects.map((item, index) => (<div key={index} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><h3 className="text-lg font-black text-slate-900">{item.title || 'No project title added yet'}</h3><p className="mt-3 text-sm leading-7 text-slate-600">{item.description || 'No project description added yet'}</p><div className="mt-4 flex flex-wrap gap-2">{item.technologies?.length ? item.technologies.map((tech) => <span key={`${item.title}-${tech}`} className="rounded-full bg-slate-900 px-3 py-2 text-xs font-black uppercase tracking-[0.12em] text-white">{tech}</span>) : <p className="text-sm font-medium text-slate-500">No technologies added yet</p>}</div><div className="mt-4"><CardValue title="Internship Experience" value={item.experience} empty="No internship experience added yet" /></div></div>)) : <p className="text-sm font-medium text-slate-500">No projects or experience added yet</p>}</div></Section>
+                        </>
                     )}
                 </div>
 
-                {/* Sidebar area */}
                 <div className="space-y-8">
-                    {/* Skills Card */}
-                    <Card className="rounded-[32px] border-slate-100 overflow-hidden shadow-sm">
-                        <CardHeader className="p-8 pb-4">
-                            <CardTitle className="text-lg font-black uppercase tracking-tight">Expertise Nodes</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-8 pt-0 space-y-6">
-                            {editing && (
-                                <div className="flex gap-2">
-                                    <Input 
-                                        placeholder="Add Skill..."
-                                        value={newSkill}
-                                        onChange={(e) => setNewSkill(e.target.value)}
-                                        onKeyPress={(e) => e.key === 'Enter' && addSkill()}
-                                        className="rounded-xl bg-slate-50 border-none"
-                                    />
-                                    <Button onClick={addSkill} size="icon" className="bg-brand-primary rounded-xl shrink-0"><Plus className="h-4 w-4" /></Button>
-                                </div>
-                            )}
-                            <div className="flex flex-wrap gap-2">
-                                {(editing ? formData.skills : profileData?.skills)?.map(skill => (
-                                    <Badge key={skill} className="bg-slate-100 hover:bg-slate-200 text-slate-600 border-none rounded-lg px-3 py-1.5 flex items-center gap-2">
-                                        {skill}
-                                        {editing && <button onClick={() => removeSkill(skill)}><X className="h-3 w-3" /></button>}
-                                    </Badge>
-                                ))}
-                                {(!editing && !profileData?.skills?.length) && <p className="text-sm font-medium text-slate-400 italic">No skills cataloged yet.</p>}
-                            </div>
-                        </CardContent>
-                    </Card>
+                    <Section title="Documents" subtitle="Resume, certificates, and supporting documents." icon={Upload}>
+                        <div className="space-y-4">
+                            <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>Resume / CV</p><p className="mt-2 text-sm font-semibold text-slate-700">{profile.cvFileName || 'No resume uploaded yet'}</p>{profile.cvPath && <a href={resolveAssetUrl(profile.cvPath)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-teal-700 hover:underline"><FileText className="h-4 w-4" />View Resume</a>}</div>
+                            {[['Certificates', profile.certificates], ['Other Supporting Documents', profile.supportingDocuments]].map(([title, items]) => (<div key={title} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>{title}</p><div className="mt-3 space-y-2">{items?.length ? items.map((doc, index) => <a key={index} href={resolveAssetUrl(doc.url)} target="_blank" rel="noreferrer" className="block text-sm font-semibold text-slate-700 hover:text-teal-700">{doc.name || `${title} ${index + 1}`}</a>) : <p className="text-sm font-medium text-slate-500">{`No ${title.toLowerCase()} uploaded yet`}</p>}</div></div>))}
+                        </div>
+                    </Section>
 
-                    {/* CV Document Card */}
-                    <Card className="rounded-[32px] border-slate-100 overflow-hidden shadow-sm bg-slate-900 text-white">
-                        <CardHeader className="p-8 pb-4">
-                            <CardTitle className="text-lg font-black uppercase tracking-tight">Professional CV</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-8 pt-0 space-y-6">
-                            <div className="p-6 bg-white/5 border border-white/10 rounded-2xl text-center space-y-4">
-                                <div className="w-12 h-12 bg-brand-primary/20 rounded-xl flex items-center justify-center mx-auto">
-                                    <FileText className="h-6 w-6 text-brand-primary" />
-                                </div>
-                                <div>
-                                    <p className="text-xs font-bold text-white/80 line-clamp-1">{profileData?.cv || 'NO DOC ATTACHED'}</p>
-                                    <p className="text-[10px] text-white/40 uppercase tracking-widest mt-1">Status: Verified</p>
-                                </div>
-                                <label className="block w-full">
-                                    <div className="w-full py-3 bg-white text-slate-900 rounded-xl text-[10px] font-black uppercase tracking-widest cursor-pointer hover:bg-brand-primary hover:text-white transition-all">
-                                        Update Document
+                    {profile.role === 'intern' && (
+                        <Section title="Application Messages" subtitle="Accepted confirmations and HR responses." icon={BellRing}>
+                            <div className="space-y-4">
+                                {messages.length ? messages.map((item) => (
+                                    <div key={item._id} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
+                                        <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                                <h3 className="text-lg font-black text-slate-900">{item.jobTitle || item.internshipTitle || item.internshipId?.title}</h3>
+                                                <p className="mt-2 text-xs font-black uppercase tracking-[0.16em] text-teal-700">{item.companyName || item.internshipId?.companyName}</p>
+                                            </div>
+                                            <span className={`rounded-full px-3 py-2 text-[10px] font-black uppercase tracking-[0.14em] ${item.status === 'accepted' || item.status === 'hired' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}`}>{item.status}</span>
+                                        </div>
+                                        <p className="mt-4 text-sm leading-7 text-slate-600">{item.hrResponseMessage}</p>
                                     </div>
-                                    <input type="file" className="hidden" accept=".pdf" onChange={handleCVUpload} />
-                                </label>
+                                )) : <p className="text-sm font-medium text-slate-500">No messages yet. Once companies respond to your applications, updates will appear here.</p>}
                             </div>
-                            {profileData?.cv && (
-                                <a 
-                                    href={`http://localhost:5000/${profileData.cv}`} 
-                                    target="_blank" 
-                                    className="flex items-center justify-center gap-2 text-xs font-bold text-brand-primary hover:underline"
-                                >
-                                    <Upload className="h-3.5 w-3.5" /> View Current Document
-                                </a>
-                            )}
-                        </CardContent>
-                    </Card>
+                        </Section>
+                    )}
                 </div>
             </div>
         </div>

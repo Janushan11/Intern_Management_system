@@ -8,6 +8,8 @@ dist/
 build/
 client/dist/
 server/dist/
+client/build/
+server/build/
 
 # env files
 .env
@@ -17,15 +19,23 @@ server/dist/
 .env.production.local
 
 # logs
+*.log
+*.out
+*.err
+*.out.log
+*.err.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# OS / editor files
-.DS_Store
-Thumbs.db
+# editor files
 .vscode/
 .idea/
 
+# OS files
+.DS_Store
+Thumbs.db
+
 # generated files
 *.map
+server/uploads/
