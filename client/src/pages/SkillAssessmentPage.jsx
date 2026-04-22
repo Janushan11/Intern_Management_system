@@ -7,10 +7,15 @@ import { Badge } from '../components/ui/badge';
 import { Switch } from '../components/ui/switch';
 import { Award, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { saveAssessmentResult, getMyAssessmentHistory, getAssessmentAiRecommendations } from '../services/api';
+import {
+  saveAssessmentResult,
+  getMyAssessmentHistory,
+  getAssessmentAiRecommendations,
+  generateAssessmentQuiz,
+} from '../services/api';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 
-const QUIZ_QUESTION_COUNT = 5;
+const QUIZ_QUESTION_COUNT = 10;
 const QUIZ_TIME_SECONDS = 300;
 const PASS_PERCENT = 60;
 
@@ -606,10 +611,10 @@ export default function SkillAssessmentPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [completed, setCompleted] = useState(false);
-  const [usedQuestions, setUsedQuestions] = useState({});
   const [enableTimer, setEnableTimer] = useState(false);
   const [timeLeft, setTimeLeft] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [loadingAiInsights, setLoadingAiInsights] = useState(false);
   const [aiInsights, setAiInsights] = useState(null);
@@ -679,28 +684,58 @@ export default function SkillAssessmentPage() {
 
   const currentQuestion = quizQuestions[currentIndex];
 
-  const initializeQuiz = (role, nextDifficulty) => {
-    const pool = QUESTION_BANK[role].filter((question) => question.difficulty === nextDifficulty);
-    const key = `${role}:${nextDifficulty}`;
-    const used = new Set(usedQuestions[key] ?? []);
-    const available = pool.filter((question) => !used.has(question.id));
-    const canUseAvailable = available.length >= QUIZ_QUESTION_COUNT;
-    const selectionPool = canUseAvailable ? available : pool;
-    const selected = shuffleArray(selectionPool).slice(0, QUIZ_QUESTION_COUNT);
-    const newUsed = canUseAvailable
-      ? [...used, ...selected.map((question) => question.id)]
-      : selected.map((question) => question.id);
+  const buildLocalFallbackQuiz = (role, nextDifficulty) => {
+    const roleQuestions = shuffleArray(QUESTION_BANK[role] || []);
+    if (!roleQuestions.length) {
+      return [];
+    }
 
-    setUsedQuestions((prev) => ({
-      ...prev,
-      [key]: newUsed,
-    }));
-    setQuizQuestions(selected);
+    const selected = [];
+    for (let i = 0; i < QUIZ_QUESTION_COUNT; i += 1) {
+      const baseQuestion = roleQuestions[i % roleQuestions.length];
+      selected.push({
+        ...baseQuestion,
+        id: `${baseQuestion.id}-fallback-${i}`,
+        difficulty: nextDifficulty,
+      });
+    }
+
+    return selected;
+  };
+
+  const initializeQuiz = async (role, nextDifficulty) => {
+    setLoadingQuiz(true);
+    setCompleted(false);
     setCurrentIndex(0);
     setAnswers({});
-    setCompleted(false);
     setDifficulty(nextDifficulty);
-    setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+
+    try {
+      const { data } = await generateAssessmentQuiz({
+        role,
+        difficulty: nextDifficulty,
+        count: QUIZ_QUESTION_COUNT,
+      });
+
+      const generatedQuestions = Array.isArray(data?.questions) ? data.questions : [];
+      if (generatedQuestions.length < QUIZ_QUESTION_COUNT) {
+        throw new Error('Insufficient questions generated');
+      }
+
+      setQuizQuestions(generatedQuestions.slice(0, QUIZ_QUESTION_COUNT));
+      setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+    } catch (error) {
+      console.error('Failed to generate quiz:', error);
+      const fallbackQuestions = buildLocalFallbackQuiz(role, nextDifficulty);
+      if (!fallbackQuestions.length) {
+        notifyError('No questions are available for this role right now.', 'Quiz unavailable');
+      }
+      setQuizQuestions(fallbackQuestions);
+      setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+      notifyWarning('Using fallback questions because AI quiz generation is unavailable.', 'AI quiz unavailable');
+    } finally {
+      setLoadingQuiz(false);
+    }
   };
 
   const startRole = (role) => {
@@ -1006,7 +1041,16 @@ export default function SkillAssessmentPage() {
           </div>
         )}
 
-        {selectedRole && !completed && currentQuestion && (
+        {selectedRole && !completed && loadingQuiz && (
+          <Card className="mt-8 rounded-2xl border-slate-200 bg-white/95">
+            <CardContent className="flex items-center justify-center gap-3 py-10 text-slate-600">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Generating a fresh {QUIZ_QUESTION_COUNT}-question quiz for {currentRoleLabel}...
+            </CardContent>
+          </Card>
+        )}
+
+        {selectedRole && !completed && !loadingQuiz && currentQuestion && (
           <Card className="mt-8 overflow-hidden rounded-2xl border-slate-200 bg-white/95">
             <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-emerald-50/60">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
