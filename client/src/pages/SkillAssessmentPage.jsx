@@ -637,6 +637,7 @@ export default function SkillAssessmentPage() {
   const [loadingAiInsights, setLoadingAiInsights] = useState(false);
   const [aiInsights, setAiInsights] = useState(null);
   const [aiError, setAiError] = useState('');
+  const [quizHistoryByRole, setQuizHistoryByRole] = useState({});
 
   const [progressByRole, setProgressByRole] = useState(() => {
     return ROLE_DEFS.reduce((acc, role) => {
@@ -722,6 +723,7 @@ export default function SkillAssessmentPage() {
   };
 
   const initializeQuiz = async (role, nextDifficulty) => {
+    const recentQuestions = (quizHistoryByRole[role] || []).slice(-12);
     setLoadingQuiz(true);
     setCompleted(false);
     setCurrentIndex(0);
@@ -733,6 +735,8 @@ export default function SkillAssessmentPage() {
         role,
         difficulty: nextDifficulty,
         count: QUIZ_QUESTION_COUNT,
+        seed: `${role}-${nextDifficulty}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        avoidQuestions: recentQuestions,
       });
 
       const generatedQuestions = Array.isArray(data?.questions) ? data.questions : [];
@@ -741,6 +745,14 @@ export default function SkillAssessmentPage() {
       }
 
       setQuizQuestions(generatedQuestions.slice(0, QUIZ_QUESTION_COUNT));
+      setQuizHistoryByRole((prev) => {
+        const current = prev[role] || [];
+        const next = [...current, ...generatedQuestions.map((question) => question.question)].slice(-40);
+        return {
+          ...prev,
+          [role]: next,
+        };
+      });
       setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
     } catch (error) {
       console.error('Failed to generate quiz:', error);
@@ -749,6 +761,14 @@ export default function SkillAssessmentPage() {
         notifyError('No questions are available for this role right now.', 'Quiz unavailable');
       }
       setQuizQuestions(fallbackQuestions);
+      setQuizHistoryByRole((prev) => {
+        const current = prev[role] || [];
+        const next = [...current, ...fallbackQuestions.map((question) => question.question)].slice(-40);
+        return {
+          ...prev,
+          [role]: next,
+        };
+      });
       setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
       notifyWarning('Using fallback questions because AI quiz generation is unavailable.', 'AI quiz unavailable');
     } finally {

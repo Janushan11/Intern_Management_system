@@ -120,6 +120,10 @@ const generateQuizByRole = async (req, res) => {
         const role = String(req.body.role || '').trim();
         const difficulty = String(req.body.difficulty || 'easy').trim();
         const count = Number(req.body.count || 10);
+        const seed = String(req.body.seed || '').trim();
+        const avoidQuestions = Array.isArray(req.body.avoidQuestions)
+            ? req.body.avoidQuestions
+            : [];
 
         if (!role || !ROLE_LABELS[role]) {
             return res.status(400).json({ message: 'Valid assessment role is required' });
@@ -129,6 +133,8 @@ const generateQuizByRole = async (req, res) => {
             role,
             difficulty,
             count,
+            seed: seed || `${Date.now()}-${req.user?._id || 'anon'}`,
+            avoidQuestions,
         });
 
         return res.status(200).json({
