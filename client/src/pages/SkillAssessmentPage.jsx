@@ -539,6 +539,24 @@ const RECOMMENDATIONS = {
   'Threat Modeling': 'Apply STRIDE to a sample architecture.',
 };
 
+const WEAK_EXPLANATIONS = {
+  'Web Security': {
+    explanation: 'You are likely missing key threat patterns like XSS/CSRF and token exposure risks.',
+    impact: 'This can make user sessions and sensitive data vulnerable in real-world applications.',
+    nextAction: 'Review secure headers, cookie strategy, and common frontend security attack vectors.',
+  },
+  Routing: {
+    explanation: 'Your answers suggest weak understanding of route hierarchy and guarded navigation flows.',
+    impact: 'Incorrect routing leads to broken user journeys and inconsistent application behavior.',
+    nextAction: 'Practice nested routes, protected routes, and deep-link handling in a sample app.',
+  },
+  'React Hooks': {
+    explanation: 'There may be confusion around dependencies, side effects, and memoization behavior.',
+    impact: 'This often causes stale state bugs, unnecessary rerenders, and unstable UI performance.',
+    nextAction: 'Refactor one feature with useEffect/useMemo/useCallback and validate dependency arrays.',
+  },
+};
+
 const formatTime = (seconds) => {
   const minutes = Math.floor(seconds / 60);
   const remaining = seconds % 60;
@@ -909,6 +927,39 @@ export default function SkillAssessmentPage() {
   const currentProgress = selectedRole ? progressByRole[selectedRole] : null;
   const weakTags = currentProgress ? getTopTags(currentProgress.tagStats, 'weak') : [];
   const strongTags = currentProgress ? getTopTags(currentProgress.tagStats, 'strong') : [];
+  const weakAreaInsights = useMemo(() => {
+    const aiWeakMap = Array.isArray(aiInsights?.weakAreaInsights)
+      ? aiInsights.weakAreaInsights.reduce((acc, item) => {
+          const topic = String(item?.topic || '').trim();
+          if (!topic) {
+            return acc;
+          }
+
+          acc[topic] = {
+            explanation: String(item?.explanation || '').trim(),
+            impact: String(item?.impact || '').trim(),
+            nextAction: String(item?.nextAction || '').trim(),
+          };
+          return acc;
+        }, {})
+      : {};
+
+    return weakTags.map((tag) => {
+      const aiValue = aiWeakMap[tag];
+      const fallback = WEAK_EXPLANATIONS[tag] || {
+        explanation: `Assessment signals indicate weaker confidence in ${tag}.`,
+        impact: `This can reduce your speed and quality when ${tag}-related tasks are assigned.`,
+        nextAction: `Complete one focused practice exercise and reattempt a ${tag} quiz section.`,
+      };
+
+      return {
+        topic: tag,
+        explanation: aiValue?.explanation || fallback.explanation,
+        impact: aiValue?.impact || fallback.impact,
+        nextAction: aiValue?.nextAction || fallback.nextAction,
+      };
+    });
+  }, [weakTags, aiInsights?.weakAreaInsights]);
   const weakTagsSignature = weakTags.join('|');
   const strongTagsSignature = strongTags.join('|');
 
@@ -1153,14 +1204,19 @@ export default function SkillAssessmentPage() {
               <Card className="rounded-2xl border-slate-200 bg-white/95">
                 <CardHeader>
                   <CardTitle className="font-black text-slate-900">Skill Gap Analysis</CardTitle>
-                  <CardDescription>Based on incorrect answers and topic tags</CardDescription>
+                  <CardDescription>AI explains why each weak area matters and what to improve next</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {weakTags.length ? (
-                    weakTags.map((tag) => (
-                      <div key={tag} className="flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/60 p-3">
-                        <XCircle className="h-5 w-5 text-rose-600" />
-                        <span className="text-sm font-semibold text-slate-700">Weak in {tag}</span>
+                  {weakAreaInsights.length ? (
+                    weakAreaInsights.map((item) => (
+                      <div key={item.topic} className="rounded-lg border border-rose-200 bg-rose-50/60 p-3">
+                        <div className="flex items-center gap-2">
+                          <XCircle className="h-5 w-5 text-rose-600" />
+                          <span className="text-sm font-semibold text-slate-700">Weak in {item.topic}</span>
+                        </div>
+                        <p className="mt-2 text-xs font-medium text-slate-600">Why: {item.explanation}</p>
+                        <p className="mt-1 text-xs font-medium text-slate-600">Impact: {item.impact}</p>
+                        <p className="mt-1 text-xs font-semibold text-rose-700">Next: {item.nextAction}</p>
                       </div>
                     ))
                   ) : (
