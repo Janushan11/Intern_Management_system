@@ -188,6 +188,7 @@ export const submitContactForm = (data) => API.post('/contact', data);
 // Assessments
 export const saveAssessmentResult = (data) => API.post('/assessments', data);
 export const getMyAssessmentHistory = () => API.get('/assessments/my-history');
+export const getAssessmentAiRecommendations = (data) => API.post('/assessments/ai-recommendations', data);
 
 // Applications
 export const applyForInternship = (data) => API.post('/applications', data);
