@@ -1,7 +1,8 @@
-require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
+const dotenv = require('dotenv');
 const authRoutes = require('./routes/authRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const hrRoutes = require('./routes/hrRoutes');
@@ -21,15 +22,31 @@ const seedRoles = require('./utils/seedRoles');
 const seedFeatureFlags = require('./utils/seedFeatureFlags');
 const connectDB = require('./config/db');
 
+const envCandidates = [
+    path.resolve(__dirname, '.env'),
+    path.resolve(__dirname, '..', '.env')
+];
+
+for (const envPath of envCandidates) {
+    if (fs.existsSync(envPath)) {
+        dotenv.config({ path: envPath });
+        break;
+    }
+}
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 if (!process.env.MONGODB_URI) {
-    throw new Error('Missing MONGODB_URI in server environment');
+    throw new Error(
+        'Missing MONGODB_URI. Create server/.env from server/.env.example and set MONGODB_URI.'
+    );
 }
 
 if (!process.env.JWT_SECRET) {
-    throw new Error('Missing JWT_SECRET in server environment');
+    throw new Error(
+        'Missing JWT_SECRET. Create server/.env from server/.env.example and set JWT_SECRET.'
+    );
 }
 
 app.use(cors());

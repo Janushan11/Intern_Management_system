@@ -7,10 +7,15 @@ import { Badge } from '../components/ui/badge';
 import { Switch } from '../components/ui/switch';
 import { Award, CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { saveAssessmentResult, getMyAssessmentHistory } from '../services/api';
+import {
+  saveAssessmentResult,
+  getMyAssessmentHistory,
+  getAssessmentAiRecommendations,
+  generateAssessmentQuiz,
+} from '../services/api';
 import { notifyError, notifySuccess, notifyWarning } from '../utils/toast';
 
-const QUIZ_QUESTION_COUNT = 5;
+const QUIZ_QUESTION_COUNT = 10;
 const QUIZ_TIME_SECONDS = 300;
 const PASS_PERCENT = 60;
 
@@ -22,8 +27,8 @@ const ROLE_DEFS = [
   },
   {
     key: 'software',
-    label: 'Software Engineering',
-    description: 'Design, architecture, and development fundamentals.',
+    label: 'Backend Developer',
+    description: 'API design, architecture, and backend development fundamentals.',
   },
   {
     key: 'ai',
@@ -32,13 +37,13 @@ const ROLE_DEFS = [
   },
   {
     key: 'web',
-    label: 'Web Development',
-    description: 'Frontend, backend, and web performance skills.',
+    label: 'Frontend Developer',
+    description: 'UI engineering, React foundations, and web performance skills.',
   },
   {
     key: 'data',
-    label: 'Data Science',
-    description: 'Analytics, statistics, and data tooling mastery.',
+    label: 'Data Analyst',
+    description: 'Analytics, SQL, statistics, and data tooling mastery.',
   },
 ];
 
@@ -534,6 +539,24 @@ const RECOMMENDATIONS = {
   'Threat Modeling': 'Apply STRIDE to a sample architecture.',
 };
 
+const WEAK_EXPLANATIONS = {
+  'Web Security': {
+    explanation: 'You are likely missing key threat patterns like XSS/CSRF and token exposure risks.',
+    impact: 'This can make user sessions and sensitive data vulnerable in real-world applications.',
+    nextAction: 'Review secure headers, cookie strategy, and common frontend security attack vectors.',
+  },
+  Routing: {
+    explanation: 'Your answers suggest weak understanding of route hierarchy and guarded navigation flows.',
+    impact: 'Incorrect routing leads to broken user journeys and inconsistent application behavior.',
+    nextAction: 'Practice nested routes, protected routes, and deep-link handling in a sample app.',
+  },
+  'React Hooks': {
+    explanation: 'There may be confusion around dependencies, side effects, and memoization behavior.',
+    impact: 'This often causes stale state bugs, unnecessary rerenders, and unstable UI performance.',
+    nextAction: 'Refactor one feature with useEffect/useMemo/useCallback and validate dependency arrays.',
+  },
+};
+
 const formatTime = (seconds) => {
   const minutes = Math.floor(seconds / 60);
   const remaining = seconds % 60;
@@ -606,11 +629,15 @@ export default function SkillAssessmentPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [completed, setCompleted] = useState(false);
-  const [usedQuestions, setUsedQuestions] = useState({});
   const [enableTimer, setEnableTimer] = useState(false);
   const [timeLeft, setTimeLeft] = useState(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [loadingQuiz, setLoadingQuiz] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [loadingAiInsights, setLoadingAiInsights] = useState(false);
+  const [aiInsights, setAiInsights] = useState(null);
+  const [aiError, setAiError] = useState('');
+  const [quizHistoryByRole, setQuizHistoryByRole] = useState({});
 
   const [progressByRole, setProgressByRole] = useState(() => {
     return ROLE_DEFS.reduce((acc, role) => {
@@ -676,28 +703,77 @@ export default function SkillAssessmentPage() {
 
   const currentQuestion = quizQuestions[currentIndex];
 
-  const initializeQuiz = (role, nextDifficulty) => {
-    const pool = QUESTION_BANK[role].filter((question) => question.difficulty === nextDifficulty);
-    const key = `${role}:${nextDifficulty}`;
-    const used = new Set(usedQuestions[key] ?? []);
-    const available = pool.filter((question) => !used.has(question.id));
-    const canUseAvailable = available.length >= QUIZ_QUESTION_COUNT;
-    const selectionPool = canUseAvailable ? available : pool;
-    const selected = shuffleArray(selectionPool).slice(0, QUIZ_QUESTION_COUNT);
-    const newUsed = canUseAvailable
-      ? [...used, ...selected.map((question) => question.id)]
-      : selected.map((question) => question.id);
+  const buildLocalFallbackQuiz = (role, nextDifficulty) => {
+    const roleQuestions = shuffleArray(QUESTION_BANK[role] || []);
+    if (!roleQuestions.length) {
+      return [];
+    }
 
-    setUsedQuestions((prev) => ({
-      ...prev,
-      [key]: newUsed,
-    }));
-    setQuizQuestions(selected);
+    const selected = [];
+    for (let i = 0; i < QUIZ_QUESTION_COUNT; i += 1) {
+      const baseQuestion = roleQuestions[i % roleQuestions.length];
+      selected.push({
+        ...baseQuestion,
+        id: `${baseQuestion.id}-fallback-${i}`,
+        difficulty: nextDifficulty,
+      });
+    }
+
+    return selected;
+  };
+
+  const initializeQuiz = async (role, nextDifficulty) => {
+    const recentQuestions = (quizHistoryByRole[role] || []).slice(-12);
+    setLoadingQuiz(true);
+    setCompleted(false);
     setCurrentIndex(0);
     setAnswers({});
-    setCompleted(false);
     setDifficulty(nextDifficulty);
-    setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+
+    try {
+      const { data } = await generateAssessmentQuiz({
+        role,
+        difficulty: nextDifficulty,
+        count: QUIZ_QUESTION_COUNT,
+        seed: `${role}-${nextDifficulty}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        avoidQuestions: recentQuestions,
+      });
+
+      const generatedQuestions = Array.isArray(data?.questions) ? data.questions : [];
+      if (generatedQuestions.length < QUIZ_QUESTION_COUNT) {
+        throw new Error('Insufficient questions generated');
+      }
+
+      setQuizQuestions(generatedQuestions.slice(0, QUIZ_QUESTION_COUNT));
+      setQuizHistoryByRole((prev) => {
+        const current = prev[role] || [];
+        const next = [...current, ...generatedQuestions.map((question) => question.question)].slice(-40);
+        return {
+          ...prev,
+          [role]: next,
+        };
+      });
+      setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+    } catch (error) {
+      console.error('Failed to generate quiz:', error);
+      const fallbackQuestions = buildLocalFallbackQuiz(role, nextDifficulty);
+      if (!fallbackQuestions.length) {
+        notifyError('No questions are available for this role right now.', 'Quiz unavailable');
+      }
+      setQuizQuestions(fallbackQuestions);
+      setQuizHistoryByRole((prev) => {
+        const current = prev[role] || [];
+        const next = [...current, ...fallbackQuestions.map((question) => question.question)].slice(-40);
+        return {
+          ...prev,
+          [role]: next,
+        };
+      });
+      setTimeLeft(enableTimer ? QUIZ_TIME_SECONDS : null);
+      notifyWarning('Using fallback questions because AI quiz generation is unavailable.', 'AI quiz unavailable');
+    } finally {
+      setLoadingQuiz(false);
+    }
   };
 
   const startRole = (role) => {
@@ -836,6 +912,8 @@ export default function SkillAssessmentPage() {
       return;
     }
     const nextDifficulty = getNextDifficulty(difficulty);
+    setAiInsights(null);
+    setAiError('');
     initializeQuiz(selectedRole, nextDifficulty);
   };
 
@@ -845,6 +923,8 @@ export default function SkillAssessmentPage() {
     setQuizQuestions([]);
     setCurrentIndex(0);
     setAnswers({});
+    setAiInsights(null);
+    setAiError('');
   };
 
   const scoreSummary = useMemo(() => {
@@ -867,33 +947,107 @@ export default function SkillAssessmentPage() {
   const currentProgress = selectedRole ? progressByRole[selectedRole] : null;
   const weakTags = currentProgress ? getTopTags(currentProgress.tagStats, 'weak') : [];
   const strongTags = currentProgress ? getTopTags(currentProgress.tagStats, 'strong') : [];
+  const weakAreaInsights = useMemo(() => {
+    const aiWeakMap = Array.isArray(aiInsights?.weakAreaInsights)
+      ? aiInsights.weakAreaInsights.reduce((acc, item) => {
+          const topic = String(item?.topic || '').trim();
+          if (!topic) {
+            return acc;
+          }
+
+          acc[topic] = {
+            explanation: String(item?.explanation || '').trim(),
+            impact: String(item?.impact || '').trim(),
+            nextAction: String(item?.nextAction || '').trim(),
+          };
+          return acc;
+        }, {})
+      : {};
+
+    return weakTags.map((tag) => {
+      const aiValue = aiWeakMap[tag];
+      const fallback = WEAK_EXPLANATIONS[tag] || {
+        explanation: `Assessment signals indicate weaker confidence in ${tag}.`,
+        impact: `This can reduce your speed and quality when ${tag}-related tasks are assigned.`,
+        nextAction: `Complete one focused practice exercise and reattempt a ${tag} quiz section.`,
+      };
+
+      return {
+        topic: tag,
+        explanation: aiValue?.explanation || fallback.explanation,
+        impact: aiValue?.impact || fallback.impact,
+        nextAction: aiValue?.nextAction || fallback.nextAction,
+      };
+    });
+  }, [weakTags, aiInsights?.weakAreaInsights]);
+  const weakTagsSignature = weakTags.join('|');
+  const strongTagsSignature = strongTags.join('|');
+
+  useEffect(() => {
+    if (!selectedRole || !completed || !scoreSummary || !currentProgress) {
+      return;
+    }
+
+    const loadAiInsights = async () => {
+      setLoadingAiInsights(true);
+      setAiError('');
+
+      try {
+        const { data } = await getAssessmentAiRecommendations({
+          role: selectedRole,
+          scorePercent: scoreSummary.percent,
+          weakTags,
+          strongTags,
+        });
+        setAiInsights(data || null);
+      } catch (error) {
+        console.error('Failed to fetch AI recommendations:', error);
+        setAiError('AI recommendations are temporarily unavailable. Showing local recommendations.');
+        setAiInsights(null);
+      } finally {
+        setLoadingAiInsights(false);
+      }
+    };
+
+    loadAiInsights();
+  }, [selectedRole, completed, scoreSummary?.percent, weakTagsSignature, strongTagsSignature]);
 
   return (
-    <div className="py-12">
-      <div className="container mx-auto px-4 max-w-5xl">
-        <div className="mb-10 text-center">
-          <h1 className="text-4xl font-bold text-[#1F2A37] mb-2">Skill Assessment</h1>
-          <p className="text-xl text-[#5B667A]">
-            Role-based quizzes with adaptive difficulty and instant analytics
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top_left,#d1fae5_0,#f8fafc_45%,#e2e8f0_100%)] py-10 sm:py-14">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        <div className="relative overflow-hidden rounded-3xl border border-white/70 bg-white/85 p-6 shadow-[0_20px_70px_-35px_rgba(15,23,42,0.35)] backdrop-blur md:p-10">
+          <div className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-emerald-200/50 blur-3xl" />
+          <div className="pointer-events-none absolute -left-20 bottom-0 h-44 w-44 rounded-full bg-cyan-200/50 blur-3xl" />
+          <p className="text-xs font-black uppercase tracking-[0.35em] text-emerald-600">Assessment Hub</p>
+          <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-900 sm:text-5xl">Skill Assessment</h1>
+          <p className="mt-3 max-w-3xl text-sm font-medium text-slate-600 sm:text-lg">
+            Domain-based and role-based quizzes with instant scoring, weak-area detection, and AI-generated learning recommendations.
           </p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Badge className="bg-emerald-600/95 px-3 py-1 text-white">Real-Time Feedback</Badge>
+            <Badge className="bg-slate-900/95 px-3 py-1 text-white">Role-Based Paths</Badge>
+            <Badge className="bg-cyan-600/95 px-3 py-1 text-white">AI Assist</Badge>
+          </div>
         </div>
 
         {!selectedRole && (
-          <div className="space-y-10">
-            <div className="grid gap-6 md:grid-cols-2">
+          <div className="mt-8 space-y-8">
+            <div className="grid gap-5 md:grid-cols-2">
               {ROLE_DEFS.map((role) => (
-                <Card key={role.key} className="border-[#E2E8F0]">
-                  <CardHeader>
-                    <CardTitle className="text-2xl">{role.label}</CardTitle>
-                    <CardDescription>{role.description}</CardDescription>
+                <Card
+                  key={role.key}
+                  className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white/90 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="absolute right-0 top-0 h-24 w-24 translate-x-8 -translate-y-8 rounded-full bg-emerald-100/70" />
+                  <CardHeader className="relative">
+                    <CardTitle className="text-2xl font-black text-slate-900">{role.label}</CardTitle>
+                    <CardDescription className="text-sm text-slate-600">{role.description}</CardDescription>
                   </CardHeader>
-                  <CardContent className="flex items-center justify-between">
-                    <div className="text-sm text-[#5B667A]">
-                      Question bank with easy, medium, and hard levels
-                    </div>
+                  <CardContent className="relative flex items-center justify-between gap-3">
+                    <div className="text-sm font-medium text-slate-500">Easy, medium, and hard quiz levels</div>
                     <Button
                       onClick={() => startRole(role.key)}
-                      className="bg-[#18C08F] hover:bg-[#15a87c]"
+                      className="rounded-xl bg-emerald-600 px-5 font-bold hover:bg-emerald-700"
                     >
                       Start Quiz
                     </Button>
@@ -902,10 +1056,12 @@ export default function SkillAssessmentPage() {
               ))}
             </div>
 
-            <Card>
+            <Card className="rounded-2xl border-slate-200 bg-white/95">
               <CardHeader>
-                <CardTitle className="text-2xl">Progress Tracking Dashboard</CardTitle>
-                <CardDescription>Role-wise performance and skill balance</CardDescription>
+                <CardTitle className="text-2xl font-black text-slate-900">Progress Tracking Dashboard</CardTitle>
+                <CardDescription className="text-sm text-slate-600">
+                  Role-wise performance with strong and weak skill indicators
+                </CardDescription>
               </CardHeader>
               <CardContent className="grid gap-4 md:grid-cols-2">
                 {ROLE_DEFS.map((role) => {
@@ -915,27 +1071,35 @@ export default function SkillAssessmentPage() {
                     : 0;
                   const roleWeak = getTopTags(progress.tagStats, 'weak');
                   const roleStrong = getTopTags(progress.tagStats, 'strong');
+
                   return (
-                    <div key={role.key} className="rounded-xl border border-[#E2E8F0] p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="font-semibold text-[#1F2A37]">{role.label}</div>
-                        <Badge variant="outline" className="border-[#18C08F] text-[#18C08F]">
+                    <div key={role.key} className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="font-bold text-slate-900">{role.label}</p>
+                        <Badge variant="outline" className="border-emerald-500 text-emerald-700">
                           {progress.quizzesCompleted} quizzes
                         </Badge>
                       </div>
-                      <div className="mt-3 text-sm text-[#5B667A]">
-                        Average score: {avgScore}% | Points: {progress.points}
+                      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-cyan-500"
+                          style={{ width: `${Math.min(Math.max(avgScore, 0), 100)}%` }}
+                        />
                       </div>
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-3 flex items-center justify-between text-sm font-semibold text-slate-600">
+                        <span>Average score: {avgScore}%</span>
+                        <span>Points: {progress.points}</span>
+                      </div>
+                      <div className="mt-3 flex flex-wrap gap-2">
                         {(roleStrong.length ? roleStrong : ['No strong areas yet']).map((tag) => (
-                          <Badge key={`${role.key}-strong-${tag}`} className="bg-[#E8F6F1] text-[#137A5B]">
+                          <Badge key={`${role.key}-strong-${tag}`} className="bg-emerald-100 text-emerald-800">
                             {tag}
                           </Badge>
                         ))}
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {(roleWeak.length ? roleWeak : ['No weak areas yet']).map((tag) => (
-                          <Badge key={`${role.key}-weak-${tag}`} className="bg-[#FEF3F2] text-[#B42318]">
+                          <Badge key={`${role.key}-weak-${tag}`} className="bg-rose-100 text-rose-700">
                             {tag}
                           </Badge>
                         ))}
@@ -948,37 +1112,44 @@ export default function SkillAssessmentPage() {
           </div>
         )}
 
-        {selectedRole && !completed && currentQuestion && (
-          <Card>
-            <CardHeader>
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
+        {selectedRole && !completed && loadingQuiz && (
+          <Card className="mt-8 rounded-2xl border-slate-200 bg-white/95">
+            <CardContent className="flex items-center justify-center gap-3 py-10 text-slate-600">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Generating a fresh {QUIZ_QUESTION_COUNT}-question quiz for {currentRoleLabel}...
+            </CardContent>
+          </Card>
+        )}
+
+        {selectedRole && !completed && !loadingQuiz && currentQuestion && (
+          <Card className="mt-8 overflow-hidden rounded-2xl border-slate-200 bg-white/95">
+            <CardHeader className="border-b border-slate-100 bg-gradient-to-r from-slate-50 to-emerald-50/60">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <CardDescription>
-                    {currentRoleLabel} | {difficulty.toUpperCase()} | Question {currentIndex + 1} of{' '}
-                    {quizQuestions.length}
+                  <CardDescription className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                    {currentRoleLabel} | {difficulty.toUpperCase()} | Question {currentIndex + 1} of {quizQuestions.length}
                   </CardDescription>
-                  <CardTitle className="text-2xl mt-2">{currentQuestion.question}</CardTitle>
+                  <CardTitle className="mt-2 text-2xl font-black text-slate-900">{currentQuestion.question}</CardTitle>
                 </div>
-                <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-sm">
+                <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
                     <Switch checked={enableTimer} onCheckedChange={setEnableTimer} />
                     <span>Timer</span>
                   </div>
-                  {timeLeft !== null && (
-                    <Badge className="bg-[#1F2A37]">{formatTime(timeLeft)}</Badge>
-                  )}
+                  {timeLeft !== null && <Badge className="bg-slate-900 text-white">{formatTime(timeLeft)}</Badge>}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Badge className="bg-[#E8F6F1] text-[#137A5B]">{currentQuestion.type}</Badge>
+                <Badge className="bg-emerald-100 text-emerald-800">{currentQuestion.type}</Badge>
                 {currentQuestion.tags.map((tag) => (
-                  <Badge key={tag} variant="outline">
+                  <Badge key={tag} variant="outline" className="border-slate-300 text-slate-600">
                     {tag}
                   </Badge>
                 ))}
               </div>
             </CardHeader>
-            <CardContent className="space-y-6">
+
+            <CardContent className="space-y-5 p-6">
               <RadioGroup
                 value={answers[currentQuestion.id]?.toString() ?? ''}
                 onValueChange={(value) =>
@@ -988,104 +1159,171 @@ export default function SkillAssessmentPage() {
                   }))
                 }
               >
-                {currentQuestion.options.map((option, idx) => (
-                  <div key={option} className="flex items-center space-x-3 border p-4 rounded-lg">
-                    <RadioGroupItem value={idx.toString()} id={`option-${idx}`} />
-                    <Label htmlFor={`option-${idx}`} className="flex-1 cursor-pointer">
-                      {option}
-                    </Label>
-                  </div>
-                ))}
+                {currentQuestion.options.map((option, idx) => {
+                  const isSelected = answers[currentQuestion.id] === idx;
+                  return (
+                    <div
+                      key={option}
+                      className={`flex items-center gap-3 rounded-xl border p-4 transition-all ${
+                        isSelected ? 'border-emerald-500 bg-emerald-50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'
+                      }`}
+                    >
+                      <RadioGroupItem value={idx.toString()} id={`option-${idx}`} />
+                      <Label htmlFor={`option-${idx}`} className="flex-1 cursor-pointer text-sm font-semibold text-slate-700">
+                        {option}
+                      </Label>
+                    </div>
+                  );
+                })}
               </RadioGroup>
 
-              <div className="flex justify-between items-center pt-6">
-            <Button variant="outline" onClick={handlePrevious} disabled={currentIndex === 0}>
-              Previous
-            </Button>
-            <Button className="bg-[#18C08F] hover:bg-[#15a87c]" onClick={handleNext} disabled={submitting}>
-              {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : (currentIndex === quizQuestions.length - 1 ? 'Finish Quiz' : 'Next Question')}
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+              <div className="flex items-center justify-between pt-2">
+                <Button variant="outline" onClick={handlePrevious} disabled={currentIndex === 0} className="rounded-xl border-slate-300">
+                  Previous
+                </Button>
+                <Button className="rounded-xl bg-emerald-600 hover:bg-emerald-700" onClick={handleNext} disabled={submitting}>
+                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : currentIndex === quizQuestions.length - 1 ? 'Finish Quiz' : 'Next Question'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
         )}
 
         {selectedRole && completed && scoreSummary && currentProgress && (
-          <div className="space-y-8">
-            <Card>
-              <CardContent className="text-center py-12">
-                <Award className="h-20 w-20 text-[#18C08F] mx-auto mb-6" />
-                <h2 className="text-3xl font-bold text-[#1F2A37] mb-2">Assessment Complete</h2>
-                <p className="text-[#5B667A] mb-6">{currentRoleLabel} | {difficulty.toUpperCase()}</p>
-                <div className="text-5xl font-bold text-[#18C08F] mb-4">
+          <div className="mt-8 space-y-6">
+            <Card className="overflow-hidden rounded-2xl border-slate-200 bg-white">
+              <CardContent className="relative py-12 text-center">
+                <div className="pointer-events-none absolute left-1/2 top-0 h-32 w-32 -translate-x-1/2 rounded-full bg-emerald-100 blur-3xl" />
+                <Award className="mx-auto mb-5 h-20 w-20 text-emerald-600" />
+                <h2 className="text-3xl font-black text-slate-900">Assessment Complete</h2>
+                <p className="mt-1 text-sm font-semibold uppercase tracking-wide text-slate-500">
+                  {currentRoleLabel} | {difficulty.toUpperCase()}
+                </p>
+                <div className="mt-5 text-5xl font-black text-emerald-600">
                   {scoreSummary.score}/{quizQuestions.length}
                 </div>
-                <div className="text-xl text-[#1F2A37] mb-6">
+                <div className="mt-2 text-lg font-semibold text-slate-700">
                   {scoreSummary.percent}% | {scoreSummary.passed ? 'Pass' : 'Fail'}
                 </div>
-                <div className="flex flex-wrap items-center justify-center gap-4 text-sm text-[#5B667A]">
-                  <span>Total points: {currentProgress.points}</span>
-                  <span>Level: {getLevel(currentProgress.points)}</span>
+                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold text-slate-600">
+                  <span className="rounded-full bg-slate-100 px-4 py-2">Total points: {currentProgress.points}</span>
+                  <span className="rounded-full bg-slate-100 px-4 py-2">Level: {getLevel(currentProgress.points)}</span>
                 </div>
                 <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <Button
-                    onClick={handleNextQuiz}
-                    className="bg-[#18C08F] hover:bg-[#15a87c]"
-                  >
+                  <Button onClick={handleNextQuiz} className="rounded-xl bg-emerald-600 hover:bg-emerald-700">
                     Start Next Quiz
                   </Button>
-                  <Button variant="outline" onClick={handleSwitchRole}>
+                  <Button variant="outline" onClick={handleSwitchRole} className="rounded-xl border-slate-300">
                     Switch Role
                   </Button>
                 </div>
               </CardContent>
             </Card>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              <Card>
+            <div className="grid gap-5 md:grid-cols-2">
+              <Card className="rounded-2xl border-slate-200 bg-white/95">
                 <CardHeader>
-                  <CardTitle>Skill Gap Analysis</CardTitle>
-                  <CardDescription>Based on incorrect answers and topic tags</CardDescription>
+                  <CardTitle className="font-black text-slate-900">Skill Gap Analysis</CardTitle>
+                  <CardDescription>AI explains why each weak area matters and what to improve next</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {weakTags.length ? (
-                    weakTags.map((tag) => (
-                      <div key={tag} className="flex items-center gap-2">
-                        <XCircle className="h-5 w-5 text-[#B42318]" />
-                        <span className="text-[#1F2A37]">Weak in {tag}</span>
+                  {weakAreaInsights.length ? (
+                    weakAreaInsights.map((item) => (
+                      <div key={item.topic} className="rounded-lg border border-rose-200 bg-rose-50/60 p-3">
+                        <div className="flex items-center gap-2">
+                          <XCircle className="h-5 w-5 text-rose-600" />
+                          <span className="text-sm font-semibold text-slate-700">Weak in {item.topic}</span>
+                        </div>
+                        <p className="mt-2 text-xs font-medium text-slate-600">Why: {item.explanation}</p>
+                        <p className="mt-1 text-xs font-medium text-slate-600">Impact: {item.impact}</p>
+                        <p className="mt-1 text-xs font-semibold text-rose-700">Next: {item.nextAction}</p>
                       </div>
                     ))
                   ) : (
-                    <p className="text-[#5B667A]">No weak areas detected yet.</p>
+                    <p className="text-sm font-medium text-slate-500">No weak areas detected yet.</p>
                   )}
                 </CardContent>
               </Card>
 
-              <Card>
+              <Card className="rounded-2xl border-slate-200 bg-white/95">
                 <CardHeader>
-                  <CardTitle>Personalized Recommendations</CardTitle>
-                  <CardDescription>Suggested topics to study next</CardDescription>
+                  <CardTitle className="font-black text-slate-900">Personalized Recommendations</CardTitle>
+                  <CardDescription>AI-generated learning actions based on your performance</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {weakTags.length ? (
-                    weakTags.map((tag) => (
-                      <div key={tag} className="flex items-start gap-2">
-                        <CheckCircle className="h-5 w-5 text-[#18C08F] mt-0.5" />
-                        <span className="text-[#1F2A37]">
-                          {RECOMMENDATIONS[tag] ?? `Focus on ${tag} fundamentals.`}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-[#5B667A]">Keep practicing to unlock recommendations.</p>
+                  {loadingAiInsights && (
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Generating AI study recommendations...
+                    </div>
+                  )}
+
+                  {!loadingAiInsights && aiError && <p className="text-sm font-medium text-rose-700">{aiError}</p>}
+
+                  {!loadingAiInsights && aiInsights?.summary && (
+                    <p className="text-sm font-medium text-slate-700">{aiInsights.summary}</p>
+                  )}
+
+                  {!loadingAiInsights && aiInsights?.recommendations?.length
+                    ? aiInsights.recommendations.map((item, index) => (
+                        <div key={`${item.topic}-${index}`} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                          <div className="text-xs font-black uppercase tracking-wide text-emerald-700">{item.topic}</div>
+                          <div className="mt-1 text-sm font-semibold text-slate-800">{item.action}</div>
+                          <div className="mt-1 text-xs font-medium text-slate-500">{item.reason}</div>
+                        </div>
+                      ))
+                    : !loadingAiInsights &&
+                      weakTags.length &&
+                      weakTags.map((tag) => (
+                        <div key={tag} className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3">
+                          <CheckCircle className="mt-0.5 h-5 w-5 text-emerald-600" />
+                          <span className="text-sm font-semibold text-slate-700">
+                            {RECOMMENDATIONS[tag] ?? `Focus on ${tag} fundamentals.`}
+                          </span>
+                        </div>
+                      ))}
+
+                  {!loadingAiInsights && !weakTags.length && !aiInsights?.recommendations?.length && (
+                    <p className="text-sm font-medium text-slate-500">Keep practicing to unlock recommendations.</p>
                   )}
                 </CardContent>
               </Card>
             </div>
 
-            <Card>
+            <Card className="rounded-2xl border-slate-200 bg-white/95">
               <CardHeader>
-                <CardTitle>Answer Review</CardTitle>
+                <CardTitle className="font-black text-slate-900">7-Day Improvement Plan</CardTitle>
+                <CardDescription>Actionable next steps to improve internship readiness</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {loadingAiInsights && (
+                  <div className="flex items-center gap-2 text-sm font-semibold text-slate-600">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Building your study plan...
+                  </div>
+                )}
+                {!loadingAiInsights && aiInsights?.studyPlan?.length
+                  ? aiInsights.studyPlan.map((step, index) => (
+                      <div key={`${step}-${index}`} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-sm font-semibold text-slate-700">
+                        {index + 1}. {step}
+                      </div>
+                    ))
+                  : !loadingAiInsights &&
+                    [
+                      `Day 1-2: review weak areas (${weakTags.join(', ') || 'mixed fundamentals'}) with notes and examples.`,
+                      'Day 3-4: complete timed quizzes and write short explanations for wrong answers.',
+                      'Day 5-7: build one mini project task aligned to your selected role and reattempt a quiz.',
+                    ].map((step, index) => (
+                      <div key={`${step}-${index}`} className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-sm font-semibold text-slate-700">
+                        {index + 1}. {step}
+                      </div>
+                    ))}
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-2xl border-slate-200 bg-white/95">
+              <CardHeader>
+                <CardTitle className="font-black text-slate-900">Answer Review</CardTitle>
                 <CardDescription>Correct answers vs your selections</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -1095,24 +1333,24 @@ export default function SkillAssessmentPage() {
                   return (
                     <div
                       key={question.id}
-                      className={`rounded-lg border p-4 ${
-                        isCorrect ? 'border-[#18C08F]' : 'border-[#F04438]'
+                      className={`rounded-xl border p-4 ${
+                        isCorrect ? 'border-emerald-200 bg-emerald-50/50' : 'border-rose-200 bg-rose-50/50'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="font-semibold text-[#1F2A37]">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="font-semibold text-slate-800">
                           Q{index + 1}. {question.question}
                         </div>
                         {isCorrect ? (
-                          <CheckCircle className="h-5 w-5 text-[#18C08F]" />
+                          <CheckCircle className="h-5 w-5 shrink-0 text-emerald-600" />
                         ) : (
-                          <XCircle className="h-5 w-5 text-[#F04438]" />
+                          <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
                         )}
                       </div>
-                      <div className="mt-2 text-sm text-[#5B667A]">
+                      <div className="mt-2 text-sm font-medium text-slate-600">
                         Your answer: {userAnswer === undefined ? 'No answer' : question.options[userAnswer]}
                       </div>
-                      <div className="text-sm text-[#1F2A37]">
+                      <div className="text-sm font-semibold text-slate-800">
                         Correct answer: {question.options[question.correctIndex]}
                       </div>
                     </div>
