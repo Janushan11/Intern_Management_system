@@ -12,6 +12,29 @@ const FALLBACK_RECOMMENDATIONS = {
     Testing: 'Write focused unit tests for business logic and one integration test for a flow.',
 };
 
+const FALLBACK_WEAK_EXPLANATIONS = {
+    'Web Security': {
+        explanation: 'Incorrect answers suggest gaps in secure token handling, browser threats, and protection patterns.',
+        impact: 'This can lead to vulnerable frontends and unsafe session flows in production.',
+        nextAction: 'Review XSS/CSRF prevention and implement one secure auth flow with HTTP-only cookies.',
+    },
+    Routing: {
+        explanation: 'You may be mixing route structure, navigation guards, and stateful navigation behavior.',
+        impact: 'Weak routing knowledge causes broken user journeys and unreliable deep-link behavior.',
+        nextAction: 'Build nested routes with protected guards and test direct URL access for each page.',
+    },
+    'React Hooks': {
+        explanation: 'Hook lifecycle and dependency handling likely need stronger practical understanding.',
+        impact: 'This can create stale state bugs, rerender loops, and difficult-to-debug UI behavior.',
+        nextAction: 'Refactor one component using useMemo/useCallback correctly and verify dependencies.',
+    },
+    Authentication: {
+        explanation: 'Signals indicate uncertainty around identity verification and token/session management.',
+        impact: 'Authentication mistakes increase account takeover risk and authorization errors.',
+        nextAction: 'Implement login, refresh, and logout flows with token expiry and guard checks.',
+    },
+};
+
 const normalizeTags = (tags) => {
     if (!Array.isArray(tags)) {
         return [];
@@ -44,6 +67,25 @@ const parseJsonFromText = (text) => {
     }
 };
 
+const buildWeakAreaInsights = (weakTags) => {
+    const prioritizedWeakTags = weakTags.slice(0, 3);
+
+    return prioritizedWeakTags.map((tag) => {
+        const fallback = FALLBACK_WEAK_EXPLANATIONS[tag] || {
+            explanation: `Your responses show lower confidence in ${tag} concepts and practical application patterns.`,
+            impact: `This may reduce reliability and quality when handling ${tag}-related tasks in internships.`,
+            nextAction: `Complete one focused practice task and one timed quiz section on ${tag}.`,
+        };
+
+        return {
+            topic: tag,
+            explanation: fallback.explanation,
+            impact: fallback.impact,
+            nextAction: fallback.nextAction,
+        };
+    });
+};
+
 const buildFallbackPlan = ({ roleLabel, scorePercent, weakTags, strongTags }) => {
     const prioritizedWeakTags = weakTags.slice(0, 3);
     const recommendations = prioritizedWeakTags.length
@@ -70,9 +112,12 @@ const buildFallbackPlan = ({ roleLabel, scorePercent, weakTags, strongTags }) =>
         `Day 5: build one mini task in ${roleLabel} scope and document what improved.`,
     ];
 
+    const weakAreaInsights = buildWeakAreaInsights(prioritizedWeakTags);
+
     return {
         summary,
         recommendations,
+        weakAreaInsights,
         studyPlan,
         strengths: strongTags.slice(0, 3),
         source: 'rule-based',
@@ -99,6 +144,7 @@ const generateAssessmentInsights = async ({ roleLabel, scorePercent, weakTags, s
         '{',
         '  "summary": string,',
         '  "recommendations": [{"topic": string, "action": string, "reason": string}],',
+        '  "weakAreaInsights": [{"topic": string, "explanation": string, "impact": string, "nextAction": string}],',
         '  "studyPlan": string[],',
         '  "strengths": string[]',
         '}',
@@ -109,6 +155,7 @@ const generateAssessmentInsights = async ({ roleLabel, scorePercent, weakTags, s
         'Constraints:',
         '- Keep summary under 35 words.',
         '- Provide 3 recommendations maximum.',
+        '- Provide up to 3 weakAreaInsights entries when WeakTags exist.',
         '- Provide 3 to 5 studyPlan items.',
         '- Use concise, practical actions suitable for university interns.',
     ].join('\n');
@@ -158,6 +205,14 @@ const generateAssessmentInsights = async ({ roleLabel, scorePercent, weakTags, s
                     reason: String(item?.reason || 'Identified by assessment signal.').trim(),
                 }))
                 : [],
+            weakAreaInsights: Array.isArray(parsed.weakAreaInsights)
+                ? parsed.weakAreaInsights.slice(0, 3).map((item) => ({
+                    topic: String(item?.topic || 'General').trim(),
+                    explanation: String(item?.explanation || 'Lower confidence detected in this topic.').trim(),
+                    impact: String(item?.impact || 'This may reduce role readiness in practical tasks.').trim(),
+                    nextAction: String(item?.nextAction || 'Practice one focused task in this area.').trim(),
+                }))
+                : buildWeakAreaInsights(normalizedWeakTags),
             studyPlan: Array.isArray(parsed.studyPlan)
                 ? parsed.studyPlan.slice(0, 5).map((item) => String(item || '').trim()).filter(Boolean)
                 : [],
