@@ -1,5 +1,14 @@
 const Assessment = require('../models/Assessment');
 const { logActivity } = require('../utils/logActivity');
+const { generateAssessmentInsights } = require('../utils/aiAssessmentAssistant');
+
+const ROLE_LABELS = {
+    cyber: 'Cyber Security Analyst',
+    software: 'Backend Developer',
+    ai: 'AI/ML Engineer',
+    web: 'Frontend Developer',
+    data: 'Data Analyst',
+};
 
 const sanitizeTagStats = (value) => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -77,7 +86,36 @@ const getMyAssessmentHistory = async (req, res) => {
     }
 };
 
+const getAiRecommendations = async (req, res) => {
+    try {
+        const role = String(req.body.role || '').trim();
+        const scorePercent = Number(req.body.scorePercent);
+        const weakTags = Array.isArray(req.body.weakTags) ? req.body.weakTags : [];
+        const strongTags = Array.isArray(req.body.strongTags) ? req.body.strongTags : [];
+
+        if (!role) {
+            return res.status(400).json({ message: 'Assessment role is required' });
+        }
+
+        if (!Number.isFinite(scorePercent) || scorePercent < 0 || scorePercent > 100) {
+            return res.status(400).json({ message: 'scorePercent must be a number from 0 to 100' });
+        }
+
+        const aiResult = await generateAssessmentInsights({
+            roleLabel: ROLE_LABELS[role] || role,
+            scorePercent,
+            weakTags,
+            strongTags,
+        });
+
+        return res.status(200).json(aiResult);
+    } catch (error) {
+        return res.status(500).json({ message: 'Failed to generate AI recommendations', error: error.message });
+    }
+};
+
 module.exports = {
     saveAssessmentResult,
     getMyAssessmentHistory,
+    getAiRecommendations,
 };
