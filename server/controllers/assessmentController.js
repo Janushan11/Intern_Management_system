@@ -1,6 +1,7 @@
 const Assessment = require('../models/Assessment');
 const { logActivity } = require('../utils/logActivity');
 const { generateAssessmentInsights } = require('../utils/aiAssessmentAssistant');
+const { generateRoleQuiz } = require('../utils/aiQuizGenerator');
 
 const ROLE_LABELS = {
     cyber: 'Cyber Security Analyst',
@@ -114,8 +115,37 @@ const getAiRecommendations = async (req, res) => {
     }
 };
 
+const generateQuizByRole = async (req, res) => {
+    try {
+        const role = String(req.body.role || '').trim();
+        const difficulty = String(req.body.difficulty || 'easy').trim();
+        const count = Number(req.body.count || 10);
+
+        if (!role || !ROLE_LABELS[role]) {
+            return res.status(400).json({ message: 'Valid assessment role is required' });
+        }
+
+        const quiz = await generateRoleQuiz({
+            role,
+            difficulty,
+            count,
+        });
+
+        return res.status(200).json({
+            role,
+            difficulty,
+            count: quiz.questions.length,
+            source: quiz.source,
+            questions: quiz.questions,
+        });
+    } catch (error) {
+        return res.status(500).json({ message: 'Failed to generate role quiz', error: error.message });
+    }
+};
+
 module.exports = {
     saveAssessmentResult,
     getMyAssessmentHistory,
     getAiRecommendations,
+    generateQuizByRole,
 };
