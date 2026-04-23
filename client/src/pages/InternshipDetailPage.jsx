@@ -507,6 +507,7 @@ export default function InternshipDetailPage() {
                                 ) : (
                                     <button
                                         type="button"
+                                        data-testid="internship-apply-button"
                                         onClick={handleApply}
                                         disabled={submittingApplication || internship.status !== 'approved'}
                                         className="inline-flex w-full items-center justify-center rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-[#0F172A] hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"

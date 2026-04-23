@@ -205,6 +205,7 @@ export default function AdminInternships() {
                                         <div className="grid gap-3 xl:w-[240px]">
                                             <button
                                                 type="button"
+                                                data-testid="admin-internship-approve"
                                                 onClick={() => handleApprove(post._id)}
                                                 disabled={processingId === post._id}
                                                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#059669_0%,#10b981_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(16,185,129,0.22)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"
@@ -214,6 +215,7 @@ export default function AdminInternships() {
                                             </button>
                                             <button
                                                 type="button"
+                                                data-testid="admin-internship-reject"
                                                 onClick={() => handleReject(post._id)}
                                                 disabled={processingId === post._id}
                                                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#e11d48_0%,#f43f5e_100%)] px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-white shadow-[0_10px_24px_rgba(244,63,94,0.22)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-70"

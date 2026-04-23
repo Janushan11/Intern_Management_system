@@ -106,7 +106,7 @@ export default function SupervisorConnections() {
             ) : (
                 <div className="grid grid-cols-1 gap-8">
                     {requests.map((request) => (
-                        <Card key={request._id} className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-xl">
+                        <Card key={request._id} data-testid="connection-request-card" className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-xl">
                             <div className="bg-gradient-to-r from-teal-50 to-cyan-50 px-6 py-4 border-b border-teal-100">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-teal-600 rounded-lg">

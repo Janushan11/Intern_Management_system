@@ -289,6 +289,7 @@ const BlogListPage = () => {
                                         {tab === 'mine' && (
                                             <div className="flex items-center gap-2">
                                                 <Link to={`/blogs/${blog._id}/edit`} 
+                                                    data-testid="blog-edit-link"
                                                     className="p-3.5 rounded-2xl bg-slate-50 text-slate-400 hover:text-teal-600 hover:bg-teal-50 border border-slate-100 hover:border-teal-200 transition-all active:scale-95"
                                                     title="Modify Record">
                                                     <Edit className="w-4 h-4" />

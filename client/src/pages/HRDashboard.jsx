@@ -459,7 +459,7 @@ export default function HRDashboard() {
 
             {activeTab === 'posts' && (
                 <section className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-                    <form onSubmit={handleSavePost} className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
+                    <form data-testid="hr-post-form" onSubmit={handleSavePost} className="rounded-[2rem] border border-slate-200 bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] p-6 shadow-sm sm:p-8">
                         <div className="flex items-center justify-between gap-4">
                             <div>
                                 <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Internship Post Form</p>
@@ -570,6 +570,7 @@ export default function HRDashboard() {
                         <div className="mt-6 flex flex-wrap gap-3">
                             <button
                                 type="submit"
+                                data-testid={editingPostId ? undefined : 'hr-post-create'}
                                 disabled={savingPost}
                                 className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(20,184,166,0.22)] transition hover:brightness-105"
                             >
@@ -610,11 +611,11 @@ export default function HRDashboard() {
                                         </div>
 
                                         <div className="mt-5 flex flex-wrap gap-3">
-                                            <button type="button" onClick={() => handleEditPost(post)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
+                                            <button type="button" data-testid="hr-post-edit" onClick={() => handleEditPost(post)} className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-slate-700 transition hover:border-teal-200 hover:bg-teal-50 hover:text-teal-700">
                                                 <Pencil className="h-4 w-4" />
                                                 Edit
                                             </button>
-                                            <button type="button" onClick={() => handleDeletePost(post._id)} className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-rose-600 transition hover:bg-rose-50">
+                                            <button type="button" data-testid="hr-post-delete" onClick={() => handleDeletePost(post._id)} className="inline-flex items-center gap-2 rounded-2xl border border-rose-100 bg-white px-4 py-3 text-sm font-black uppercase tracking-[0.12em] text-rose-600 transition hover:bg-rose-50">
                                                 <Trash2 className="h-4 w-4" />
                                                 Delete
                                             </button>
@@ -812,7 +813,7 @@ export default function HRDashboard() {
                                 />
                             </label>
 
-                            <button type="button" onClick={submitResponse} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(20,184,166,0.22)] transition hover:brightness-105">
+                            <button type="button" data-testid="application-response-save" onClick={submitResponse} className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[linear-gradient(135deg,#0f766e_0%,#14b8a6_100%)] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_12px_30px_rgba(20,184,166,0.22)] transition hover:brightness-105">
                                 <Send className="h-4 w-4" />
                                 Save Response
                             </button>

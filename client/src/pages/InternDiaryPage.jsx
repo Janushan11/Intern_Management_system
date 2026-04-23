@@ -603,6 +603,7 @@ export default function DailyDiaryEntry() {
                 <div className="space-y-3">
                   <Label>Task Category <span className="text-red-500">*</span></Label>
                   <select 
+                    data-testid="diary-category"
                     value={formData.category} 
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
                     className="w-full h-12 bg-gray-50 border border-gray-200 hover:bg-gray-100 focus:border-blue-500 transition-colors rounded-lg px-4 font-medium text-gray-700"
@@ -701,6 +702,7 @@ export default function DailyDiaryEntry() {
 
                 <Button
                   type="submit"
+                  data-testid="diary-submit"
                   disabled={isSubmitting}
                   className="w-full h-14 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-bold rounded-xl shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                 >

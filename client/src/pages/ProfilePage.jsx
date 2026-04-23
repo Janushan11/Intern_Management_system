@@ -324,7 +324,7 @@ export default function ProfilePage() {
 
                     {profile.role === 'intern' && (
                         <Section title="Application Messages" subtitle="Accepted confirmations and HR responses." icon={BellRing}>
-                            <div className="space-y-4">
+                            <div className="space-y-4" data-testid="application-messages-panel">
                                 {messages.length ? messages.map((item) => (
                                     <div key={item._id} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
                                         <div className="flex items-start justify-between gap-3">

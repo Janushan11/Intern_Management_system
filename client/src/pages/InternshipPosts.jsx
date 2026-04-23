@@ -211,6 +211,7 @@ export default function InternshipPosts() {
                             return (
                                 <article
                                     key={internshipId}
+                                    data-testid="internship-card"
                                     className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-[0_16px_40px_rgba(15,23,42,0.08)] transition-all duration-300 hover:-translate-y-1 hover:border-teal-200 hover:shadow-[0_24px_55px_rgba(15,23,42,0.14)]"
                                 >
                                     <div className="relative h-44 overflow-hidden bg-slate-100">

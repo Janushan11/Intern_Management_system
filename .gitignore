@@ -39,3 +39,7 @@ Thumbs.db
 # generated files
 *.map
 server/uploads/
+.playwright/
+playwright/.auth/
+playwright/playwright-report/
+playwright/test-results/

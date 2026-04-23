@@ -41,6 +41,7 @@ const LogoutModal = ({ isOpen, onClose, onConfirm }) => {
                                 </button>
                                 <button
                                     onClick={onConfirm}
+                                    data-testid="logout-confirm"
                                     className="px-6 py-4 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-2xl hover:bg-red-700 transition-all shadow-lg shadow-red-100"
                                 >
                                     Yes, Log Out

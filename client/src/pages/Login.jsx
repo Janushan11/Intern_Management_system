@@ -150,6 +150,7 @@ const Login = () => {
                                     <input
                                         type="email"
                                         name="email"
+                                        data-testid="login-email"
                                         placeholder="john@example.com"
                                         value={formData.email}
                                         onChange={handleChange}
@@ -165,6 +166,7 @@ const Login = () => {
                                     <input
                                         type="password"
                                         name="password"
+                                        data-testid="login-password"
                                         placeholder="••••••••"
                                         value={formData.password}
                                         onChange={handleChange}
@@ -196,6 +198,7 @@ const Login = () => {
 
                             <button
                                 type="submit"
+                                data-testid="login-submit"
                                 disabled={loading}
                                 className="w-full py-4 bg-teal-500 text-slate-900 rounded-2xl text-[14px] font-black uppercase tracking-widest shadow-[0_0_20px_rgba(20,184,166,0.2)] hover:bg-teal-400 hover:shadow-[0_0_30px_rgba(20,184,166,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-3 mt-6 disabled:opacity-70 border border-teal-400/50"
                             >

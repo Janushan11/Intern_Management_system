@@ -89,3 +89,90 @@ If Atlas SRV DNS lookup fails on a shared network, you can also set `MONGODB_DIR
 - **Backend**: Node.js, Express.js.
 - **Database**: MongoDB (Mongoose).
 - **Security**: JWT, Bcrypt.js.
+
+## Playwright E2E Testing
+
+The end-to-end suite lives under the dedicated `playwright/` folder:
+
+```text
+playwright/
+├── playwright.config.js
+├── .env.playwright.example
+├── fixtures/
+├── pages/
+├── tests/
+└── utils/
+```
+
+### Install Playwright
+
+1. Install dependencies from the project root:
+   ```bash
+   npm install
+   ```
+2. Install the Playwright browser binaries:
+   ```bash
+   npx playwright install
+   ```
+3. Copy the sample env file into the `playwright/` folder and adjust the test credentials if your seeded users differ:
+   ```bash
+   copy playwright\.env.playwright.example playwright\.env.playwright
+   ```
+
+### Required Environment Variables
+
+The Playwright suite reads values from `playwright/.env.playwright` or the shell environment:
+
+- `PW_BASE_URL`
+- `PW_INTERN_EMAIL`
+- `PW_INTERN_PASSWORD`
+- `PW_SUPERVISOR_EMAIL`
+- `PW_SUPERVISOR_PASSWORD`
+- `PW_HR_EMAIL`
+- `PW_HR_PASSWORD`
+- `PW_ADMIN_EMAIL`
+- `PW_ADMIN_PASSWORD`
+
+The defaults in `playwright/.env.playwright.example` match the seeded accounts in `server/seed/defaultUsers.js`.
+
+### Run The Suite
+
+- Run the full suite:
+  ```bash
+  npm run test:e2e
+  ```
+- Run the suite in headed mode:
+  ```bash
+  npm run test:e2e:headed
+  ```
+- Open the Playwright UI runner:
+  ```bash
+  npm run test:e2e:ui
+  ```
+- Debug a test interactively:
+  ```bash
+  npm run test:e2e:debug
+  ```
+- Open the HTML report after a run:
+  ```bash
+  npm run test:e2e:report
+  ```
+
+### Run A Single Spec
+
+```bash
+npx playwright test -c playwright/playwright.config.js playwright/tests/e2e/intern.spec.js
+```
+
+You can also target one test by name:
+
+```bash
+npx playwright test -c playwright/playwright.config.js playwright/tests/auth/auth.spec.js --grep "valid login for admin"
+```
+
+### How Auth State Works
+
+- `playwright/tests/auth.setup.js` logs in through the real UI for `intern`, `supervisor`, `hr`, and `admin`.
+- Storage state files are written to `playwright/.auth/`.
+- The role-based specs reuse those saved sessions with `storageState`, which keeps tests faster and avoids repeating login inside every workflow test.
+- Public smoke and authentication tests still run without reused auth so the sign-in flow is covered directly.

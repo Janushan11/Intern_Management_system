@@ -9,9 +9,15 @@
     "server": "npm run dev --prefix server",
     "dev": "node scripts/dev-runner.cjs",
     "dev:concurrently": "concurrently -k -n server,client -c yellow,cyan \"npm run server\" \"npm run client\"",
-    "install-all": "npm install && npm install --prefix client && npm install --prefix server"
+    "install-all": "npm install && npm install --prefix client && npm install --prefix server",
+    "test:e2e": "playwright test -c playwright/playwright.config.js",
+    "test:e2e:ui": "playwright test -c playwright/playwright.config.js --ui",
+    "test:e2e:headed": "playwright test -c playwright/playwright.config.js --headed",
+    "test:e2e:debug": "playwright test -c playwright/playwright.config.js --debug",
+    "test:e2e:report": "playwright show-report playwright/playwright-report"
   },
   "devDependencies": {
+    "@playwright/test": "^1.54.2",
     "concurrently": "^8.2.2"
   }
 }

@@ -119,6 +119,7 @@ export default function ApplyLeave() {
                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">Start Date</Label>
                      <Input
                        type="date"
+                       data-testid="leave-start-date"
                        value={formData.startDate}
                        onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
                        className="rounded-2xl bg-slate-50 border-none h-14 font-black text-slate-700 px-4 focus:ring-4 focus:ring-purple-500/10"
@@ -128,6 +129,7 @@ export default function ApplyLeave() {
                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1">End Date</Label>
                      <Input
                        type="date"
+                       data-testid="leave-end-date"
                        value={formData.endDate}
                        onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
                        className="rounded-2xl bg-slate-50 border-none h-14 font-black text-slate-700 px-4 focus:ring-4 focus:ring-purple-500/10"
@@ -152,7 +154,7 @@ export default function ApplyLeave() {
                    </p>
                  </div>
 
-                 <Button type="submit" disabled={loading} className="w-full h-16 bg-slate-900 hover:bg-purple-600 text-white rounded-[1.5rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 transition-all active:scale-95 group mt-4">
+                 <Button type="submit" data-testid="leave-submit" disabled={loading} className="w-full h-16 bg-slate-900 hover:bg-purple-600 text-white rounded-[1.5rem] font-black uppercase tracking-[0.2em] shadow-2xl shadow-slate-200 transition-all active:scale-95 group mt-4">
                    {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : (
                      <div className="flex items-center gap-3">
                         <Send className="h-5 w-5 group-hover:-rotate-12 transition-transform" />
