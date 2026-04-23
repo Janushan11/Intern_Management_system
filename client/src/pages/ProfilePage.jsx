@@ -211,6 +211,34 @@ export default function ProfilePage() {
         setForm((current) => ({ ...current, [section]: [...current[section], ...docs] }));
     };
 
+    const handleViewDocument = (e, fileUrl, fileName) => {
+        e.preventDefault();
+        if (!fileUrl) return;
+        
+        if (fileUrl.startsWith('data:')) {
+            try {
+                const parts = fileUrl.split(',');
+                const mime = parts[0].match(/:(.*?);/)[1];
+                const bstr = atob(parts[1]);
+                let n = bstr.length;
+                const u8arr = new Uint8Array(n);
+                while(n--) {
+                    u8arr[n] = bstr.charCodeAt(n);
+                }
+                const blob = new Blob([u8arr], {type: mime});
+                const urlObj = URL.createObjectURL(blob);
+                window.open(urlObj, '_blank');
+            } catch (err) {
+                const a = document.createElement('a');
+                a.href = fileUrl;
+                a.download = fileName || 'document.pdf';
+                a.click();
+            }
+        } else {
+            window.open(resolveAssetUrl(fileUrl), '_blank');
+        }
+    };
+
     if (loading || !profile || !form) {
         return <div className="flex min-h-[60vh] items-center justify-center"><Loader2 className="h-10 w-10 animate-spin text-[#14B8A6]" /></div>;
     }
@@ -317,8 +345,8 @@ export default function ProfilePage() {
                 <div className="space-y-8">
                     <Section title="Documents" subtitle="Resume, certificates, and supporting documents." icon={Upload}>
                         <div className="space-y-4">
-                            <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>Resume / CV</p><p className="mt-2 text-sm font-semibold text-slate-700">{profile.cvFileName || 'No resume uploaded yet'}</p>{profile.cvPath && <a href={resolveAssetUrl(profile.cvPath)} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-teal-700 hover:underline"><FileText className="h-4 w-4" />View Resume</a>}</div>
-                            {[['Certificates', profile.certificates], ['Other Supporting Documents', profile.supportingDocuments]].map(([title, items]) => (<div key={title} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>{title}</p><div className="mt-3 space-y-2">{items?.length ? items.map((doc, index) => <a key={index} href={resolveAssetUrl(doc.url)} target="_blank" rel="noreferrer" className="block text-sm font-semibold text-slate-700 hover:text-teal-700">{doc.name || `${title} ${index + 1}`}</a>) : <p className="text-sm font-medium text-slate-500">{`No ${title.toLowerCase()} uploaded yet`}</p>}</div></div>))}
+                            <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>Resume / CV</p><p className="mt-2 text-sm font-semibold text-slate-700">{profile.cvFileName || 'No resume uploaded yet'}</p>{profile.cvPath && <button type="button" onClick={(e) => handleViewDocument(e, profile.cvPath, profile.cvFileName)} className="mt-3 inline-flex items-center gap-2 text-sm font-black uppercase tracking-[0.12em] text-teal-700 hover:underline"><FileText className="h-4 w-4" />View Resume</button>}</div>
+                            {[['Certificates', profile.certificates], ['Other Supporting Documents', profile.supportingDocuments]].map(([title, items]) => (<div key={title} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4"><p className={label}>{title}</p><div className="mt-3 space-y-2">{items?.length ? items.map((doc, index) => <button type="button" key={index} onClick={(e) => handleViewDocument(e, doc.url, doc.name)} className="block text-left text-sm font-semibold text-slate-700 hover:text-teal-700">{doc.name || `${title} ${index + 1}`}</button>) : <p className="text-sm font-medium text-slate-500">{`No ${title.toLowerCase()} uploaded yet`}</p>}</div></div>))}
                         </div>
                     </Section>
 
