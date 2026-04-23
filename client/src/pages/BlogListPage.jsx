@@ -104,7 +104,7 @@ const BlogListPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] px-6 pb-20 pt-32 sm:px-10 xl:px-14 2xl:px-20">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30 px-6 pb-20 pt-32 sm:px-10 xl:px-14 2xl:px-20">
             <div className="mx-auto w-full max-w-[min(100%,1680px)]">
                 {/* Header Section */}
                 <div className="relative mb-14 grid gap-8 xl:grid-cols-[minmax(0,1.4fr)_360px] xl:items-end 2xl:grid-cols-[minmax(0,1.55fr)_380px]">

@@ -87,14 +87,14 @@ const BlogDetailPage = () => {
     const isLiked = user && blog && blog.likes?.includes(user._id);
 
     if (loading) return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#F8FAFC]">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30">
             <Loader2 className="w-10 h-10 text-teal-500 animate-spin mb-4" />
             <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Retrieving Record...</p>
         </div>
     );
     
     if (error && !blog) return (
-        <div className="flex flex-col items-center justify-center min-h-screen bg-[#F8FAFC] p-6 text-center">
+        <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30 p-6 text-center">
             <div className="w-20 h-20 rounded-[2rem] bg-rose-50 flex items-center justify-center mb-6 border border-rose-100">
                 <Trash2 className="w-8 h-8 text-rose-300" />
             </div>
@@ -109,80 +109,77 @@ const BlogDetailPage = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] pt-32 pb-20 px-6 sm:px-10">
-            <div className="max-w-4xl mx-auto space-y-10">
-                {/* Navigation Header */}
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/20 pt-32 pb-24 px-4 sm:px-8">
+            <div className="max-w-3xl mx-auto space-y-8">
+
+                {/* Top nav bar */}
                 <div className="flex items-center justify-between">
-                    <Link to="/blogs" className="group inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-teal-600 transition-colors">
+                    <Link to="/blogs" className="group inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-teal-600 transition-colors">
                         <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
-                        Back to Knowledge Hub
+                        Back to Blogs
                     </Link>
-                    <div className="flex items-center gap-4 text-[9px] font-black uppercase tracking-widest text-slate-400 bg-white px-4 py-2 rounded-full border border-slate-100 shadow-sm">
+                    <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400 bg-white border border-slate-200 px-4 py-2 rounded-full shadow-sm">
                         <span className="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse" />
-                        Live Blog Context
+                        Live
                     </div>
                 </div>
 
-                {/* Main Article Card */}
-                <article className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_24px_80px_rgba(15,23,42,0.06)] relative overflow-hidden group">
-                    {/* Decorative Gradient Overlay */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-teal-50/50 rounded-full blur-[80px] -mr-32 -mt-32 pointer-events-none" />
-                    
-                    <div className="relative z-10 space-y-10">
-                        {/* Meta Info Header */}
-                        <div className="space-y-6">
-                            <h1 className="text-4xl sm:text-5xl font-black text-slate-900 leading-[1.1] tracking-tight font-manrope">
-                                {blog.title}
-                            </h1>
-                            <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-slate-50">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-12 h-12 rounded-2xl bg-[#0F172A] flex items-center justify-center text-xs font-black text-white shadow-xl border-2 border-white overflow-hidden">
-                                        {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
-                                    </div>
-                                    <div className="flex flex-col">
-                                        <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{blog.author?.name || 'Intern Community Member'}</span>
-                                        <span className="text-[9px] font-bold text-teal-600 uppercase tracking-widest mt-0.5">Author Node</span>
-                                    </div>
+                {/* Main article */}
+                <article className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+                    {/* Teal accent top bar */}
+                    <div className="h-1 w-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+
+                    <div className="p-8 sm:p-10 space-y-8">
+                        {/* Title */}
+                        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 leading-tight tracking-tight">
+                            {blog.title}
+                        </h1>
+
+                        {/* Author + date row */}
+                        <div className="flex flex-wrap items-center gap-6 pb-6 border-b border-slate-100">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-2xl bg-[#0F172A] flex items-center justify-center text-sm font-black text-white">
+                                    {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                                 </div>
-                                <div className="h-10 w-px bg-slate-100 hidden sm:block" />
-                                <div className="flex items-center gap-3">
-                                    <div className="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center">
-                                        <Clock className="w-4 h-4 text-slate-400" />
-                                    </div>
-                                    <div className="flex flex-col">
-                                        <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">
-                                            {new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                                        </span>
-                                        <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Time Sequence</span>
-                                    </div>
+                                <div>
+                                    <p className="text-sm font-bold text-slate-800">{blog.author?.name || 'Intern'}</p>
+                                    <p className="text-xs text-teal-600 font-semibold">Author</p>
                                 </div>
+                            </div>
+                            <div className="flex items-center gap-2 text-slate-400">
+                                <Clock className="w-4 h-4" />
+                                <span className="text-sm font-medium">
+                                    {new Date(blog.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                                </span>
                             </div>
                         </div>
 
-                        {/* Content Area */}
-                        <div className="text-slate-600 leading-[1.9] whitespace-pre-wrap text-[17px] font-medium selection:bg-teal-100 selection:text-teal-900 bg-slate-50/30 rounded-[2rem] p-6 sm:p-2 border border-slate-50/50">
+                        {/* Content */}
+                        <div className="text-slate-600 text-base leading-8 whitespace-pre-wrap font-normal selection:bg-teal-100 selection:text-teal-900">
                             {blog.content}
                         </div>
 
-                        {/* Interaction Footer */}
-                        <div className="flex flex-wrap items-center justify-between gap-6 pt-10 border-t border-slate-100">
+                        {/* Footer actions */}
+                        <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-slate-100">
                             <button id="like-btn" onClick={handleLike} disabled={liking}
-                                className={`group/like flex items-center gap-3 px-8 py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] transition-all duration-300 shadow-sm hover:shadow-md ${isLiked 
-                                    ? 'bg-rose-50 text-rose-600 border border-rose-100' 
-                                    : 'bg-slate-50 text-slate-500 hover:text-[#0F172A] border border-slate-100 hover:border-teal-200'}`}>
-                                <Heart className={`w-4 h-4 transition-transform ${isLiked ? 'fill-rose-500 text-rose-500 scale-110' : 'group-hover/like:scale-125'}`} />
-                                {liking ? 'Processing' : `${blog.likes?.length || 0} Endorsements`}
+                                className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                                    isLiked
+                                        ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                                        : 'bg-slate-50 text-slate-500 border border-slate-200 hover:border-teal-300 hover:text-slate-800'
+                                }`}>
+                                <Heart className={`w-4 h-4 ${isLiked ? 'fill-rose-500 text-rose-500' : ''}`} />
+                                {liking ? 'Saving...' : `${blog.likes?.length || 0} Likes`}
                             </button>
-                            
+
                             {isAuthor && (
-                                <div className="flex gap-3">
-                                    <Link to={`/blogs/${id}/edit`} 
-                                        className="inline-flex items-center gap-2 rounded-2xl bg-white border border-slate-200 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-[#0F172A] transition-all hover:bg-teal-500 hover:text-slate-900 hover:border-teal-300">
-                                        <Edit className="w-4 h-4" /> Edit Record
+                                <div className="flex gap-2">
+                                    <Link to={`/blogs/${id}/edit`}
+                                        className="inline-flex items-center gap-2 rounded-xl bg-white border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:border-teal-400 hover:text-teal-700 transition-all">
+                                        <Edit className="w-4 h-4" /> Edit
                                     </Link>
                                     <button id="delete-blog-btn" onClick={handleDelete}
-                                        className="inline-flex items-center gap-2 rounded-2xl bg-rose-50/50 border border-rose-100 px-6 py-4 text-[10px] font-black uppercase tracking-widest text-rose-500 transition-all hover:bg-rose-500 hover:text-white hover:border-rose-400">
-                                        <Trash2 className="w-4 h-4" /> Delete Node
+                                        className="inline-flex items-center gap-2 rounded-xl bg-rose-50 border border-rose-200 px-5 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-500 hover:text-white hover:border-rose-500 transition-all">
+                                        <Trash2 className="w-4 h-4" /> Delete
                                     </button>
                                 </div>
                             )}
@@ -190,82 +187,72 @@ const BlogDetailPage = () => {
                     </div>
                 </article>
 
-                {/* Comments Infrastructure Section */}
-                <div className="bg-white border border-slate-200 rounded-[3rem] p-8 sm:p-12 shadow-[0_16px_40px_rgba(15,23,42,0.04)] relative">
-                    <div className="flex items-center justify-between mb-10">
-                        <div className="flex flex-col">
-                            <p className="text-[10px] font-black uppercase tracking-[0.35em] text-teal-600 mb-1 opacity-80">Public Feedback</p>
-                            <h2 className="text-3xl font-black text-slate-900 tracking-tight font-manrope flex items-center gap-3">
-                                Discourse <span className="bg-slate-100 text-slate-500 text-xs px-3 py-1 rounded-full border border-slate-200">{blog.comments?.length || 0}</span>
-                            </h2>
+                {/* Comments section */}
+                <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
+                    <div className="h-1 w-full bg-gradient-to-r from-slate-200 to-teal-100" />
+                    <div className="p-8 sm:p-10">
+                        <div className="flex items-center justify-between mb-8">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-widest text-teal-600 mb-1">Discussion</p>
+                                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                                    Comments
+                                    <span className="text-xs font-bold bg-slate-100 text-slate-500 px-2.5 py-1 rounded-full border border-slate-200">
+                                        {blog.comments?.length || 0}
+                                    </span>
+                                </h2>
+                            </div>
+                            <MessageCircle className="w-6 h-6 text-slate-200" />
                         </div>
-                        <MessageCircle className="w-8 h-8 text-slate-100" />
-                    </div>
 
-                    {user?.role === ROLES.INTERN ? (
-                        <form onSubmit={handleComment} className="flex gap-4 mb-12 relative group">
-                            <div className="grow relative">
-                                <span className="absolute left-5 top-1/2 -translate-y-1/2 material-symbols-outlined text-[18px] text-slate-300 group-focus-within:text-teal-500 transition-colors">edit_note</span>
+                        {user?.role === ROLES.INTERN ? (
+                            <form onSubmit={handleComment} className="flex gap-3 mb-8">
                                 <input id="comment-input" value={comment} onChange={(e) => setComment(e.target.value)}
-                                    placeholder="Add to the professional discussion..."
-                                    className="w-full bg-slate-50 border border-slate-100 text-slate-700 placeholder:text-slate-400 rounded-2xl pl-14 pr-6 py-4 text-xs font-bold focus:outline-none focus:ring-4 focus:ring-teal-500/5 focus:bg-white focus:border-teal-300 transition-all" />
-                            </div>
-                            <button id="comment-submit" type="submit" disabled={commenting || !comment.trim()}
-                                className="bg-[#0F172A] hover:bg-teal-500 disabled:opacity-30 disabled:hover:bg-[#0F172A] text-white hover:text-slate-900 font-black rounded-2xl px-8 py-4 text-[10px] uppercase tracking-widest transition-all shadow-lg shadow-slate-200 active:scale-95 flex items-center gap-2">
-                                {commenting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                                Transmit
-                            </button>
-                        </form>
-                    ) : (
-                        <div className="mb-12 rounded-[2rem] border border-slate-100 bg-slate-50/50 p-6 flex items-center justify-between group">
-                            <div className="flex items-center gap-4">
-                                <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-slate-300">
-                                    <Share2 className="w-5 h-5" />
-                                </div>
-                                <div className="flex flex-col">
-                                    <p className="text-[11px] font-black uppercase tracking-widest text-slate-700">Participate in Discourse</p>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tight mt-1 opacity-70">Requires Authenticated Intern Node</p>
-                                </div>
-                            </div>
-                            <Link to="/login" className="px-6 py-3 bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-[#0F172A] rounded-xl hover:bg-teal-500 hover:text-slate-900 hover:border-teal-300 transition-all shadow-sm">
-                                Authenticate
-                            </Link>
-                        </div>
-                    )}
-
-                    <div className="space-y-8 relative">
-                        {(!blog.comments || blog.comments.length === 0) ? (
-                            <div className="text-center py-16 bg-slate-50/50 rounded-[2rem] border border-dashed border-slate-100">
-                                <CornerDownRight className="w-8 h-8 text-slate-200 mx-auto mb-4" />
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">Zero response nodes found</p>
-                            </div>
+                                    placeholder="Write a comment..."
+                                    className="grow bg-slate-50 border border-slate-200 text-slate-700 placeholder:text-slate-400 rounded-xl px-5 py-3 text-sm font-medium focus:outline-none focus:border-teal-400 focus:bg-white focus:ring-2 focus:ring-teal-500/10 transition-all" />
+                                <button id="comment-submit" type="submit" disabled={commenting || !comment.trim()}
+                                    className="bg-[#0F172A] hover:bg-teal-500 disabled:opacity-30 text-white hover:text-slate-900 font-semibold rounded-xl px-6 py-3 text-sm transition-all flex items-center gap-2 active:scale-95">
+                                    {commenting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                                    Post
+                                </button>
+                            </form>
                         ) : (
-                            blog.comments.map((c) => (
-                                <div key={c._id} className="flex gap-5 group/comment">
-                                    <div className="flex flex-col items-center gap-2">
-                                        <div className="w-12 h-12 rounded-[18px] bg-[#F8FAFC] border-2 border-white shadow-md flex items-center justify-center text-[13px] font-black text-slate-900 group-hover/comment:border-teal-300 transition-all overflow-hidden">
+                            <div className="mb-8 rounded-2xl border border-slate-100 bg-slate-50 p-5 flex items-center justify-between">
+                                <div className="flex items-center gap-3">
+                                    <Share2 className="w-5 h-5 text-slate-300" />
+                                    <p className="text-sm font-medium text-slate-500">Sign in as an intern to comment</p>
+                                </div>
+                                <Link to="/login" className="px-4 py-2 bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-lg hover:border-teal-400 hover:text-teal-700 transition-all">
+                                    Sign In
+                                </Link>
+                            </div>
+                        )}
+
+                        <div className="space-y-4">
+                            {(!blog.comments || blog.comments.length === 0) ? (
+                                <div className="text-center py-12 rounded-2xl border border-dashed border-slate-200 bg-slate-50">
+                                    <CornerDownRight className="w-6 h-6 text-slate-300 mx-auto mb-3" />
+                                    <p className="text-sm font-medium text-slate-400">No comments yet. Be the first!</p>
+                                </div>
+                            ) : (
+                                blog.comments.map((c) => (
+                                    <div key={c._id} className="flex gap-4 group/comment">
+                                        <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-black text-slate-700 shrink-0 group-hover/comment:border-teal-300 transition-all">
                                             {c.userName?.charAt(0).toUpperCase()}
                                         </div>
-                                        <div className="w-0.5 grow bg-slate-50 group-last:hidden" />
-                                    </div>
-                                    <div className="flex-1 bg-[#F8FAFC] border border-slate-100 rounded-[2rem] px-8 py-6 group-hover/comment:bg-white group-hover/comment:shadow-md transition-all">
-                                        <div className="flex items-center justify-between mb-3">
-                                            <div className="flex flex-col">
-                                                <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight leading-none mb-1">{c.userName}</span>
-                                                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest opacity-60">Verified Intern</span>
+                                        <div className="flex-1 bg-slate-50 border border-slate-100 rounded-2xl px-5 py-4 group-hover/comment:border-teal-200 group-hover/comment:bg-white transition-all">
+                                            <div className="flex items-center justify-between mb-2">
+                                                <span className="text-sm font-bold text-slate-800">{c.userName}</span>
+                                                <span className="text-xs text-slate-400">{new Date(c.createdAt).toLocaleDateString()}</span>
                                             </div>
-                                            <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                                <div className="w-1 h-1 rounded-full bg-slate-300" />
-                                                {new Date(c.createdAt).toLocaleDateString()}
-                                            </div>
+                                            <p className="text-sm text-slate-600 leading-relaxed">{c.text}</p>
                                         </div>
-                                        <p className="text-slate-600 text-sm font-medium leading-[1.75] selection:bg-teal-100">{c.text}</p>
                                     </div>
-                                </div>
-                            ))
-                        )}
+                                ))
+                            )}
+                        </div>
                     </div>
                 </div>
+
             </div>
         </div>
     );
