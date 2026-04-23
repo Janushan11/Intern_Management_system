@@ -266,9 +266,17 @@ const FeedbackPage = () => {
                                                 <div className="relative z-10 space-y-6">
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-4">
-                                                            <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
-                                                                {(fb.userName || 'U').charAt(0)}
-                                                            </div>
+                                                            {fb.userAvatar ? (
+                                                                <img
+                                                                    src={fb.userAvatar}
+                                                                    alt={fb.userName || 'User'}
+                                                                    className="h-12 w-12 rounded-2xl object-cover shadow-lg"
+                                                                />
+                                                            ) : (
+                                                                <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
+                                                                    {(fb.userName || 'U').charAt(0)}
+                                                                </div>
+                                                            )}
                                                             <div>
                                                                 <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Skill Nest User'}</h3>
                                                                 <p className="text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{fb.role || 'User'}</p>
