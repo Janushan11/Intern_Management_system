@@ -539,9 +539,9 @@ const SupervisorReports = () => {
         <CardContent className="p-4">
           <div className="flex flex-col md:flex-row gap-4">
             {/* Search */}
-            <div className="flex-1">
+            <div className="flex-1 max-w-md">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-500" />
                 <input
                   type="text"
                   placeholder="Search by intern name, email, report name, document name..."
@@ -581,11 +581,11 @@ const SupervisorReports = () => {
           {showFilters && (
             <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                <label className="block text-sm font-medium text-gray-800 mb-1">Status</label>
                 <select
                   value={filterStatus}
                   onChange={(e) => setFilterStatus(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full px-3 py-2 border border-gray-400 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 >
                   <option value="all">All Status</option>
                   <option value="pending">Pending</option>
@@ -632,7 +632,7 @@ const SupervisorReports = () => {
                   onClick={() => setSearchTerm('')}
                   className="mt-2 text-sm text-indigo-600 hover:text-indigo-800 underline"
                 >
-                  Clear search
+                  Clear Search
                 </button>
               )}
             </div>
