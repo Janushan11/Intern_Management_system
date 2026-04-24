@@ -541,10 +541,10 @@ const SupervisorProfilePage = () => {
                   </div>
 
                   {/* Security Tips */}
-                  <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <h4 className="font-medium text-blue-800 mb-2">Security Tips.</h4>
-                    <ul className="text-sm text-blue-800 space-y-1">
-                      <li>• Use a strong password with uppercase, lowercase, numbers, and symbols</li>
+                  <div className="mt-8 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                    <h4 className="font-medium text-amber-800 mb-2">Security Tips</h4>
+                    <ul className="text-sm text-amber-800 space-y-1">
+                      <li>• Use a strong password with numbers, uppercase, lowercase, and symbols</li>
                       <li>• Don't share your password with anyone</li>
                       <li>• Update your password regularly</li>
                       <li>• Enable two-factor authentication if available</li>
