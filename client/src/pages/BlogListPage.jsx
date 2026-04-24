@@ -256,7 +256,9 @@ const BlogListPage = () => {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
                                             <div className="w-10 h-10 rounded-2xl bg-[#0F172A] flex items-center justify-center text-[11px] font-black text-white shadow-lg overflow-hidden border-2 border-white">
-                                                {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                                                {blog.author?.profilePicture
+                                                    ? <img src={blog.author.profilePicture} alt={blog.author.name} className="w-full h-full object-cover" />
+                                                    : blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{blog.author?.name || 'Anonymous User'}</span>
