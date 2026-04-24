@@ -202,7 +202,7 @@ const SupervisorProfilePage = () => {
           </div>
           <div>
             <h1 className="text-3xl font-bold text-gray-900 mb-1">Profile Settings</h1>
-            <p className="text-gray-600 font-medium">Manage your personal information and security settings</p>
+            <p className="text-gray-600 font-medium">Manage your personal information and account security settings</p>
           </div>
         </div>
       </div>
@@ -426,7 +426,7 @@ const SupervisorProfilePage = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-4 max-w-xl">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Current Password
@@ -541,10 +541,10 @@ const SupervisorProfilePage = () => {
                   </div>
 
                   {/* Security Tips */}
-                  <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <h4 className="font-medium text-blue-900 mb-2">Security Tips</h4>
-                    <ul className="text-sm text-blue-800 space-y-1">
-                      <li>• Use a strong password with uppercase, lowercase, numbers, and symbols</li>
+                  <div className="mt-8 p-4 bg-amber-50 rounded-lg border border-amber-200">
+                    <h4 className="font-medium text-amber-800 mb-2">Security Tips</h4>
+                    <ul className="text-sm text-amber-800 space-y-1">
+                      <li>• Use a strong password with numbers, uppercase, lowercase, and symbols</li>
                       <li>• Don't share your password with anyone</li>
                       <li>• Update your password regularly</li>
                       <li>• Enable two-factor authentication if available</li>
