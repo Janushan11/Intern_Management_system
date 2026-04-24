@@ -4,7 +4,7 @@ const { logActivity } = require('../utils/logActivity');
 
 const populateAuthor = {
     path: 'author',
-    select: 'name role',
+    select: 'name role profilePicture',
 };
 
 const getBlogs = async (req, res) => {
