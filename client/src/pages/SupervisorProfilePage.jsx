@@ -426,7 +426,7 @@ const SupervisorProfilePage = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-4">
+                  <div className="space-y-4 max-w-xl">
                     <div>
                       <label className="block text-sm font-medium text-gray-700 mb-2">
                         Current Password
