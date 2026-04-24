@@ -18,7 +18,7 @@ class SupervisorPage {
 
     async gotoLeaveRequests() {
         await this.page.goto('/supervisor/leave-requests');
-        await expect(this.page.getByRole('heading', { name: /leave requests/i })).toBeVisible();
+        await expect(this.page.getByRole('heading', { name: /leave requests/i }).first()).toBeVisible({ timeout: 10_000 });
     }
 
     async respondToFirstDiary() {

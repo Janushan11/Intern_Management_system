@@ -21,6 +21,20 @@ module.exports = {
         ['html', { outputFolder: path.join(suiteRootDir, 'playwright-report'), open: 'never' }],
     ],
     outputDir: path.join(suiteRootDir, 'test-results'),
+    webServer: [
+        {
+            command: 'npm run start --prefix ../server',
+            url: 'http://127.0.0.1:5000/api/health',
+            reuseExistingServer: !process.env.CI,
+            timeout: 120 * 1000,
+        },
+        {
+            command: 'npm run dev --prefix ../client',
+            url: getBaseUrl(),
+            reuseExistingServer: !process.env.CI,
+            timeout: 120 * 1000,
+        },
+    ],
     use: {
         // Base URL comes from `playwright/.env.playwright` when present.
         baseURL: getBaseUrl(),
