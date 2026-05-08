@@ -67,6 +67,7 @@ const normalizeFeedback = (feedback) => ({
     role: feedback.role || feedback.userRole || 'Intern',
     rating: Number(feedback.rating) || 5,
     content: feedback.content || feedback.review || feedback.message || '',
+    userAvatar: feedback.userAvatar || '',
 });
 
 const HomePage = () => {
@@ -408,9 +409,17 @@ const HomePage = () => {
                                     </div>
                                     <div className="flex items-start justify-between gap-4">
                                         <div className="relative z-10 flex items-center gap-4">
-                                            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white shadow-lg shadow-slate-900/10">
-                                                {getAvatarLabel(review.name)}
-                                            </div>
+                                            {review.userAvatar ? (
+                                                <img
+                                                    src={review.userAvatar}
+                                                    alt={review.name}
+                                                    className="h-12 w-12 rounded-full object-cover shadow-lg shadow-slate-900/10"
+                                                />
+                                            ) : (
+                                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#0F172A] text-sm font-black text-white shadow-lg shadow-slate-900/10">
+                                                    {getAvatarLabel(review.name)}
+                                                </div>
+                                            )}
                                             <div>
                                                 <h3 className="text-sm font-black uppercase tracking-[0.12em] text-slate-900">
                                                     {review.name}

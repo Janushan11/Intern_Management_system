@@ -1,3 +1,0 @@
-[dotenv@17.3.1] injecting env (16) from .env -- tip: ⚙️  specify custom .env file path with { path: '/custom/path/.env' }
-MongoDB Connected: ac-nwrenhu-shard-00-00.4glig9r.mongodb.net
-Server running on port 5000

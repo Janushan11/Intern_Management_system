@@ -1,3 +1,0 @@
-MongoDB SRV lookup failed. Connected using replica-set fallback URI.
-(node:22500) [MONGOOSE] Warning: mongoose: Duplicate schema index on {"name":1} for model "Role". This is often due to declaring an index using both "index: true" and "schema.index()". Please remove the duplicate index definition.
-(Use `node --trace-warnings ...` to show where the warning was created)

@@ -167,28 +167,7 @@ const FeedbackPage = () => {
                                             />
                                         </div>
 
-                                        <div className="grid gap-6 md:grid-cols-2">
-                                            <div className="space-y-4">
-                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">Work Environment</label>
-                                                <textarea
-                                                    value={form.workEnvironment}
-                                                    onChange={(e) => setForm({ ...form, workEnvironment: e.target.value })}
-                                                    rows={3}
-                                                    placeholder="How was the work environment?"
-                                                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
-                                                />
-                                            </div>
-                                            <div className="space-y-4">
-                                                <label className="text-[9px] font-black uppercase tracking-[0.25em] text-slate-400 ml-4">What You Learned</label>
-                                                <textarea
-                                                    value={form.learningJourney}
-                                                    onChange={(e) => setForm({ ...form, learningJourney: e.target.value })}
-                                                    rows={3}
-                                                    placeholder="What did you learn?"
-                                                    className="w-full bg-slate-50 border border-slate-100 text-slate-900 placeholder:text-slate-300 rounded-[1.5rem] px-6 py-5 text-[11px] font-medium outline-none focus:border-teal-400 focus:bg-white transition-all shadow-inner resize-none"
-                                                />
-                                            </div>
-                                        </div>
+
                                     </div>
 
                                     <button
@@ -266,9 +245,17 @@ const FeedbackPage = () => {
                                                 <div className="relative z-10 space-y-6">
                                                     <div className="flex items-center justify-between">
                                                         <div className="flex items-center gap-4">
-                                                            <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
-                                                                {(fb.userName || 'U').charAt(0)}
-                                                            </div>
+                                                            {fb.userAvatar ? (
+                                                                <img
+                                                                    src={fb.userAvatar}
+                                                                    alt={fb.userName || 'User'}
+                                                                    className="h-12 w-12 rounded-2xl object-cover shadow-lg"
+                                                                />
+                                                            ) : (
+                                                                <div className="h-12 w-12 rounded-2xl bg-slate-950 text-white flex items-center justify-center font-black text-xs uppercase shadow-lg">
+                                                                    {(fb.userName || 'U').charAt(0)}
+                                                                </div>
+                                                            )}
                                                             <div>
                                                                 <h3 className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-900 leading-none mb-2">{fb.userName || 'Skill Nest User'}</h3>
                                                                 <p className="text-[9px] font-black uppercase tracking-widest text-teal-600 opacity-80">{fb.role || 'User'}</p>

@@ -47,27 +47,27 @@ const imageFileToCompressedDataUrl = (file, maxSize = 720, quality = 0.82) => ne
     reader.readAsDataURL(file);
 });
 
-const shell = 'rounded-[28px] border border-slate-100 bg-white p-6 shadow-sm';
-const input = 'rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white';
-const label = 'text-[11px] font-black uppercase tracking-[0.18em] text-slate-400';
+const shell = 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm';
+const input = 'rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700 outline-none transition focus:border-teal-400 focus:bg-white focus:ring-2 focus:ring-teal-500/10';
+const label = 'text-[11px] font-semibold uppercase tracking-widest text-slate-400';
 
 const Section = ({ title, subtitle, icon: Icon, children }) => (
     <section className={shell}>
-        <div className="flex items-start gap-4">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-50 text-slate-500"><Icon className="h-5 w-5" /></div>
-            <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-black tracking-tight text-slate-900">{title}</h2>
-                <p className="mt-2 text-sm font-medium text-slate-500">{subtitle}</p>
+        <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-600"><Icon className="h-4 w-4" /></div>
+            <div>
+                <h2 className="text-base font-bold text-slate-900">{title}</h2>
+                <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
             </div>
         </div>
-        <div className="mt-6">{children}</div>
+        <div className="mt-5">{children}</div>
     </section>
 );
 
 const CardValue = ({ title, value, empty = 'Not added yet' }) => (
-    <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">{title}</p>
-        <p className="mt-2 text-sm font-semibold text-slate-700">{value || empty}</p>
+    <div className="rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+        <p className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">{title}</p>
+        <p className="mt-1.5 text-sm font-medium text-slate-700">{value || <span className="text-slate-400 italic">{empty}</span>}</p>
     </div>
 );
 
@@ -216,36 +216,55 @@ export default function ProfilePage() {
     }
 
     return (
-        <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-            <section className={shell}>
-                <div className="flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between">
-                    <div className="flex flex-col gap-6 sm:flex-row">
-                        <div className="relative">
-                            <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-[28px] border-4 border-white bg-slate-100 shadow-xl">
-                                {profile.profilePicture ? <img src={resolveAssetUrl(profile.profilePicture)} alt="Profile" className="h-full w-full object-cover" /> : <span className="text-4xl font-black text-slate-300">{profile.name?.charAt(0)?.toUpperCase() || 'I'}</span>}
-                            </div>
-                            <label className="absolute -bottom-2 -right-2 flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl bg-[#14B8A6] text-white shadow-lg"><Camera className="h-5 w-5" /><input type="file" accept="image/*" className="hidden" onChange={handlePhoto} /></label>
-                        </div>
-                        <div>
-                            <p className="text-[11px] font-black uppercase tracking-[0.22em] text-teal-600">Intern Profile</p>
-                            <h1 className="mt-2 text-4xl font-black tracking-tight text-slate-900">{profile.name}</h1>
-                            <p className="mt-2 text-sm font-semibold text-slate-500">{profile.headline || 'No professional headline added yet'}</p>
-                            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                                <CardValue title="Email" value={profile.email} />
-                                <CardValue title="Phone" value={profile.phone} empty="No phone number added yet" />
-                                <CardValue title="Role" value={profile.role?.toUpperCase()} />
-                                <CardValue title="Location" value={profile.location} />
-                                <CardValue title="University" value={profile.university} />
-                                <CardValue title="Degree" value={profile.degreeField} />
-                                <CardValue title="Current Year / Semester" value={profile.yearOrSemester || profile.academicYear} />
-                            </div>
-                        </div>
-                    </div>
-                    <button type="button" onClick={() => setEditing((current) => !current)} className="inline-flex items-center gap-2 rounded-2xl bg-[#0F172A] px-6 py-3 text-sm font-black uppercase tracking-[0.16em] text-white transition hover:bg-[#14B8A6] hover:text-slate-900"><Pencil className="h-4 w-4" />{editing ? 'Close Editor' : 'Edit Profile'}</button>
-                </div>
-            </section>
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/20 relative overflow-hidden">
+            {/* Decorative background blobs */}
+            <div className="pointer-events-none fixed inset-0 overflow-hidden">
+                <div className="absolute -top-32 -left-32 h-96 w-96 rounded-full bg-teal-400/8 blur-3xl" />
+                <div className="absolute top-1/3 -right-40 h-[500px] w-[500px] rounded-full bg-cyan-300/8 blur-3xl" />
+                <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-teal-500/6 blur-3xl" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-slate-200/20 blur-3xl" />
+            </div>
+        <div className="relative z-10 mx-auto max-w-6xl space-y-6 px-4 py-8">
 
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+            {/* Hero header */}
+            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                {/* Teal accent bar */}
+                <div className="h-1 w-full bg-gradient-to-r from-teal-500 to-cyan-400" />
+                <div className="p-6 sm:p-8">
+                    <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                            {/* Avatar */}
+                            <div className="relative shrink-0">
+                                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-slate-100 bg-slate-100 shadow-md">
+                                    {profile.profilePicture ? <img src={resolveAssetUrl(profile.profilePicture)} alt="Profile" className="h-full w-full object-cover" /> : <span className="text-3xl font-black text-slate-300">{profile.name?.charAt(0)?.toUpperCase() || 'I'}</span>}
+                                </div>
+                                <label className="absolute -bottom-2 -right-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-500 text-white shadow-md hover:bg-teal-600 transition"><Camera className="h-4 w-4" /><input type="file" accept="image/*" className="hidden" onChange={handlePhoto} /></label>
+                            </div>
+                            {/* Name + info */}
+                            <div>
+                                <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 border border-teal-100 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-teal-700">
+                                    {profile.role || 'Intern'}
+                                </span>
+                                <h1 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{profile.name}</h1>
+                                <p className="mt-1 text-sm text-slate-500">{profile.headline || 'No headline added yet'}</p>
+                                <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                                    <CardValue title="Email" value={profile.email} />
+                                    <CardValue title="Phone" value={profile.phone} empty="Not added yet" />
+                                    <CardValue title="Location" value={profile.location} />
+                                    <CardValue title="University" value={profile.university} />
+                                    <CardValue title="Degree" value={profile.degreeField} />
+                                    <CardValue title="Year / Semester" value={profile.yearOrSemester || profile.academicYear} />
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onClick={() => setEditing((current) => !current)} className="inline-flex items-center gap-2 rounded-xl bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-500 hover:text-slate-900 self-start lg:self-center shrink-0">
+                            <Pencil className="h-4 w-4" />{editing ? 'Close Editor' : 'Edit Profile'}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
                 <div className="space-y-8">
                     {editing ? (
                         <form onSubmit={handleSave} className="space-y-8">
@@ -324,7 +343,7 @@ export default function ProfilePage() {
 
                     {profile.role === 'intern' && (
                         <Section title="Application Messages" subtitle="Accepted confirmations and HR responses." icon={BellRing}>
-                            <div className="space-y-4">
+                            <div className="space-y-4" data-testid="application-messages-panel">
                                 {messages.length ? messages.map((item) => (
                                     <div key={item._id} className="rounded-[24px] border border-slate-200 bg-slate-50 p-4">
                                         <div className="flex items-start justify-between gap-3">
@@ -342,6 +361,7 @@ export default function ProfilePage() {
                     )}
                 </div>
             </div>
+        </div>
         </div>
     );
 }

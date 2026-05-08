@@ -330,7 +330,7 @@ export default function InternshipDetailPage() {
                                         ))}
                                     </ul>
                                 ) : (
-                                    <p className="mt-4 text-sm leading-7 text-slate-500">No responsibilities have been added for this internship yet.</p>
+                                    <p className="mt-4 text-sm leading-7 text-slate-600">No responsibilities have been assigned to this internship yet.</p>
                                 )}
                             </section>
                         </div>
@@ -412,7 +412,7 @@ export default function InternshipDetailPage() {
 
                         {relatedInternships.length > 0 && (
                             <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                                <h2 className="text-xl font-black text-slate-900">Related Internships</h2>
+                                <h2 className="text-xl font-black text-slate-800">Related Internships</h2>
                                 <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                                     {relatedInternships.map((post) => (
                                         <Link
@@ -423,7 +423,7 @@ export default function InternshipDetailPage() {
                                             <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700">
                                                 {post.category || 'Internship'}
                                             </p>
-                                            <h3 className="mt-2 text-lg font-black text-slate-900">{post.title}</h3>
+                                            <h3 className="mt-2 text-lg font-black text-slate-8900">{post.title}</h3>
                                             <p className="mt-1 text-sm font-semibold text-slate-500">{post.companyName}</p>
                                             <p className="mt-3 text-sm text-slate-600">{post.location || 'Location not specified'}</p>
                                         </Link>
@@ -442,7 +442,7 @@ export default function InternshipDetailPage() {
                                     <Wallet className="mt-0.5 h-5 w-5 text-teal-600" />
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Salary / Stipend</p>
-                                        <p className="mt-1 font-semibold text-slate-900">{internship.stipend || 'Not specified'}</p>
+                                        <p className="mt-1 font-semibold text-slate-800">{internship.stipend || 'Not specified'}</p>
                                     </div>
                                 </div>
 
@@ -450,7 +450,7 @@ export default function InternshipDetailPage() {
                                     <MapPin className="mt-0.5 h-5 w-5 text-teal-600" />
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Location</p>
-                                        <p className="mt-1 font-semibold text-slate-900">{internship.location || 'Not specified'}</p>
+                                        <p className="mt-1 font-semibold text-slate-800">{internship.location || 'Not specified'}</p>
                                     </div>
                                 </div>
 
@@ -458,7 +458,7 @@ export default function InternshipDetailPage() {
                                     <Briefcase className="mt-0.5 h-5 w-5 text-teal-600" />
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Job Type</p>
-                                        <p className="mt-1 font-semibold text-slate-900">{internship.internshipType || internship.type || 'Not specified'}</p>
+                                        <p className="mt-1 font-semibold text-slate-800">{internship.internshipType || internship.type || 'Not specified'}</p>
                                     </div>
                                 </div>
 
@@ -466,7 +466,7 @@ export default function InternshipDetailPage() {
                                     <Clock3 className="mt-0.5 h-5 w-5 text-teal-600" />
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Duration</p>
-                                        <p className="mt-1 font-semibold text-slate-900">{internship.duration || 'Not specified'}</p>
+                                        <p className="mt-1 font-semibold text-slate-800">{internship.duration || 'Not specified'}</p>
                                     </div>
                                 </div>
 
@@ -474,7 +474,7 @@ export default function InternshipDetailPage() {
                                     <Calendar className="mt-0.5 h-5 w-5 text-teal-600" />
                                     <div>
                                         <p className="text-xs font-black uppercase tracking-[0.16em] text-slate-400">Application Deadline</p>
-                                        <p className="mt-1 font-semibold text-slate-900">{formatDate(internship.applicationDeadline || internship.deadline)}</p>
+                                        <p className="mt-1 font-semibold text-slate-800">{formatDate(internship.applicationDeadline || internship.deadline)}</p>
                                     </div>
                                 </div>
                             </div>
@@ -507,6 +507,7 @@ export default function InternshipDetailPage() {
                                 ) : (
                                     <button
                                         type="button"
+                                        data-testid="internship-apply-button"
                                         onClick={handleApply}
                                         disabled={submittingApplication || internship.status !== 'approved'}
                                         className="inline-flex w-full items-center justify-center rounded-2xl bg-[#14B8A6] px-5 py-3 text-sm font-black uppercase tracking-[0.16em] text-slate-950 transition hover:bg-[#0F172A] hover:text-white disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"

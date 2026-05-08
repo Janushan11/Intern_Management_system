@@ -150,6 +150,7 @@ const BlogCreatePage = () => {
                         <div className="flex flex-col sm:flex-row gap-4">
                             <button
                                 type="submit"
+                                data-testid="blog-create-submit"
                                 disabled={loading}
                                 className="flex-1 group inline-flex items-center justify-center gap-3 rounded-[1.5rem] bg-[#0F172A] px-10 py-5 text-[11px] font-black uppercase tracking-widest text-white transition-all hover:bg-teal-500 hover:text-slate-900 disabled:opacity-50 active:scale-95 shadow-xl shadow-slate-200"
                             >

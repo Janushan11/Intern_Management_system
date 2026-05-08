@@ -100,8 +100,8 @@ export default function LeaveRequests() {
             <Calendar className="h-12 w-12 text-teal-300" />
           </div>
           <div className="bg-white rounded-xl p-6 shadow-md max-w-md mx-auto">
-            <h2 className="text-2xl font-bold text-gray-700 mb-2">No Pending Requests</h2>
-            <p className="text-gray-500">All leave requests have been processed. Check back later for new requests.</p>
+            <h2 className="text-2xl font-bold text-gray-600 mb-2">No Pending Requests</h2>
+            <p className="text-gray-500">All leave requests are up to date. New requests will appear here.</p>
           </div>
         </div>
       ) : (

@@ -163,6 +163,7 @@ const Blogs = () => {
                                             {blog.status === 'Pending Review' && (
                                                 <>
                                                     <button
+                                                        data-testid="admin-blog-approve"
                                                         onClick={(event) => {
                                                             event.stopPropagation();
                                                             handleModeration(resolveBlogId(blog), 'Published');
@@ -173,6 +174,7 @@ const Blogs = () => {
                                                         Approve
                                                     </button>
                                                     <button
+                                                        data-testid="admin-blog-reject"
                                                         onClick={(event) => {
                                                             event.stopPropagation();
                                                             handleModeration(resolveBlogId(blog), 'Reported');
@@ -186,6 +188,7 @@ const Blogs = () => {
                                             )}
                                             {blog.status === 'Reported' && (
                                                 <button
+                                                    data-testid="admin-blog-approve"
                                                     onClick={(event) => {
                                                         event.stopPropagation();
                                                         handleModeration(resolveBlogId(blog), 'Published');

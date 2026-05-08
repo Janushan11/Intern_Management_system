@@ -48,7 +48,7 @@ const FeatureFlags = () => {
                     </div>
                 ) : (
                     items.map((item) => (
-                        <div key={item.key} className="rounded-[32px] border border-slate-100 bg-white p-6 shadow-sm">
+                        <div key={item.key} data-testid={`feature-flag-card-${item.key}`} className="rounded-[32px] border border-slate-100 bg-white p-6 shadow-sm">
                             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
                                 <div>
                                     <div className="flex flex-wrap items-center gap-3">
@@ -62,6 +62,7 @@ const FeatureFlags = () => {
                                 </div>
                                 <button
                                     type="button"
+                                    data-testid={`feature-flag-toggle-${item.key}`}
                                     onClick={() => handleToggle(item)}
                                     disabled={updatingKey === item.key}
                                     className={`inline-flex min-w-[180px] items-center justify-center rounded-2xl px-6 py-3.5 text-[10px] font-black uppercase tracking-[0.18em] text-white transition-all ${item.enabled !== false ? 'bg-rose-500 hover:bg-rose-600' : 'bg-teal-500 hover:bg-teal-600'} disabled:cursor-not-allowed disabled:opacity-60`}

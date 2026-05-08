@@ -104,7 +104,7 @@ const BlogListPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-[#F8FAFC] px-6 pb-20 pt-32 sm:px-10 xl:px-14 2xl:px-20">
+        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-teal-50/30 px-6 pb-20 pt-32 sm:px-10 xl:px-14 2xl:px-20">
             <div className="mx-auto w-full max-w-[min(100%,1680px)]">
                 {/* Header Section */}
                 <div className="relative mb-14 grid gap-8 xl:grid-cols-[minmax(0,1.4fr)_360px] xl:items-end 2xl:grid-cols-[minmax(0,1.55fr)_380px]">
@@ -256,7 +256,9 @@ const BlogListPage = () => {
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-4">
                                             <div className="w-10 h-10 rounded-2xl bg-[#0F172A] flex items-center justify-center text-[11px] font-black text-white shadow-lg overflow-hidden border-2 border-white">
-                                                {blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
+                                                {blog.author?.profilePicture
+                                                    ? <img src={blog.author.profilePicture} alt={blog.author.name} className="w-full h-full object-cover" />
+                                                    : blog.author?.name ? blog.author.name.charAt(0).toUpperCase() : <User className="w-4 h-4" />}
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{blog.author?.name || 'Anonymous User'}</span>
@@ -289,6 +291,7 @@ const BlogListPage = () => {
                                         {tab === 'mine' && (
                                             <div className="flex items-center gap-2">
                                                 <Link to={`/blogs/${blog._id}/edit`} 
+                                                    data-testid="blog-edit-link"
                                                     className="p-3.5 rounded-2xl bg-slate-50 text-slate-400 hover:text-teal-600 hover:bg-teal-50 border border-slate-100 hover:border-teal-200 transition-all active:scale-95"
                                                     title="Modify Record">
                                                     <Edit className="w-4 h-4" />

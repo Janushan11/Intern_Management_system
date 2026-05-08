@@ -60,7 +60,7 @@ export default function SupervisorConnections() {
                     <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-600 rounded-full mb-4">
                         <Loader2 className="h-10 w-10 animate-spin text-white" />
                     </div>
-                    <p className="text-gray-600 font-medium">Loading connection requests...</p>
+                    <p className="text-gray-700 font-medium">Please wait while connection requests are being loaded...</p>
                 </div>
             </div>
         );
@@ -78,7 +78,7 @@ export default function SupervisorConnections() {
                             <div>
                                 <h1 className="text-3xl font-bold text-gray-900 mb-1">Connection Requests</h1>
                                 <p className="text-gray-600 font-medium">
-                                    Review and manage supervision requests from interns in your company
+                                   Manage and review supervision requests submitted by interns in your organization..
                                 </p>
                             </div>
                         </div>
@@ -87,7 +87,7 @@ export default function SupervisorConnections() {
                         <div className="text-xs font-semibold uppercase tracking-wider opacity-80 mb-2">Queue Status</div>
                         <div className="text-3xl font-bold flex items-center gap-3">
                             {requests.length < 10 ? `0${requests.length}` : requests.length}
-                            <span className="text-teal-200">PENDING</span>
+                            <span className="text-teal-300">PENDING</span>
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@ export default function SupervisorConnections() {
             ) : (
                 <div className="grid grid-cols-1 gap-8">
                     {requests.map((request) => (
-                        <Card key={request._id} className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-xl">
+                        <Card key={request._id} data-testid="connection-request-card" className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300 overflow-hidden rounded-xl">
                             <div className="bg-gradient-to-r from-teal-50 to-cyan-50 px-6 py-4 border-b border-teal-100">
                                 <div className="flex items-center gap-3">
                                     <div className="p-2 bg-teal-600 rounded-lg">

@@ -19,6 +19,11 @@ server/build/
 .env.production.local
 
 # logs
+*.log
+*.out
+*.err
+*.out.log
+*.err.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -33,3 +38,8 @@ Thumbs.db
 
 # generated files
 *.map
+server/uploads/
+.playwright/
+playwright/.auth/
+playwright/playwright-report/
+playwright/test-results/

@@ -264,6 +264,7 @@ const Header = () => {
                                 <div ref={profileMenuRef} className="relative pl-6 border-l border-white/10">
                                     <button
                                         type="button"
+                                        data-testid="profile-menu-button"
                                         onClick={() => setProfileMenuOpen((current) => !current)}
                                         className="flex items-center gap-4 group cursor-pointer"
                                     >
